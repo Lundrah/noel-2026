@@ -400,6 +400,7 @@
         {"id": "25-1015", "h": "10h15", "txt": "Canard 90 °C, cuisson lente 1h30–1h45", "min": [["1h30", 90], ["1h45", 105]]},
         {"id": "25-1130", "h": "11h30", "txt": "Sortir le gratin du frigo"},
         {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C", "viande": {"action": "sort", "quoi": "canard"}},
+        {"id": "25-1205", "h": "12h05", "txt": "Sapin de Noël Pesto, four 180°, 25min complet avant service", "min": [["25 min", 25]], "derive": "Ajouté à votre demande, pour l'apéritif de 12h30"},
         {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 180 °C : mini-quiches 15 min + escargots de Bourgogne 12–15 min (gros sel)", "min": [["15 min", 15], ["12 min", 12]], "securite": "surgele"},
         {"id": "25-1230", "h": "12h30", "txt": "Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
         {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte"},
@@ -490,6 +491,7 @@
     {"produit": "Escargots à croquer", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min"},
     {"produit": "Croques chèvre-thym", "jour": "24", "temp": "200 °C", "temps": "9–10 min"},
     {"produit": "30 mini-feuilletés", "jour": "24", "temp": "200 °C", "temps": "12–18 min"},
+    {"produit": "Sapin de Noël Pesto", "jour": "25", "temp": "180°", "temps": "cuit à l'avance 20min et réchauffer 5min avant service, ou 25min complet avant service"},
     {"produit": "Mini-quiches", "jour": "25", "temp": "180 °C (jamais plus de 200 °C)", "temps": "15 min"},
     {"produit": "Escargots de Bourgogne", "jour": "25", "temp": "180 °C", "temps": "12–15 min"},
     {"produit": "Mini-feuilletés saucisse", "jour": "25", "temp": "210 °C", "temps": "12–15 min"},
@@ -1074,7 +1076,8 @@ function htmlRoues(cle, total) {
 }
 // Valeur minimale et enregistrement dans le brouillon, selon la roue
 function rouesChangent(cle, total) {
-  if (cle === 'a') { brouillonAjout.minutes = total; return total; }
+  if (cle === 'a') { if (brouillonAjout) brouillonAjout.minutes = total; return total; }
+  if (!brouillon) return Math.max(1, total);
   const t = Math.max(1, total);
   brouillon.durees[Number(cle.slice(1))] = t;
   return t;
@@ -1103,6 +1106,7 @@ function initRoues() {
     el.addEventListener('scroll', () => {
       clearTimeout(attente);
       attente = setTimeout(() => {
+        if (!el.isConnected || $('#fenetre').hidden) return; // fenêtre déjà fermée
         const pas = el.querySelector('[data-v]').offsetHeight;
         const v = Math.max(0, Math.min(max, Math.round(el.scrollTop / pas)));
         if (v !== Number(el.dataset.val)) { marquerRoue(el, v); majTotal(el.dataset.cle); }
