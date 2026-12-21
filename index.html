@@ -216,6 +216,11 @@
   .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
   .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
     border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
+  #message {
+    position: fixed; left: 12px; right: 12px; bottom: 96px; z-index: 60; padding: 14px 16px; border-radius: 14px;
+    background: var(--texte); color: var(--fond); font-size: 1.15rem; font-weight: 700; text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  }
   .roues { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .roue-cadre { position: relative; width: 96px; }
   .roue {
@@ -332,6 +337,7 @@
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
 
+<div id="message" role="status" aria-live="polite" hidden></div>
 <div id="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden><div class="contenu" id="fenetre-contenu"></div></div>
 
 <nav role="tablist" aria-label="Sections">
@@ -972,7 +978,8 @@ function ouvrirModif(id) {
   const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
   if (!brouillon || brouillon.id !== id) brouillon = { id, h: versInput(e.h), durees: (e.min || []).map(x => x[1]) };
   let h = `<h2 id="fenetre-titre">Modifier l'étape</h2><p class="encadre"><strong>${esc(orig.h)}</strong> · ${esc(orig.txt)}</p>`;
-  h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>`;
+  h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>
+    <p class="discret">Les étapes suivantes non cochées seront décalées d'autant.</p>`;
   (orig.min || []).forEach(([lib, m], i) => {
     h += `<div class="champ"><span>Minuteur ${i + 1} (fichier : ${esc(lib)})</span>${htmlRoues('d' + i, brouillon.durees[i])}</div>`;
   });
@@ -1018,12 +1025,19 @@ function enregistrerAjout() {
   const b = brouillonAjout;
   const h = versHeure(b.h), txt = b.txt.trim();
   if (!h || !txt) { $('#ajout-erreur').hidden = false; return; }
-  if (b.id) Object.assign(etat.ajouts.find(x => x.id === b.id), { h, txt, minutes: b.minutes });
-  else etat.ajouts.push({ id: `${etat.jour}-a${Date.now()}`, jour: etat.jour, h, txt, minutes: b.minutes });
+  let n = 0, delta = 0;
+  if (b.id) {
+    const ancien = etat.ajouts.find(x => x.id === b.id);
+    const suivantes = suivantesDe(ancien.jour, b.id);
+    delta = minutesDe(h) - minutesDe(ancien.h);
+    Object.assign(ancien, { h, txt, minutes: b.minutes });
+    n = decaler(ancien.jour, suivantes, delta);
+  } else etat.ajouts.push({ id: `${etat.jour}-a${Date.now()}`, jour: etat.jour, h, txt, minutes: b.minutes });
   const id = b.id || etat.ajouts[etat.ajouts.length - 1].id;
   fermerFenetre();
   afficherOnglet('chrono');
   rendreChrono();
+  messageDecalage(n, delta);
   const carte = document.getElementById('etape-' + id);
   if (carte) carte.scrollIntoView({ block: 'center' });
 }
@@ -1038,9 +1052,42 @@ function supprimerAjout() {
   rendreMinuteurs();
 }
 
+/* ---------- Décalage en cascade : changer une heure décale d'autant les étapes suivantes non cochées ---------- */
+function suivantesDe(jour, id) {
+  const liste = etapesDuJour(jour);
+  return liste.slice(liste.findIndex(e => e.id === id) + 1).filter(e => !etat.coches[e.id]);
+}
+function decaler(jour, suivantes, delta) {
+  if (!delta) return 0;
+  suivantes.forEach(e => {
+    const t = Math.max(0, Math.min(23 * 60 + 59, minutesDe(e.h) + delta));
+    const base = `${Math.floor(t / 60)}h${deux(t % 60)}`;
+    if (e.ajout) { etat.ajouts.find(a => a.id === e.id).h = base; return; }
+    const orig = D.jours[jour].etapes.find(x => x.id === e.id).h;
+    const h = (orig.startsWith('~') ? '~' : '') + base;
+    if (minutesDe(h) === minutesDe(orig)) delete etat.heuresModif[e.id]; else etat.heuresModif[e.id] = h;
+  });
+  return suivantes.length;
+}
+let minuterieMessage = null;
+function afficherMessage(txt) {
+  const m = $('#message');
+  m.textContent = txt; m.hidden = false;
+  clearTimeout(minuterieMessage);
+  minuterieMessage = setTimeout(() => { m.hidden = true; }, 5000);
+}
+function messageDecalage(n, delta) {
+  if (!n || !delta) return;
+  const signe = delta > 0 ? '+' : '−';
+  afficherMessage(`↪︎ ${n} étape${n > 1 ? 's' : ''} suivante${n > 1 ? 's' : ''} décalée${n > 1 ? 's' : ''} de ${signe}${Math.abs(delta)} min`);
+}
+
 function enregistrerModif(retablir) {
   const id = brouillon.id;
-  const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
+  const jour = id.slice(0, 2);
+  const orig = D.jours[jour].etapes.find(x => x.id === id);
+  const avant = minutesDe(trouverEtape(id).h);
+  const suivantes = suivantesDe(jour, id);
   delete etat.heuresModif[id]; delete etat.dureesModif[id];
   if (!retablir) {
     const nouvelle = versHeure(brouillon.h);
@@ -1049,9 +1096,12 @@ function enregistrerModif(retablir) {
     (orig.min || []).forEach(([, m], i) => { if (brouillon.durees[i] !== m) dm[i] = brouillon.durees[i]; });
     if (Object.keys(dm).length) etat.dureesModif[id] = dm;
   }
+  const delta = minutesDe(etat.heuresModif[id] || orig.h) - avant;
+  const n = decaler(jour, suivantes, delta);
   brouillon = null;
   fermerFenetre();
   rendreChrono();
+  messageDecalage(n, delta);
   const carte = document.getElementById('etape-' + id);
   if (carte) carte.scrollIntoView({ block: 'center' });
 }
