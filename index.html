@@ -245,7 +245,7 @@
   .roue-total { display: block; text-align: center; font-size: 1.5rem; font-weight: 800; margin-top: 6px; white-space: nowrap; }
 
   /* ---------- Vins du jour ---------- */
-  .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; }
+  .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; background: var(--fond); }
   .carte h3 { margin-top: 0; }
   table.service { width: 100%; border-collapse: collapse; }
   table.service th, table.service td { text-align: left; vertical-align: top; padding: 8px 4px; border-top: 2px solid var(--fond2); }
@@ -317,10 +317,59 @@
   .titre-secu { color: var(--alerte); font-size: 1.35rem; scroll-margin-top: 200px; }
   .etat-ecran.ok { color: var(--encours); font-weight: 800; }
   .etat-ecran.non { color: var(--retard); font-weight: 800; }
+
+  /* ---------- Décorations de Noël (purement visuelles, coupables dans « Plus ») ---------- */
+  body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='%23c9a227' fill-opacity='.16'%3E%3Cpath d='M30 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'/%3E%3Cpath d='M120 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='140' cy='130' r='2.5'/%3E%3Ccircle cx='20' cy='110' r='1.8'/%3E%3Cpath d='M70 125l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z'/%3E%3C/svg%3E"); background-attachment: fixed; }
+  header { padding-bottom: 22px; }
+  nav { padding-top: 22px; }
+  header::after, nav::before {
+    content: ""; position: absolute; left: 0; right: 0; height: 16px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 4 Q30 14 60 4 T120 4' fill='none' stroke='%232f6b3a' stroke-width='2'/%3E%3Ccircle cx='15' cy='13' r='5' fill='%23c8102e'/%3E%3Crect x='13' y='6' width='4' height='3' fill='%23c9a227'/%3E%3Ccircle cx='45' cy='13' r='5' fill='%23c9a227'/%3E%3Crect x='43' y='6' width='4' height='3' fill='%238a6d12'/%3E%3Ccircle cx='75' cy='13' r='5' fill='%231f7a3a'/%3E%3Crect x='73' y='6' width='4' height='3' fill='%23c9a227'/%3E%3Ccircle cx='105' cy='13' r='5' fill='%232b4fb3'/%3E%3Crect x='103' y='6' width='4' height='3' fill='%23c9a227'/%3E%3C/svg%3E") repeat-x; background-size: 88px 16px;
+  }
+  header::after { bottom: 3px; }
+  nav::before { top: 3px; transform: scaleY(-1); }
+  main { position: relative; z-index: 1; }
+  :root.sans-deco header { padding-bottom: 8px; }
+  :root.sans-deco nav { padding-top: 6px; }
+  #onglet-chrono h2::before { content: "🎄 "; }
+  #onglet-vins h2::before { content: "🍷 "; }
+  #onglet-cuissons h2::before { content: "🍗 "; }
+  #onglet-plus h2::before { content: "⭐ "; }
+  h2::after { content: " ✨"; font-size: .9em; }
+  .etape.repere { padding-left: 24px; }
+  .etape.repere::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; border-radius: 11px 0 0 11px;
+    background: repeating-linear-gradient(135deg, #c8102e 0 8px, #ffffff 8px 16px); pointer-events: none;
+  }
+  .etape.repere[data-fete]::after {
+    content: attr(data-fete); position: absolute; right: 70px; top: 8px; font-size: 1.9rem; line-height: 1;
+    pointer-events: none;
+  }
+  nav button[aria-selected="true"] { position: relative; }
+  nav button[aria-selected="true"]::after { content: "✦"; position: absolute; top: 2px; right: 8px; font-size: .9rem; color: var(--deco); }
+  nav button[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--deco); }
+  /* Neige : derrière les cartes, au-dessus du fond étoilé */
+  #neige { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #neige span {
+    position: absolute; top: -40px; color: #9fc3e6; opacity: .55; user-select: none;
+    animation: tombe linear infinite;
+  }
+  :root[data-theme="sombre"] #neige span { color: #ffffff; opacity: .45; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="clair"]) #neige span { color: #ffffff; opacity: .45; } }
+  @keyframes tombe {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to { transform: translate(var(--derive, 30px), 110vh) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { #neige { display: none; } }
+  :root.sans-deco #neige, :root.sans-deco header::after, :root.sans-deco nav::before,
+  :root.sans-deco h2::before, :root.sans-deco h2::after, :root.sans-deco .etape.repere[data-fete]::after, :root.sans-deco .etape.repere::before { display: none; }
+  :root.sans-deco .etape.repere { padding-left: 12px; }
+  :root.sans-deco body { background-image: none; }
 </style>
 </head>
 <body>
 
+<div id="neige" aria-hidden="true"></div>
 <header>
   <div class="barre">
     <div class="jours" role="group" aria-label="Choix du jour">
@@ -651,7 +700,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const deux = n => String(n).padStart(2, '0');
 
 const etat = {
-  jour: null, onglet: 'chrono', theme: 'auto',
+  jour: null, onglet: 'chrono', theme: 'auto', deco: true,
   repetition: false,   // mode répétition : faire comme si on était le jour choisi, à l'heure actuelle
   coches: {},          // id d'étape -> horodatage de la coche
   verdicts: {},        // id de bouteille -> 'bonne' | 'passee'
@@ -668,7 +717,7 @@ const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
+const A_SAUVER = ['theme', 'deco', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -954,7 +1003,8 @@ function rendreChrono() {
     }
     const st = actif ? s : (s === 'fait' ? 'fait' : 'avenir');
     const classes = ['etape', st, e.repere ? 'repere' : ''].join(' ');
-    h += `<div class="${classes}" id="etape-${esc(e.id)}">`;
+    const fete = e.repere ? iconeFete(e.txt) : '';
+    h += `<div class="${classes}" id="etape-${esc(e.id)}"${fete ? ` data-fete="${fete}"` : ''}>`;
     h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
     h += `<div class="corps"><div class="ligne-haut"><span class="heure">${esc(e.h)}</span>`;
     if (e.hOrig) h += `<s class="orig" aria-label="heure du fichier">${esc(e.hOrig)}</s><span class="badge modifie">modifié</span>`;
@@ -1046,7 +1096,7 @@ $('#chrono').addEventListener('click', ev => {
   if (a === 'cocher') {
     const id = btn.dataset.id;
     if (etat.coches[id]) { delete etat.coches[id]; delete etat.finsViande[id]; delete etat.viandeVue[id]; }
-    else etat.coches[id] = Date.now();
+    else { etat.coches[id] = Date.now(); verifierFinDuJour(); }
     rendreChrono();
     rendreViande();
   } else if (a === 'minuteur') {
@@ -1429,6 +1479,7 @@ function rendrePlus() {
       h += `<div class="coche-ligne ${fait ? 'fait' : ''}"><button type="button" class="case" data-action="check" data-id="${c.id}" aria-pressed="${fait}" aria-label="Cocher : ${esc(c.txt)}">${fait ? '✓' : ''}</button><span class="t">${esc(c.txt)}</span></div>`;
     }
   }
+  h += `<h3>Décorations</h3><button type="button" data-action="deco" aria-pressed="${etat.deco}">${etat.deco ? '❄️ Décorations et neige : oui' : '🚫 Décorations et neige : non'}</button>`;
   h += `<h3>Écran toujours allumé</h3><p id="etat-ecran" class="etat-ecran"></p>`;
   h += `<h3>Sauvegarde</h3><p class="discret">${stockageOk
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
@@ -1441,6 +1492,7 @@ function rendrePlus() {
 $('#plus').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
   if (!btn) return;
+  if (btn.dataset.action === 'deco') { etat.deco = !etat.deco; appliquerDeco(); rendrePlus(); sauver(); return; }
   if (btn.dataset.action === 'check') {
     if (etat.checklist[btn.dataset.id]) delete etat.checklist[btn.dataset.id]; else etat.checklist[btn.dataset.id] = true;
     sauver();
@@ -1598,6 +1650,31 @@ function majIndicateurSync() {
   el.className = sync.erreur || vieux ? 'sync-ko' : 'sync-ok';
 }
 
+/* ---------- Décorations ---------- */
+function iconeFete(txt) {
+  const t = txt.toLowerCase();
+  if (t.includes('fromage')) return '🧀🎂';
+  if (t.includes('apéritif')) return '🥂';
+  if (t.includes('entrée')) return '🥗';
+  if (t.includes('plat')) return '🍽️';
+  return '✨';
+}
+function appliquerDeco() {
+  document.documentElement.classList.toggle('sans-deco', !etat.deco);
+  const n = $('#neige');
+  if (!etat.deco) { n.innerHTML = ''; return; }
+  if (n.childElementCount) return;
+  const flocons = ['❄', '❅', '❆', '✻'];
+  n.innerHTML = Array.from({ length: 22 }, (_, i) => {
+    const taille = 14 + (i * 7) % 18, gauche = (i * 37) % 100, duree = 9 + (i * 5) % 11, retard = -((i * 3.7) % 20);
+    return `<span style="left:${gauche}%;font-size:${taille}px;animation-duration:${duree}s;animation-delay:${retard}s;--derive:${(i % 2 ? 1 : -1) * (20 + i % 5 * 10)}px">${flocons[i % 4]}</span>`;
+  }).join('');
+}
+function verifierFinDuJour() {
+  const etapes = etapesDuJour(etat.jour);
+  if (etat.deco && etapes.length && etapes.every(e => etat.coches[e.id])) afficherMessage('🎉 Joyeux Noël ! Tout est fait 🎄');
+}
+
 /* ---------- Démarrage ---------- */
 charger();
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
@@ -1605,6 +1682,7 @@ $('#nav-ajout').addEventListener('click', () => ouvrirAjout(null));
 $$('nav button[data-cible]').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
 $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
 appliquerTheme(['auto', 'sombre', 'clair'].includes(etat.theme) ? etat.theme : 'auto');
+appliquerDeco();
 choisirJour(jourAuto());
 garderEcranAllume();
 majHorloge();
