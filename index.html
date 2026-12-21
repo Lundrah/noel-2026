@@ -101,6 +101,46 @@
   .badge.encours { color: var(--encours); background: var(--encours-fond); }
   .badge.suivante { color: var(--suivante); background: var(--suivante-fond); }
   .badge.vin { color: var(--texte); background: var(--fond2); }
+
+  /* ---------- Chronologie ---------- */
+  .info-jour {
+    border: 3px solid var(--accent); border-radius: 14px; padding: 12px; margin: 10px 0;
+    background: var(--suivante-fond);
+  }
+  .info-jour p { margin: 0 0 10px; }
+  .etape {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 10px 0; background: var(--fond);
+  }
+  .etape .case {
+    flex: 0 0 64px; height: 64px; min-height: 64px; padding: 0; border-radius: 12px;
+    font-size: 2rem; line-height: 1; border: 4px solid var(--texte); color: var(--texte); background: var(--fond);
+  }
+  .etape .corps { flex: 1; min-width: 0; }
+  .etape .heure { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .etape .titre { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+  .etape .ligne-haut { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .etape .derive { font-size: .85rem; color: var(--texte2); margin-top: 4px; }
+  .etape.repere { background: var(--fond2); }
+  .etape.encours { border-color: var(--encours); background: var(--encours-fond); border-width: 5px; }
+  .etape.suivante { border-color: var(--suivante); background: var(--suivante-fond); border-width: 5px; }
+  .etape.retard { border-color: var(--retard); background: var(--retard-fond); border-width: 5px; }
+  .etape.retard .heure { color: var(--retard); }
+  .etape.fait { opacity: .62; }
+  .etape.fait .case { background: var(--encours); border-color: var(--encours); color: var(--fond); }
+  .etape.fait .titre { color: var(--fait); }
+  .maintenant {
+    display: flex; align-items: center; gap: 10px; margin: 14px 0; font-weight: 800; font-size: 1.15rem; color: var(--alerte);
+    scroll-margin-top: 190px;
+  }
+  .maintenant::before, .maintenant::after { content: ""; flex: 1; height: 4px; background: var(--alerte); border-radius: 2px; }
+  .vins-etape { margin-top: 8px; display: grid; gap: 8px; }
+  .bouteille { border: 2px solid var(--bord); border-radius: 12px; padding: 8px 10px; background: var(--fond); }
+  .bouteille .nom { font-weight: 700; }
+  .bouteille .temp { font-size: 1.25rem; font-weight: 800; }
+  .bouteille .secours { margin-top: 4px; }
+  .liens-secu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .liens-secu button { min-height: 44px; font-size: .85rem; padding: 4px 10px; border-width: 2px; color: var(--alerte); border-color: var(--alerte); }
 </style>
 </head>
 <body>
@@ -120,7 +160,7 @@
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="discret">À venir (étape 4).</p></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><p class="discret">À venir (étape 5).</p></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">À venir (étape 7).</p></section>
   <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><p class="discret">À venir (étape 7).</p></section>
@@ -299,7 +339,12 @@ const $$ = (sel, racine = document) => Array.from(racine.querySelectorAll(sel));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const deux = n => String(n).padStart(2, '0');
 
-const etat = { jour: null, onglet: 'chrono', theme: 'auto' };
+const etat = {
+  jour: null, onglet: 'chrono', theme: 'auto',
+  repetition: false,   // mode répétition : faire comme si on était le jour choisi, à l'heure actuelle
+  coches: {},          // id d'étape -> horodatage de la coche
+};
+const ANNEE = 2026;
 
 /* ---------- Choix automatique du jour ----------
    Le 25 à partir du 25 décembre 5h00 (le dîner du 24 peut dépasser minuit), le 24 sinon. */
@@ -314,6 +359,7 @@ function choisirJour(j) {
   const J = D.jours[j];
   $('#sous-titre').textContent = `${J.titre} : ${J.entete} · ${J.buveurs}`;
   rendreTout();
+  allerAMaintenant();
 }
 
 /* ---------- Onglets ---------- */
@@ -339,8 +385,138 @@ function majHorloge() {
   $('#horloge').textContent = `${n.getHours()}h${deux(n.getMinutes())}`;
 }
 
-/* ---------- Rendu (rempli aux étapes suivantes) ---------- */
-function rendreTout() {}
+/* ---------- Temps ----------
+   « 9h00 », « 14h », « ~22h15 » -> minutes depuis minuit ; date réelle de l'étape le 24 ou le 25. */
+function minutesDe(h) {
+  const m = h.replace('~', '').match(/^(\d{1,2})h(\d{2})?$/);
+  return Number(m[1]) * 60 + Number(m[2] || 0);
+}
+function dateEtape(jour, e) {
+  const min = minutesDe(e.h);
+  return new Date(ANNEE, 11, Number(jour), Math.floor(min / 60), min % 60).getTime();
+}
+function estJourJ(jour, n = new Date()) {
+  return n.getFullYear() === ANNEE && n.getMonth() === 11 && n.getDate() === Number(jour);
+}
+/* Heure « effective » : réelle, ou, en mode répétition, l'heure actuelle posée sur le jour choisi */
+function maintenant() {
+  const n = new Date();
+  if (!etat.repetition) return n.getTime();
+  return new Date(ANNEE, 11, Number(etat.jour), n.getHours(), n.getMinutes(), n.getSeconds()).getTime();
+}
+const hm = t => { const d = new Date(t); return `${d.getHours()}h${deux(d.getMinutes())}`; };
+
+/* ---------- Statut de chaque étape ---------- */
+function statuts(jour) {
+  const etapes = D.jours[jour].etapes;
+  const now = maintenant();
+  const temps = etapes.map(e => dateEtape(jour, e));
+  const passes = temps.filter(t => t <= now);
+  const tCours = passes.length ? Math.max(...passes) : null;
+  const futurs = temps.filter(t => t > now);
+  const tSuiv = futurs.length ? Math.min(...futurs) : null;
+  return etapes.map((e, i) => {
+    const t = temps[i];
+    let s = 'avenir';
+    if (etat.coches[e.id]) s = 'fait';
+    else if (t === tCours) s = 'encours';
+    else if (t < now) s = 'retard';
+    else if (t === tSuiv) s = 'suivante';
+    return { e, t, s, apresMaintenant: t > now };
+  });
+}
+
+/* ---------- Bloc vin dans une étape ---------- */
+function blocBouteille(id, complet) {
+  const b = D.bouteilles[id];
+  let h = `<div class="bouteille"><div class="nom">🍷 ${esc(b.nom)}</div>`;
+  h += `<div><span class="temp">${esc(b.temp)}</span>${b.note ? ` · ${esc(b.note)}` : ''}</div>`;
+  if (complet) {
+    h += `<div class="discret">${esc(b.avant)}</div>`;
+    h += `<div class="secours"><strong>Secours :</strong> ${esc(b.secours)}</div>`;
+    if (b.secoursTempNote) h += `<div><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</div>`;
+    if (b.depannage) h += `<div><strong>Dépannage (en cave) :</strong> ${esc(b.depannage)}</div>`;
+  }
+  return h + '</div>';
+}
+// Étapes où l'on ouvre / goûte / carafe : bloc complet ; repères de service : rappel du vin à servir
+const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txt);
+
+/* ---------- Rendu de la chronologie ---------- */
+const LIBELLES = { encours: 'en cours', suivante: 'suivante', retard: 'en retard', fait: 'fait' };
+function rendreChrono() {
+  const jour = etat.jour;
+  const liste = statuts(jour);
+  let h = '';
+
+  if (!estJourJ(jour) && !etat.repetition) {
+    h += `<div class="info-jour"><p>Nous ne sommes pas le ${esc(D.jours[jour].titre)} : les repères « maintenant » et « en retard » s'activeront le jour J.</p>
+      <button type="button" class="plein" data-action="repetition">Mode répétition</button></div>`;
+  } else if (etat.repetition) {
+    h += `<div class="info-jour"><p><strong>Mode répétition</strong> : l'appli fait comme si on était le ${esc(D.jours[jour].titre)}, à l'heure actuelle.</p>
+      <button type="button" data-action="repetition">Quitter la répétition</button></div>`;
+  }
+
+  const actif = estJourJ(jour) || etat.repetition;
+  let marqueurPose = false;
+  for (const { e, s, apresMaintenant } of liste) {
+    if (actif && !marqueurPose && apresMaintenant) {
+      h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
+      marqueurPose = true;
+    }
+    const st = actif ? s : (s === 'fait' ? 'fait' : 'avenir');
+    const classes = ['etape', st, e.repere ? 'repere' : ''].join(' ');
+    h += `<div class="${classes}" id="etape-${esc(e.id)}">`;
+    h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
+    h += `<div class="corps"><div class="ligne-haut"><span class="heure">${esc(e.h)}</span>`;
+    if (LIBELLES[st]) h += `<span class="badge ${st === 'fait' ? 'vin' : st}">${LIBELLES[st]}</span>`;
+    if (e.aVerifier) h += `<span class="badge verifier">à vérifier</span>`;
+    h += `</div><div class="titre">${esc(e.txt)}</div>`;
+    if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
+    if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
+    if (e.vins) {
+      const complet = estEtapeVin(e);
+      h += `<div class="vins-etape">${complet ? '' : '<div class="discret">À servir :</div>'}${e.vins.map(id => blocBouteille(id, complet)).join('')}</div>`;
+    }
+    if (e.securite || e.viande) {
+      h += '<div class="liens-secu">';
+      if (e.securite === 'verre') h += '<button type="button" data-action="secu">⚠️ Plat en verre</button>';
+      if (e.securite === 'surgele') h += '<button type="button" data-action="secu">❄️ Toujours surgelés</button>';
+      if (e.viande) h += '<button type="button" data-action="secu">⏱️ Viande : 2 h max hors du four</button>';
+      h += '</div>';
+    }
+    h += '</div></div>';
+  }
+  if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
+  $('#chrono').innerHTML = h;
+}
+
+function allerAMaintenant() {
+  const m = $('#maintenant');
+  if (m && etat.onglet === 'chrono') m.scrollIntoView({ block: 'center' });
+}
+
+$('#chrono').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  if (a === 'cocher') {
+    const id = btn.dataset.id;
+    if (etat.coches[id]) delete etat.coches[id]; else etat.coches[id] = Date.now();
+    rendreChrono();
+  } else if (a === 'repetition') {
+    etat.repetition = !etat.repetition;
+    rendreChrono();
+    allerAMaintenant();
+  } else if (a === 'secu') {
+    afficherOnglet('securite');
+  }
+});
+
+/* ---------- Rendu global ---------- */
+function rendreTout() {
+  rendreChrono();
+}
 
 /* ---------- Démarrage ---------- */
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
@@ -350,6 +526,8 @@ appliquerTheme('auto');
 choisirJour(jourAuto());
 majHorloge();
 setInterval(majHorloge, 1000);
+// Recalcul des statuts (en cours / suivante / en retard) toutes les 30 secondes
+setInterval(rendreChrono, 30000);
 </script>
 </body>
 </html>
