@@ -382,6 +382,74 @@
   :root.sans-deco h2::before, :root.sans-deco h2::after, :root.sans-deco .etape.repere[data-fete]::after, :root.sans-deco .etape.repere::before { display: none; }
   :root.sans-deco .etape.repere { padding-left: 12px; }
   :root.sans-deco body { background-image: none; }
+
+  /* ---------- Chronologie compacte : frise verticale, une ligne par étape ---------- */
+  .frise { position: relative; padding-left: 28px; }
+  .frise::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 3px; background: var(--bord); border-radius: 2px; }
+  .frise .etape {
+    display: block; position: relative; margin: 4px 0; padding: 2px 4px; gap: 0;
+    border: 2px solid transparent; border-radius: 12px; background: var(--fond);
+  }
+  .frise .etape.retard, .frise .etape.suivante { border-color: transparent; background: var(--fond); border-width: 2px; }
+  .frise .etape.deplie { border-color: var(--bord); padding: 6px 8px 10px; margin: 8px 0; }
+  .frise .etape.encours { border: 5px solid var(--encours); background: var(--encours-fond); padding: 6px 8px 10px; margin: 8px 0; }
+  .frise .point {
+    position: absolute; left: -25px; top: 18px; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--fond); border: 3px solid var(--bord); box-sizing: border-box; z-index: 1;
+  }
+  .frise .etape.deplie .point { top: 23px; }
+  .frise .etape.fait .point { background: var(--fait); border-color: var(--fait); }
+  .frise .etape.retard .point { background: var(--retard); border-color: var(--retard); }
+  .frise .etape.suivante .point { background: var(--fond); border-color: var(--suivante); }
+  .frise .etape.encours .point { left: -31px; top: 22px; width: 25px; height: 25px; background: var(--encours); border-color: var(--encours); }
+  .frise .ligne { display: flex; align-items: center; gap: 6px; min-height: 50px; }
+  .frise .etape .case { flex: 0 0 50px; width: 50px; height: 50px; min-height: 50px; font-size: 1.7rem; border-width: 3px; }
+  .frise button.tete {
+    flex: 1; min-width: 0; min-height: 52px; padding: 4px 2px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--texte); font-weight: 400; text-align: left;
+    display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center;
+  }
+  .frise button.tete:active { transform: none; background: var(--fond2); }
+  .frise .tete .heure { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; color: var(--texte); white-space: nowrap; min-width: 3.1em; }
+  .frise .tete .titre {
+    font-size: 1rem; font-weight: 600; color: var(--texte); overflow-wrap: anywhere; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .frise .etape.deplie .tete .titre, .frise .etape.encours .tete .titre { -webkit-line-clamp: unset; display: block; }
+  .frise .tete .badges { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+  .frise .tete .badges:empty { display: none; }
+  .frise .tete .badge { font-size: .8rem; padding: 1px 8px; }
+  .frise .etape.retard .heure { color: var(--retard); }
+  .frise .etape.encours .heure { color: var(--encours); }
+  .frise .etape.suivante .heure { color: var(--suivante); }
+  .frise .etape.fait { opacity: .62; }
+  .frise .etape.fait .heure { color: var(--fait); }
+  .frise .etape.fait .titre { color: var(--fait); text-decoration: line-through; }
+  .frise .btn-modif, .frise .btn-chrono {
+    position: static; flex: 0 0 50px; width: 50px; min-width: 50px; min-height: 50px; height: 50px; padding: 0; font-size: 1.35rem; border-width: 2px;
+  }
+  .frise .btn-chrono.actif { background: var(--accent); color: var(--accent-texte); }
+  .frise .fete { font-size: 1.4rem; flex: 0 0 auto; }
+  .frise .etape.repere[data-fete]::after { content: none; }
+  .frise .etape.repere { padding-left: 16px; }
+  .frise .etape.repere::before { width: 8px; border-radius: 10px 0 0 10px; }
+  .frise .etape.vin-blanc { border-left: 7px solid var(--vin-blanc) !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; }
+  .frise .etape.vin-rouge { border-left: 7px solid var(--vin-rouge) !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; }
+  .frise .etape.vin-blanc:not(.deplie):not(.encours), .frise .etape.vin-rouge:not(.deplie):not(.encours) { border-top-color: transparent !important; border-right-color: transparent !important; border-bottom-color: transparent !important; }
+  .frise .etape.encours.vin-blanc, .frise .etape.encours.vin-rouge { border-top-width: 5px !important; border-right-width: 5px !important; border-bottom-width: 5px !important; }
+  .frise .corps-deplie { margin-left: 56px; }
+  .frise .corps-deplie .derive { font-size: .85rem; color: var(--texte2); margin-top: 4px; }
+  .frise .corps-deplie .orig { color: var(--texte2); }
+  .frise .maintenant { margin-left: -28px; }
+  .frise button.groupe-faits {
+    width: 100%; min-height: 50px; margin: 4px 0; text-align: left; font-size: 1.05rem; font-weight: 700;
+    background: var(--fond2); color: var(--texte); border: 2px solid var(--fond2); position: relative;
+  }
+  .frise button.groupe-faits::before {
+    content: ""; position: absolute; left: -25px; top: 50%; margin-top: -8px; width: 15px; height: 15px; border-radius: 50%; background: var(--fait);
+  }
+  :root.sans-deco .frise .fete { display: none; }
+  :root.sans-deco .frise .etape.repere { padding-left: 4px; }
 </style>
 </head>
 <body>
@@ -1015,44 +1083,76 @@ function rendreChrono() {
   }
 
   const actif = estJourJ(jour) || etat.repetition;
+  const avecStatut = liste.map(x => ({ ...x, st: actif ? x.s : (x.s === 'fait' ? 'fait' : 'avenir') }));
+  // Étapes faites en tête de journée (avant la position actuelle) : regroupées en une ligne
+  let n = 0;
+  while (n < avecStatut.length && avecStatut[n].st === 'fait' && !(actif && avecStatut[n].apresMaintenant)) n++;
+  h += '<div class="frise">';
+  if (n) {
+    const g = avecStatut.slice(0, n);
+    h += `<button type="button" class="groupe-faits" data-action="faits" aria-expanded="${faitsOuverts}">${faitsOuverts ? '▾' : '▸'} ${n} étape${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''} (${esc(g[0].e.h)} – ${esc(g[n - 1].e.h)})</button>`;
+    if (faitsOuverts) g.forEach(x => { h += htmlEtape(x.e, x.st); });
+  }
   let marqueurPose = false;
-  for (const { e, s, apresMaintenant } of liste) {
+  for (const { e, st, apresMaintenant } of avecStatut.slice(n)) {
     if (actif && !marqueurPose && apresMaintenant) {
       h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
       marqueurPose = true;
     }
-    const st = actif ? s : (s === 'fait' ? 'fait' : 'avenir');
-    const classes = ['etape', st, e.repere ? 'repere' : ''].join(' ');
-    const fete = e.repere ? iconeFete(e.txt) : '';
-    h += `<div class="${classes}" id="etape-${esc(e.id)}"${fete ? ` data-fete="${fete}"` : ''}>`;
-    h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
-    h += `<div class="corps"><div class="ligne-haut"><span class="heure">${esc(e.h)}</span>`;
-    if (e.hOrig) h += `<s class="orig" aria-label="heure du fichier">${esc(e.hOrig)}</s><span class="badge modifie">modifié</span>`;
-    if (e.ajout) h += `<span class="badge ajout">ajout</span>`;
-    if (LIBELLES[st]) h += `<span class="badge ${st === 'fait' ? 'vin' : st}">${LIBELLES[st]}</span>`;
-    if (e.aVerifier) h += `<span class="badge verifier">à vérifier</span>`;
-    h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier l'heure ou les minuteurs">✏️</button>`;
-    h += `</div><div class="titre">${esc(e.txt)}</div>`;
-    if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
-    if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
-    if (e.vins) {
-      const complet = estEtapeVin(e);
-      h += `<div class="vins-etape">${complet ? '' : '<div class="discret">À servir :</div>'}${e.vins.map(id => blocBouteille(id, complet)).join('')}</div>`;
-    }
-    if (e.min) {
-      h += '<div class="minuteurs-etape">';
-      e.min.forEach(([lib, , orig], i) => {
-        const actif = etat.minuteurs.some(m => m.etapeId === e.id && (m.i === undefined ? m.libelle === lib : m.i === i));
-        h += `<button type="button" class="${actif ? 'actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="${i}">⏱️ ${esc(lib)}${orig ? ` · fichier : ${esc(orig)}` : ''}${actif ? ' (lancé)' : ''}</button>`;
-      });
-      h += '</div>';
-    }
-    if (!e.vins || recetteDe(e.id)) h += blocDetails(e);
-    h += '</div></div>';
+    h += htmlEtape(e, st);
   }
   if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
+  h += '</div>';
   $('#chrono').innerHTML = h;
   sauver();
+}
+
+/* ---------- Une étape de la chronologie : ligne compacte, ou carte dépliée ----------
+   Dépliée : l'étape en cours, et celle que l'on a touchée (une seule à la fois). */
+let deplieMain = null;     // id de l'étape dépliée à la main (non enregistré)
+let faitsOuverts = false;  // groupe « N étapes faites » déplié (non enregistré)
+function htmlEtape(e, st) {
+  const deplie = st === 'encours' || deplieMain === e.id;
+  const couleurVin = e.vins ? COULEUR_VIN[e.vins[0]] : null;
+  const classes = ['etape', st, e.repere ? 'repere' : '', deplie ? 'deplie' : '', couleurVin ? `vin-${couleurVin}` : ''].filter(Boolean).join(' ');
+  const fete = e.repere ? iconeFete(e.txt) : '';
+  let h = `<div class="${classes}" id="etape-${esc(e.id)}"${fete ? ` data-fete="${fete}"` : ''}><span class="point" aria-hidden="true"></span><div class="ligne">`;
+  h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
+  h += `<button type="button" class="tete" data-action="deplier" data-id="${esc(e.id)}" aria-expanded="${deplie}"><span class="heure">${esc(e.h)}</span><span class="titre">${esc(e.txt)}</span><span class="badges">`;
+  if (LIBELLES[st] && st !== 'fait') h += `<span class="badge ${st}">${LIBELLES[st]}</span>`;
+  if (e.hOrig) h += '<span class="badge modifie">modifié</span>';
+  if (e.ajout) h += '<span class="badge ajout">ajout</span>';
+  if (e.aVerifier) h += '<span class="badge verifier">à vérifier</span>';
+  h += '</span></button>';
+  if (fete) h += `<span class="fete" aria-hidden="true">${fete}</span>`;
+  const lance = i => etat.minuteurs.some(m => m.etapeId === e.id && (m.i === undefined ? m.libelle === e.min[i][0] : m.i === i));
+  if (deplie) h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier l'heure ou les minuteurs">✏️</button>`;
+  else if (e.min) {
+    const un = e.min.length === 1, actif = e.min.some((_, i) => lance(i));
+    h += un
+      ? `<button type="button" class="btn-chrono${actif ? ' actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="0" aria-label="Lancer le minuteur ${esc(e.min[0][0])}">⏱️</button>`
+      : `<button type="button" class="btn-chrono${actif ? ' actif' : ''}" data-action="deplier" data-id="${esc(e.id)}" aria-label="${e.min.length} minuteurs : déplier l'étape">⏱️</button>`;
+  }
+  h += '</div>';
+  if (!deplie) return h + '</div>';
+  h += '<div class="corps-deplie">';
+  if (e.hOrig) h += `<div class="derive">Heure du fichier : <s class="orig">${esc(e.hOrig)}</s></div>`;
+  if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
+  if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
+  if (e.vins) {
+    const complet = estEtapeVin(e);
+    h += `<div class="vins-etape">${complet ? '' : '<div class="discret">À servir :</div>'}${e.vins.map(id => blocBouteille(id, complet)).join('')}</div>`;
+  }
+  if (e.min) {
+    h += '<div class="minuteurs-etape">';
+    e.min.forEach(([lib, , orig], i) => {
+      const actif = lance(i);
+      h += `<button type="button" class="${actif ? 'actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="${i}">⏱️ ${esc(lib)}${orig ? ` · fichier : ${esc(orig)}` : ''}${actif ? ' (lancé)' : ''}</button>`;
+    });
+    h += '</div>';
+  }
+  if (!e.vins || recetteDe(e.id)) h += blocDetails(e);
+  return h + '</div></div>';
 }
 
 /* ---------- Détails dépliables : recette du fichier + note du téléphone ---------- */
@@ -1125,6 +1225,15 @@ $('#chrono').addEventListener('click', ev => {
     etat.repetition = !etat.repetition;
     rendreChrono();
     allerAMaintenant();
+  } else if (a === 'deplier') {
+    const id = btn.dataset.id;
+    const st = statuts(etat.jour).find(x => x.e.id === id);
+    if (st && st.s === 'encours' && (estJourJ(etat.jour) || etat.repetition)) return; // l'étape en cours reste dépliée
+    deplieMain = deplieMain === id ? null : id;
+    rendreChrono();
+  } else if (a === 'faits') {
+    faitsOuverts = !faitsOuverts;
+    rendreChrono();
   } else if (a === 'details') {
     const id = btn.dataset.id;
     if (ouverts.has(id)) ouverts.delete(id); else ouverts.add(id);
