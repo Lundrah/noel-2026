@@ -216,9 +216,23 @@
   .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
   .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
     border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
-  .reglage { display: flex; align-items: center; gap: 8px; }
-  .reglage button { flex: 0 0 64px; }
-  .reglage output { flex: 1; text-align: center; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+  .roues { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .roue-cadre { position: relative; width: 96px; }
+  .roue {
+    height: 160px; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+    scrollbar-width: none; border: 2px solid var(--bord); border-radius: 12px; background: var(--fond);
+    touch-action: pan-y; outline-offset: 3px;
+  }
+  .roue::-webkit-scrollbar { display: none; }
+  .roue > div { height: 52px; line-height: 52px; text-align: center; font-size: 1.7rem; font-weight: 800; scroll-snap-align: center; color: var(--texte); }
+  .roue > div.bout { scroll-snap-align: none; }
+  .roue > div:not([data-choisi]) { opacity: .45; }
+  .roue-cadre::after {
+    content: ""; position: absolute; left: 6px; right: 6px; top: 52px; height: 52px; pointer-events: none;
+    border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+  }
+  .roues .unite { font-size: 1.2rem; font-weight: 700; }
+  .roue-total { display: block; text-align: center; font-size: 1.5rem; font-weight: 800; margin-top: 6px; white-space: nowrap; }
 
   /* ---------- Vins du jour ---------- */
   .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; }
@@ -758,17 +772,10 @@ $('#fenetre').addEventListener('click', ev => {
     rendreTout();
   } else if (a === 'revoir') ouvrirFenetre(fenetreVin, 'question');
   else if (a === 'fermer') fermerFenetre();
-  else if (a === 'duree') {
-    const i = Number(btn.dataset.i);
-    brouillon.durees[i] = Math.max(1, brouillon.durees[i] + Number(btn.dataset.d));
-    ouvrirModif(brouillon.id);
-  } else if (a === 'modif-enreg') enregistrerModif(false);
+  else if (a === 'modif-enreg') enregistrerModif(false);
   else if (a === 'modif-retablir') enregistrerModif(true);
   else if (a === 'modif-annuler') { brouillon = null; fermerFenetre(); }
-  else if (a === 'ajout-duree') {
-    brouillonAjout.minutes = Math.max(0, brouillonAjout.minutes + Number(btn.dataset.d));
-    ouvrirAjout();
-  } else if (a === 'ajout-enreg') enregistrerAjout();
+  else if (a === 'ajout-enreg') enregistrerAjout();
   else if (a === 'ajout-suppr') supprimerAjout();
   else if (a === 'ajout-annuler') fermerFenetre();
 });
@@ -900,6 +907,65 @@ $('#chrono').addEventListener('click', ev => {
   }
 });
 
+/* ---------- Roues heures / minutes (on les fait défiler au doigt) ---------- */
+const ROUE_H_MAX = 12; // le plus long minuteur du fichier fait 480 min (8 h)
+function htmlRoues(cle, total) {
+  total = Math.min(total, ROUE_H_MAX * 60 + 59);
+  const col = (type, n, val) => `<div class="roue-cadre"><div class="roue" tabindex="0" role="spinbutton"
+    aria-label="${type === 'h' ? 'Heures' : 'Minutes'}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${val}"
+    data-cle="${cle}" data-type="${type}" data-val="${val}"><div class="bout"></div>${
+    Array.from({ length: n }, (_, i) => `<div data-v="${i}">${type === 'm' ? deux(i) : i}</div>`).join('')}<div class="bout"></div></div></div>`;
+  return `<div class="roues">${col('h', ROUE_H_MAX + 1, Math.floor(total / 60))}<span class="unite">h</span>${col('m', 60, total % 60)}<span class="unite">min</span></div>
+    <output class="roue-total" data-cle="${cle}" aria-live="polite"></output>`;
+}
+// Valeur minimale et enregistrement dans le brouillon, selon la roue
+function rouesChangent(cle, total) {
+  if (cle === 'a') { brouillonAjout.minutes = total; return total; }
+  const t = Math.max(1, total);
+  brouillon.durees[Number(cle.slice(1))] = t;
+  return t;
+}
+function placerRoue(el, val, doux) {
+  const pas = el.querySelector('[data-v]').offsetHeight;
+  el.scrollTo({ top: val * pas, behavior: doux ? 'smooth' : 'auto' });
+  marquerRoue(el, val);
+}
+function marquerRoue(el, val) {
+  el.dataset.val = val; el.setAttribute('aria-valuenow', val);
+  el.querySelectorAll('[data-v]').forEach(d => { if (Number(d.dataset.v) === val) d.dataset.choisi = ''; else delete d.dataset.choisi; });
+}
+function majTotal(cle) {
+  const roue = t => $(`.roue[data-cle="${cle}"][data-type="${t}"]`);
+  const brut = Number(roue('h').dataset.val) * 60 + Number(roue('m').dataset.val);
+  const total = rouesChangent(cle, brut);
+  if (total !== brut) placerRoue(roue('m'), total % 60, true); // ex. 0 h 00 refusé : on remonte à 1 min
+  $(`.roue-total[data-cle="${cle}"]`).textContent = total ? `= ${total} min` : 'aucun minuteur';
+}
+function initRoues() {
+  $$('#fenetre .roue').forEach(el => {
+    const max = el.querySelectorAll('[data-v]').length - 1;
+    placerRoue(el, Number(el.dataset.val), false);
+    let attente = null;
+    el.addEventListener('scroll', () => {
+      clearTimeout(attente);
+      attente = setTimeout(() => {
+        const pas = el.querySelector('[data-v]').offsetHeight;
+        const v = Math.max(0, Math.min(max, Math.round(el.scrollTop / pas)));
+        if (v !== Number(el.dataset.val)) { marquerRoue(el, v); majTotal(el.dataset.cle); }
+      }, 120);
+    }, { passive: true });
+    el.addEventListener('click', ev => { const d = ev.target.closest('[data-v]'); if (d) { placerRoue(el, Number(d.dataset.v), true); majTotal(el.dataset.cle); } });
+    el.addEventListener('keydown', ev => {
+      const sens = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+      if (!sens) return;
+      ev.preventDefault();
+      placerRoue(el, Math.max(0, Math.min(max, Number(el.dataset.val) + sens)), true);
+      majTotal(el.dataset.cle);
+    });
+  });
+  new Set($$('#fenetre .roue').map(el => el.dataset.cle)).forEach(majTotal);
+}
+
 /* ---------- Fenêtre « Modifier l'heure / les minuteurs » ---------- */
 let brouillon = null;
 function ouvrirModif(id) {
@@ -909,12 +975,7 @@ function ouvrirModif(id) {
   let h = `<h2 id="fenetre-titre">Modifier l'étape</h2><p class="encadre"><strong>${esc(orig.h)}</strong> · ${esc(orig.txt)}</p>`;
   h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>`;
   (orig.min || []).forEach(([lib, m], i) => {
-    h += `<div class="champ"><span>Minuteur ${i + 1} (fichier : ${esc(lib)})</span><div class="reglage">
-      <button type="button" data-action="duree" data-i="${i}" data-d="-5">−5</button>
-      <button type="button" data-action="duree" data-i="${i}" data-d="-1">−1</button>
-      <output>${brouillon.durees[i]} min</output>
-      <button type="button" data-action="duree" data-i="${i}" data-d="1">+1</button>
-      <button type="button" data-action="duree" data-i="${i}" data-d="5">+5</button></div></div>`;
+    h += `<div class="champ"><span>Minuteur ${i + 1} (fichier : ${esc(lib)})</span>${htmlRoues('d' + i, brouillon.durees[i])}</div>`;
   });
   h += `<div class="choix"><button type="button" class="plein" data-action="modif-enreg">Enregistrer</button>
     <button type="button" data-action="modif-retablir">Rétablir les valeurs du fichier</button>
@@ -923,6 +984,7 @@ function ouvrirModif(id) {
   $('#fenetre-contenu').className = 'contenu';
   $('#fenetre').hidden = false;
   $('#modif-heure').addEventListener('input', ev => { brouillon.h = ev.target.value; });
+  initRoues();
 }
 /* ---------- Fenêtre « Ajout de dernière minute » ---------- */
 let brouillonAjout = null;
@@ -940,12 +1002,7 @@ function ouvrirAjout(id) {
     <p class="discret">${esc(D.jours[etat.jour].titre)}</p>
     <label class="champ"><span>Heure</span><input type="time" id="ajout-heure" value="${b.h}" required></label>
     <label class="champ"><span>À faire</span><textarea id="ajout-txt" rows="3" maxlength="300" placeholder="Ex. : sortir le beurre du frigo">${esc(b.txt)}</textarea></label>
-    <div class="champ"><span>Minuteur (facultatif)</span><div class="reglage">
-      <button type="button" data-action="ajout-duree" data-d="-5">−5</button>
-      <button type="button" data-action="ajout-duree" data-d="-1">−1</button>
-      <output>${b.minutes ? b.minutes + ' min' : 'aucun'}</output>
-      <button type="button" data-action="ajout-duree" data-d="1">+1</button>
-      <button type="button" data-action="ajout-duree" data-d="5">+5</button></div></div>
+    <div class="champ"><span>Minuteur (facultatif, 0 h 00 = aucun)</span>${htmlRoues('a', b.minutes)}</div>
     <p id="ajout-erreur" class="badge passee" hidden>Indiquez une heure et un texte.</p>
     <div class="choix"><button type="button" class="plein" data-action="ajout-enreg">Enregistrer</button>
     ${b.id ? '<button type="button" class="danger" data-action="ajout-suppr">🗑️ Supprimer cet ajout</button>' : ''}
@@ -955,6 +1012,7 @@ function ouvrirAjout(id) {
   $('#fenetre').hidden = false;
   $('#ajout-heure').addEventListener('input', ev => { b.h = ev.target.value; });
   $('#ajout-txt').addEventListener('input', ev => { b.txt = ev.target.value; });
+  initRoues();
   if (!b.id && !b.txt) $('#ajout-txt').focus();
 }
 function enregistrerAjout() {
