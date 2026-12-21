@@ -47,3 +47,9 @@ Les recettes sont dans la rubrique `"recettes"` des données de `index.html`, ra
   "source": "d'où vient la recette"
 }
 ```
+
+Autres possibilités :
+- `"ingredients"` peut être un tableau : `[["Ingrédients", "Quantités"], ["Martini rouge", "56 cl"]]` (1re ligne = en-têtes) ;
+- `"astuce"` (texte) et `"tableau"` (même format que ci-dessus) ;
+- une liste de recettes `[ {…}, {…} ]` pour en afficher plusieurs sur une étape ;
+- un renvoi : `"25-1230": "cocktails"` affiche la recette rangée sous `"cocktails"` (les cocktails sont sur l'apéritif du 24 et du 25).

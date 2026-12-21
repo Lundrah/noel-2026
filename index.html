@@ -221,6 +221,10 @@
     background: var(--texte); color: var(--fond); font-size: 1.15rem; font-weight: 700; text-align: center;
     box-shadow: 0 6px 20px rgba(0,0,0,.35);
   }
+  table.recette { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  table.recette th, table.recette td { border-bottom: 1px solid var(--bord); padding: 6px 4px; text-align: left; vertical-align: top; }
+  table.recette td:last-child { font-weight: 700; }
+  hr.entre-recettes { border: 0; border-top: 3px solid var(--deco); margin: 16px 0; }
   .roues { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .roue-cadre { position: relative; width: 96px; }
   .roue {
@@ -501,7 +505,137 @@
     {"id": "chk-bulles", "groupe": "Reste à acheter", "txt": "3 bouteilles de bulles (champagne ou crémant, non millésimé) : 1 pour le 24, 2 pour le 25, sauf s'il y en a déjà en cave."}
   ],
 
-  "recettes": {}
+  "recettes": {
+    "cocktails": [
+      {
+        "titre": "🎄 Cocktails de Noël – Rubis & Flocon",
+        "texte": "Deux cocktails festifs à base de cranberry : une version avec alcool et une version sans alcool."
+      },
+      {
+        "titre": "🍷 1. RUBIS DE NOËL – Avec alcool",
+        "portions": "Pour 14 verres",
+        "ingredients": [
+          [
+            "Ingrédients",
+            "Quantités"
+          ],
+          [
+            "Martini rouge",
+            "56 cl"
+          ],
+          [
+            "Jus de cranberry",
+            "84 cl"
+          ],
+          [
+            "Eau gazeuse",
+            "56 cl"
+          ],
+          [
+            "Oranges",
+            "3 à 4"
+          ],
+          [
+            "Glaçons",
+            "À volonté"
+          ],
+          [
+            "Romarin",
+            "Facultatif"
+          ]
+        ],
+        "etapes": [
+          "Verser les 56 cl de Martini rouge dans un grand pichet.",
+          "Ajouter les 84 cl de jus de cranberry.",
+          "Mélanger doucement.",
+          "Placer au réfrigérateur jusqu'au service.",
+          "Juste avant de servir, ajouter les 56 cl d'eau gazeuse bien fraîche.",
+          "Ajouter quelques rondelles d'orange.",
+          "Servir dans des verres avec des glaçons."
+        ],
+        "astuce": "préparer la base la veille. Ajouter l'eau gazeuse et les glaçons au dernier moment."
+      },
+      {
+        "titre": "❄️ 2. FLOCON DE NOËL – Sans alcool",
+        "portions": "Pour 14 verres",
+        "ingredients": [
+          [
+            "Ingrédients",
+            "Quantités"
+          ],
+          [
+            "Jus de cranberry",
+            "1,4 litre"
+          ],
+          [
+            "Jus d'orange",
+            "1,4 litre"
+          ],
+          [
+            "Eau gazeuse",
+            "70 cl"
+          ],
+          [
+            "Sirop de grenadine",
+            "10 à 15 cl (facultatif)"
+          ],
+          [
+            "Oranges",
+            "3 à 4"
+          ],
+          [
+            "Cranberries",
+            "1 poignée"
+          ],
+          [
+            "Glaçons",
+            "À volonté"
+          ],
+          [
+            "Romarin",
+            "Facultatif"
+          ]
+        ],
+        "etapes": [
+          "Verser le jus de cranberry dans un grand pichet.",
+          "Ajouter le jus d'orange.",
+          "Ajouter éventuellement la grenadine.",
+          "Mélanger doucement.",
+          "Placer au réfrigérateur jusqu'au service.",
+          "Juste avant de servir, ajouter l'eau gazeuse.",
+          "Décorer avec les rondelles d'orange, les cranberries et le romarin.",
+          "Servir avec des glaçons."
+        ],
+        "astuce": "préparer la base la veille et ajouter les bulles et les glaçons au dernier moment."
+      },
+      {
+        "tableau": [
+          [
+            "Moment",
+            "À faire"
+          ],
+          [
+            "La veille",
+            "Préparer les bases des deux cocktails"
+          ],
+          [
+            "Le jour J",
+            "Garder les pichets au réfrigérateur"
+          ],
+          [
+            "Juste avant l'apéritif",
+            "Ajouter les eaux gazeuses"
+          ],
+          [
+            "Au moment de servir",
+            "Ajouter glaçons et décorations"
+          ]
+        ]
+      }
+    ],
+    "24-1930": "cocktails",
+    "25-1230": "cocktails"
+  }
 }
 </script>
 
@@ -840,7 +974,7 @@ function rendreChrono() {
       });
       h += '</div>';
     }
-    if (!e.vins) h += blocDetails(e);
+    if (!e.vins || recetteDe(e.id)) h += blocDetails(e);
     h += '</div></div>';
   }
   if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
@@ -849,17 +983,32 @@ function rendreChrono() {
 }
 
 /* ---------- Détails dépliables : recette du fichier + note du téléphone ---------- */
-function htmlRecette(r) {
-  let h = r.titre ? `<h3>📖 ${esc(r.titre)}</h3>` : '<h3>📖 Recette</h3>';
+// Tableau simple : 1re ligne = en-têtes
+function htmlTableau(lignes) {
+  const [tete, ...corps] = lignes;
+  return `<table class="recette"><thead><tr>${tete.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>
+    <tbody>${corps.map(l => `<tr>${l.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function htmlRecette(r, dansListe) {
+  if (Array.isArray(r)) return r.map(x => htmlRecette(x, true)).join('<hr class="entre-recettes">');
+  let h = r.titre ? `<h3>${/^\p{Extended_Pictographic}/u.test(r.titre) ? '' : '📖 '}${esc(r.titre)}</h3>` : (dansListe ? '' : '<h3>📖 Recette</h3>');
   if (r.portions) h += `<p class="discret">${esc(r.portions)}</p>`;
-  if (r.ingredients && r.ingredients.length) h += `<h4>Ingrédients</h4><ul class="simple">${r.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  if (r.etapes && r.etapes.length) h += `<h4>Étapes</h4><ol class="simple">${r.etapes.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  if (r.ingredients && r.ingredients.length) h += Array.isArray(r.ingredients[0])
+    ? htmlTableau(r.ingredients)
+    : `<h4>Ingrédients</h4><ul class="simple">${r.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (r.etapes && r.etapes.length) h += `<h4>Préparation</h4><ol class="simple">${r.etapes.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   if (r.texte) h += r.texte.split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('');
+  if (r.astuce) h += `<p><strong>Astuce :</strong> ${esc(r.astuce)}</p>`;
+  if (r.tableau) h += htmlTableau(r.tableau);
   if (r.source) h += `<p class="discret">Source : ${esc(r.source)}</p>`;
   return h;
 }
+function recetteDe(id) {
+  const r = D.recettes && D.recettes[id];
+  return typeof r === 'string' ? D.recettes[r] : r;
+}
 function blocDetails(e) {
-  const rec = D.recettes && D.recettes[e.id];
+  const rec = recetteDe(e.id);
   const note = etat.notes[e.id];
   const ouvert = ouverts.has(e.id);
   let h = `<button type="button" class="btn-details" data-action="details" data-id="${esc(e.id)}" aria-expanded="${ouvert}">${ouvert ? '▾' : '▸'} Détails${rec ? ' · 📖 recette' : ''}${note ? ' · 📝 note' : ''}</button>`;
