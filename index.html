@@ -75,15 +75,6 @@
     --fond: #06140c; --fond2: #11261a; --texte: #ffffff; --texte2: #d2e3d8; --bord: #8a7a45;
     --accent: #f2c94c; --accent-texte: #06140c; --deco: #f2c94c;
   }
-  /* Rouge et blanc (Sécurité) */
-  :root[data-page="securite"] {
-    --fond: #ffffff; --fond2: #f7eded; --texte: #000000; --texte2: #3a2a2a; --bord: #9b0a1a;
-    --accent: #9b0a1a; --accent-texte: #ffffff; --deco: #9b0a1a;
-  }
-  :root[data-page="securite"][data-theme="sombre"] {
-    --fond: #120405; --fond2: #2a0c0f; --texte: #ffffff; --texte2: #f0d6d8; --bord: #c0505a;
-    --accent: #ff9aa5; --accent-texte: #120405; --deco: #ff9aa5;
-  }
   /* Thème « comme le téléphone » quand le téléphone est en sombre : mêmes valeurs que [data-theme="sombre"] */
   @media (prefers-color-scheme: dark) {
     :root[data-page="chrono"]:not([data-theme="clair"]), :root[data-page="plus"]:not([data-theme="clair"]) {
@@ -97,10 +88,6 @@
     :root[data-page="cuissons"]:not([data-theme="clair"]) {
       --fond: #06140c; --fond2: #11261a; --texte: #ffffff; --texte2: #d2e3d8; --bord: #8a7a45;
       --accent: #f2c94c; --accent-texte: #06140c; --deco: #f2c94c;
-    }
-    :root[data-page="securite"]:not([data-theme="clair"]) {
-      --fond: #120405; --fond2: #2a0c0f; --texte: #ffffff; --texte2: #f0d6d8; --bord: #c0505a;
-      --accent: #ff9aa5; --accent-texte: #120405; --deco: #ff9aa5;
     }
   }
 
@@ -220,12 +207,6 @@
   .badge.ajout { color: var(--accent-texte); background: var(--accent); border-color: var(--accent); }
   .champ textarea { font: inherit; width: 100%; padding: 10px 12px; border: 3px solid var(--accent); border-radius: 12px;
     background: var(--fond); color: var(--texte); resize: vertical; }
-  #btn-ajout {
-    position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 9;
-    width: 72px; height: 72px; min-height: 72px; border-radius: 50%; padding: 0; font-size: 2rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-  }
-  #onglet-chrono { padding-bottom: 90px; }
   .champ { display: block; margin: 14px 0; }
   .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
   .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
@@ -304,6 +285,7 @@
   .coche-ligne.fait .case { background: var(--encours); border-color: var(--encours); color: var(--fond); }
   .coche-ligne.fait .t { color: var(--fait); }
   button.danger { border-color: var(--alerte); color: var(--alerte); width: 100%; }
+  .titre-secu { color: var(--alerte); font-size: 1.35rem; scroll-margin-top: 200px; }
   .etat-ecran.ok { color: var(--encours); font-weight: 800; }
   .etat-ecran.non { color: var(--retard); font-weight: 800; }
 </style>
@@ -325,11 +307,9 @@
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div>
-    <button type="button" id="btn-ajout" class="plein" aria-label="Ajout de dernière minute">➕</button></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
-  <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><div id="securite"></div></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
 
@@ -339,7 +319,7 @@
   <button type="button" role="tab" data-cible="chrono" aria-selected="true"><span class="ico">🕒</span>Chrono</button>
   <button type="button" role="tab" data-cible="vins" aria-selected="false"><span class="ico">🍷</span>Vins</button>
   <button type="button" role="tab" data-cible="cuissons" aria-selected="false"><span class="ico">🔥</span>Cuissons</button>
-  <button type="button" role="tab" data-cible="securite" aria-selected="false"><span class="ico">⚠️</span>Sécurité</button>
+  <button type="button" id="nav-ajout" aria-label="Ajout de dernière minute"><span class="ico">➕</span>Ajout</button>
   <button type="button" role="tab" data-cible="plus" aria-selected="false"><span class="ico">☰</span>Plus</button>
 </nav>
 
@@ -571,12 +551,11 @@ function choisirJour(j) {
 /* ---------- Onglets ---------- */
 function afficherOnglet(nom) {
   etat.onglet = nom;
-  if (nom === 'securite') rendreSecurite();
   if (nom === 'plus') rendrePlus();
   document.documentElement.dataset.page = nom;
   majCouleurBarre();
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
-  $$('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
+  $$('nav button[data-cible]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
   window.scrollTo(0, 0);
 }
 
@@ -904,7 +883,9 @@ $('#chrono').addEventListener('click', ev => {
     rendreChrono();
     allerAMaintenant();
   } else if (a === 'secu') {
-    afficherOnglet('securite');
+    afficherOnglet('plus');
+    const t = $('#plus-securite');
+    if (t) t.scrollIntoView({ block: 'start' });
   } else if (a === 'details') {
     const id = btn.dataset.id;
     if (ouverts.has(id)) ouverts.delete(id); else ouverts.add(id);
@@ -977,6 +958,7 @@ function enregistrerAjout() {
   else etat.ajouts.push({ id: `${etat.jour}-a${Date.now()}`, jour: etat.jour, h, txt, minutes: b.minutes });
   const id = b.id || etat.ajouts[etat.ajouts.length - 1].id;
   fermerFenetre();
+  afficherOnglet('chrono');
   rendreChrono();
   const carte = document.getElementById('etape-' + id);
   if (carte) carte.scrollIntoView({ block: 'center' });
@@ -1177,21 +1159,23 @@ function rendreCuissons() {
     + `<p class="regle">${esc(D.principesCuisine[4])}</p>`;
 }
 
-/* ---------- Onglet Sécurité ---------- */
+/* ---------- Rubrique Sécurité (en tête de l'onglet Plus) ---------- */
 const ICONES_SECU = ['🕰️', '❄️', '🍖', '🥘', '🌡️'];
-function rendreSecurite() {
+function htmlSecurite() {
   const ouvertes = sortiesViande(etat.jour).filter(s => !s.fin);
-  let h = D.principesCuisine.map((p, i) => `<div class="regle">${ICONES_SECU[i]} ${esc(p)}</div>`).join('');
-  h += '<h3>Viande hors du four</h3>';
+  let h = '<h3 id="plus-securite" class="titre-secu">⚠️ Sécurité</h3>';
+  h += D.principesCuisine.map((p, i) => `<div class="regle">${ICONES_SECU[i]} ${esc(p)}</div>`).join('');
+  h += '<h4>Viande hors du four</h4>';
   h += ouvertes.length
     ? `<p>${ouvertes.map(s => `${s.quoi === 'gigot' ? 'Gigot' : 'Canard'} sorti à ${hm(s.debut)}`).join(' · ')} : compte à rebours affiché en haut de l'écran.</p>`
     : `<p class="discret">Le compte à rebours de 2 h démarre quand vous cochez « Sortir le gigot » (24, 19h00) ou « Sortir le canard » (25, 11h55 et 13h55).</p>`;
-  $('#securite').innerHTML = h;
+  return h;
 }
 
 /* ---------- Onglet Plus ---------- */
 function rendrePlus() {
-  let h = '<h3>Si je suis en avance (ouvrir 2 h avant au lieu d\'1 h)</h3><ul class="simple">'
+  let h = htmlSecurite();
+  h += '<h3>Si je suis en avance (ouvrir 2 h avant au lieu d\'1 h)</h3><ul class="simple">'
     + D.enAvance.map(x => `<li>${x.titre ? `<strong>${esc(x.titre)}</strong> : ` : ''}${x.texte.startsWith("C'est") ? `<strong>${esc(x.texte)}</strong>` : esc(x.texte)}</li>`).join('')
     + '</ul>';
   h += '<h3>En cave, non prévus (dépannage si besoin)</h3><ul class="simple">' + D.enCave.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
@@ -1275,7 +1259,6 @@ function rendreTout() {
   rendreMinuteurs();
   rendreViande();
   rendreCuissons();
-  rendreSecurite();
   rendrePlus();
   sauver();
 }
@@ -1283,8 +1266,8 @@ function rendreTout() {
 /* ---------- Démarrage ---------- */
 charger();
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
-$('#btn-ajout').addEventListener('click', () => ouvrirAjout(null));
-$$('nav button').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
+$('#nav-ajout').addEventListener('click', () => ouvrirAjout(null));
+$$('nav button[data-cible]').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
 $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
 appliquerTheme(['auto', 'sombre', 'clair'].includes(etat.theme) ? etat.theme : 'auto');
 choisirJour(jourAuto());
