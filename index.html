@@ -526,7 +526,8 @@
         {"id": "24-2045", "h": "20h45", "txt": "Entrée", "repere": true, "derive": "Repère de l'en-tête : « entrée 20h45 »", "vins": ["v24-sauvignon", "v24-riesling"]},
         {"id": "24-2115", "h": "21h15", "txt": "Ouvrir et goûter le Pinot noir", "vins": ["v24-pinot"]},
         {"id": "24-2130", "h": "21h30", "txt": "Plat", "repere": true, "vins": ["v24-pauillac"]},
-        {"id": "24-2215", "h": "~22h15", "txt": "fromage puis desserts et bulles", "repere": true, "derive": "Issu de la ligne 21h30", "vins": ["v24-pinot", "v24-bulles"]}
+        {"id": "24-2215", "h": "~22h15", "txt": "fromage", "repere": true, "derive": "Issu de la ligne 21h30", "vins": ["v24-pinot"]},
+        {"id": "24-0000", "h": "0h00", "txt": "desserts et bulles (minuit)", "repere": true, "derive": "Issu de la ligne 21h30, heure donnée par vous le 21 décembre", "vins": ["v24-bulles"]}
       ]
     },
     "25": {
@@ -885,30 +886,36 @@ function majHorloge() {
 }
 
 /* ---------- Temps ----------
-   « 9h00 », « 14h », « ~22h15 » -> minutes depuis minuit ; date réelle de l'étape le 24 ou le 25. */
+   « 9h00 », « 14h », « ~22h15 » -> minutes depuis minuit ; date réelle de l'étape le 24 ou le 25.
+   Avant 5h00 = après minuit, dans la nuit qui suit (le dessert du 24 est à 0h00) : compté après 23h59. */
+const APRES_MINUIT = 5 * 60;
 function minutesDe(h) {
   const m = h.replace('~', '').match(/^(\d{1,2})h(\d{2})?$/);
-  return Number(m[1]) * 60 + Number(m[2] || 0);
+  const n = Number(m[1]) * 60 + Number(m[2] || 0);
+  return n < APRES_MINUIT ? n + 1440 : n;
 }
 function dateEtape(jour, e) {
   const min = minutesDe(e.h);
   return new Date(ANNEE, 11, Number(jour), Math.floor(min / 60), min % 60).getTime();
 }
 function estJourJ(jour, n = new Date()) {
-  return n.getFullYear() === ANNEE && n.getMonth() === 11 && n.getDate() === Number(jour);
+  // La nuit jusqu'à 5h00 compte encore pour la veille (dessert du 24 à minuit).
+  const v = new Date(n.getTime() - APRES_MINUIT * 60000);
+  return v.getFullYear() === ANNEE && v.getMonth() === 11 && v.getDate() === Number(jour);
 }
 /* Heure « effective » : réelle, ou, en mode répétition, l'heure actuelle posée sur le jour choisi */
 function maintenant() {
   const n = new Date();
   if (!etat.repetition) return n.getTime();
-  return new Date(ANNEE, 11, Number(etat.jour), n.getHours(), n.getMinutes(), n.getSeconds()).getTime();
+  const nuit = n.getHours() * 60 + n.getMinutes() < APRES_MINUIT ? 1 : 0; // après minuit : nuit qui suit le jour choisi
+  return new Date(ANNEE, 11, Number(etat.jour) + nuit, n.getHours(), n.getMinutes(), n.getSeconds()).getTime();
 }
 const hm = t => { const d = new Date(t); return `${d.getHours()}h${deux(d.getMinutes())}`; };
 
 /* ---------- Étapes effectives : données du fichier + modifications faites sur le téléphone ----------
    Les données du fichier ne sont jamais modifiées : on garde l'original (hOrig, 3e élément de min). */
 const versHeure = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})$/); return m ? `${Number(m[1])}h${m[2]}` : null; };
-const versInput = h => { const n = minutesDe(h); return `${deux(Math.floor(n / 60))}:${deux(n % 60)}`; };
+const versInput = h => { const n = minutesDe(h) % 1440; return `${deux(Math.floor(n / 60))}:${deux(n % 60)}`; };
 function etapesDuJour(jour, trier = true) {
   const liste = D.jours[jour].etapes.map((e, ordre) => {
     const hMod = etat.heuresModif[e.id];
@@ -1396,8 +1403,8 @@ function suivantesDe(jour, id) {
 function decaler(jour, suivantes, delta) {
   if (!delta) return 0;
   suivantes.forEach(e => {
-    const t = Math.max(0, Math.min(23 * 60 + 59, minutesDe(e.h) + delta));
-    const base = `${Math.floor(t / 60)}h${deux(t % 60)}`;
+    const t = Math.max(APRES_MINUIT, Math.min(1440 + APRES_MINUIT - 1, minutesDe(e.h) + delta));
+    const base = `${Math.floor((t % 1440) / 60)}h${deux(t % 60)}`;
     if (e.ajout) { etat.ajouts.find(a => a.id === e.id).h = base; return; }
     const orig = D.jours[jour].etapes.find(x => x.id === e.id).h;
     const h = (orig.startsWith('~') ? '~' : '') + base;

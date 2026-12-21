@@ -20,3 +20,12 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 ## 21 décembre 2026 – Cocktails
 
 - Fichier `cocktails-noel-2026.md` ajouté (copie du fichier fourni) ; recettes affichées dans les détails de l'apéritif du 24 et du 25.
+
+## 21 décembre 2026 – Heure du dessert
+
+> « Pour info on fini le repas par le dessert à minuit pour le 24, pas d'heure précise pour le 25 »
+
+- `recap-cuisine-noel-2026.md`, ligne 21h30 : « ~22h15 fromage puis desserts et bulles » devient « ~22h15 fromage ; 0h00 desserts et bulles (minuit) ».
+- Chronologie du 24 : repère « fromage » à ~22h15 (Pinot noir), repère « desserts et bulles (minuit) » à 0h00 (bulles).
+- Les heures avant 5h00 comptent pour la nuit qui suit : 0h00 se range après 22h15, et le 24 reste le jour actif jusqu'à 5h00 le 25.
+- 25 décembre : pas de changement (« ~15h45 fromage puis bûche et bulles », heure déjà approximative).

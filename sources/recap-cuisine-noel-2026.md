@@ -25,7 +25,7 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 19h55 | Four éteint, gigot remis dedans |
 | 20h30 | Four rallumé à 200 °C (gigot dedans) ; 20h40 pommes de terre 35–40 min |
 | 21h15 | Ouvrir et goûter le Pinot noir |
-| 21h30 | Plat ; ~22h15 fromage puis desserts et bulles |
+| 21h30 | Plat ; ~22h15 fromage ; 0h00 desserts et bulles (minuit) |
 
 ## 25 décembre – apéritif 12h30, entrée 13h30, plat 14h45 (16 convives)
 | Heure | À faire |
