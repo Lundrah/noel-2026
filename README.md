@@ -30,3 +30,20 @@ python3 -m http.server 8000
 ```
 
 Puis, sur le téléphone connecté au même Wi-Fi : `http://ADRESSE-IP:8000/` (adresse obtenue avec `hostname -I`).
+
+## Recettes et détails des étapes
+
+Chaque étape a un bouton « ▸ Détails » : recette préparée dans le fichier + note libre tapée sur le téléphone.
+Les recettes sont dans la rubrique `"recettes"` des données de `index.html`, rangées par identifiant d'étape
+(par exemple `24-1200` pour l'étape de 12h00 le 24). Champs possibles, tous facultatifs :
+
+```json
+"24-1200": {
+  "titre": "Gigot de 7 heures",
+  "portions": "7 personnes",
+  "ingredients": ["…", "…"],
+  "etapes": ["…", "…"],
+  "texte": "Paragraphes libres",
+  "source": "d'où vient la recette"
+}
+```

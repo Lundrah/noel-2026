@@ -211,6 +211,12 @@
   .btn-modif { position: absolute; top: 10px; right: 10px; min-height: 48px; min-width: 48px; padding: 4px; font-size: 1.2rem; border-width: 2px; }
   .etape .orig { color: var(--texte2); font-size: 1rem; }
   .badge.modifie { color: var(--accent); background: var(--fond); border-style: dashed; }
+  .btn-details { width: 100%; margin-top: 10px; min-height: 52px; font-size: 1rem; text-align: left; border-width: 2px; }
+  .details { margin-top: 8px; padding: 10px 12px; border: 2px dashed var(--bord); border-radius: 12px; background: var(--fond); }
+  .details h3 { margin-top: 4px; }
+  .details h4 { margin: 10px 0 4px; font-size: 1.05rem; }
+  ol.simple { padding-left: 1.4em; }
+  ol.simple li { margin: 8px 0; }
   .badge.ajout { color: var(--accent-texte); background: var(--accent); border-color: var(--accent); }
   .champ textarea { font: inherit; width: 100%; padding: 10px 12px; border: 3px solid var(--accent); border-radius: 12px;
     background: var(--fond); color: var(--texte); resize: vertical; }
@@ -489,7 +495,9 @@
     {"id": "chk-sonde", "groupe": "À vérifier", "txt": "Thermomètre à sonde pour le canard"},
     {"id": "chk-canardoignon", "groupe": "À vérifier", "txt": "Température des mini-feuilletés canard-oignon sur la boîte"},
     {"id": "chk-bulles", "groupe": "Reste à acheter", "txt": "3 bouteilles de bulles (champagne ou crémant, non millésimé) : 1 pour le 24, 2 pour le 25, sauf s'il y en a déjà en cave."}
-  ]
+  ],
+
+  "recettes": {}
 }
 </script>
 
@@ -513,11 +521,13 @@ const etat = {
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
   dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
   ajouts: [],          // ajouts de dernière minute : { id, jour, h, txt, minutes }
+  notes: {},           // id d'étape -> note libre tapée sur le téléphone (non effacée par Réinitialiser)
 };
+const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts'];
+const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -830,12 +840,47 @@ function rendreChrono() {
       if (e.viande) h += '<button type="button" data-action="secu">⏱️ Viande : 2 h max hors du four</button>';
       h += '</div>';
     }
+    h += blocDetails(e);
     h += '</div></div>';
   }
   if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
   $('#chrono').innerHTML = h;
   sauver();
 }
+
+/* ---------- Détails dépliables : recette du fichier + note du téléphone ---------- */
+function htmlRecette(r) {
+  let h = r.titre ? `<h3>📖 ${esc(r.titre)}</h3>` : '<h3>📖 Recette</h3>';
+  if (r.portions) h += `<p class="discret">${esc(r.portions)}</p>`;
+  if (r.ingredients && r.ingredients.length) h += `<h4>Ingrédients</h4><ul class="simple">${r.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (r.etapes && r.etapes.length) h += `<h4>Étapes</h4><ol class="simple">${r.etapes.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  if (r.texte) h += r.texte.split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('');
+  if (r.source) h += `<p class="discret">Source : ${esc(r.source)}</p>`;
+  return h;
+}
+function blocDetails(e) {
+  const rec = D.recettes && D.recettes[e.id];
+  const note = etat.notes[e.id];
+  const ouvert = ouverts.has(e.id);
+  let h = `<button type="button" class="btn-details" data-action="details" data-id="${esc(e.id)}" aria-expanded="${ouvert}">${ouvert ? '▾' : '▸'} Détails${rec ? ' · 📖 recette' : ''}${note ? ' · 📝 note' : ''}</button>`;
+  if (!ouvert) return h;
+  h += '<div class="details">';
+  h += rec ? htmlRecette(rec) : '<p class="discret">Aucune recette dans le fichier pour cette étape.</p>';
+  h += `<label class="champ"><span>📝 Ma note (enregistrée sur ce téléphone)</span>
+    <textarea data-note="${esc(e.id)}" rows="3" maxlength="2000" placeholder="Ex. : penser au sel, plat dans le placard du haut…">${esc(note || '')}</textarea></label>`;
+  return h + '</div>';
+}
+let minuterieNote = null;
+$('#chrono').addEventListener('input', ev => {
+  const t = ev.target.closest('textarea[data-note]');
+  if (!t) return;
+  const v = t.value;
+  if (v.trim()) etat.notes[t.dataset.note] = v; else delete etat.notes[t.dataset.note];
+  clearTimeout(minuterieNote);
+  minuterieNote = setTimeout(sauver, 400);
+});
+$('#chrono').addEventListener('focusout', ev => { if (ev.target.matches('textarea[data-note]')) { sauver(); rendreChrono(); } });
+const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea'));
 
 function allerAMaintenant() {
   const m = $('#maintenant');
@@ -860,6 +905,10 @@ $('#chrono').addEventListener('click', ev => {
     allerAMaintenant();
   } else if (a === 'secu') {
     afficherOnglet('securite');
+  } else if (a === 'details') {
+    const id = btn.dataset.id;
+    if (ouverts.has(id)) ouverts.delete(id); else ouverts.add(id);
+    rendreChrono();
   } else if (a === 'modifier') {
     if (etat.ajouts.some(x => x.id === btn.dataset.id)) ouvrirAjout(btn.dataset.id); else ouvrirModif(btn.dataset.id);
   }
@@ -1158,7 +1207,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour. La checklist n'est pas touchée.</p>`;
+    <p class="discret">Les notes et la checklist sont conservées. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
 }
@@ -1203,7 +1252,7 @@ function majEtatEcran() {
   else { el.className = 'etat-ecran non'; el.textContent = '⏳ Pas encore actif : touchez l\'écran une fois.'; }
 }
 // Le verrou saute quand on quitte l'appli : on le redemande au retour, et au premier appui
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { garderEcranAllume(); rendreTout(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { garderEcranAllume(); if (!enTrainDeTaper()) rendreTout(); } });
 document.addEventListener('pointerdown', garderEcranAllume);
 
 /* ---------- Battement : chaque seconde, mise à jour et alarmes ---------- */
@@ -1246,7 +1295,7 @@ setInterval(battement, 1000);
 let sigChrono = '';
 setInterval(() => {
   const sig = etat.jour + etat.repetition + statuts(etat.jour).map(x => x.s + x.apresMaintenant).join();
-  if (sig !== sigChrono) { sigChrono = sig; rendreChrono(); }
+  if (sig !== sigChrono && !enTrainDeTaper()) { sigChrono = sig; rendreChrono(); }
   const m = $('#maintenant');
   if (m) m.textContent = `▶ Maintenant ${hm(maintenant())}`;
 }, 30000);

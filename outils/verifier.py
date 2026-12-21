@@ -18,7 +18,7 @@ bloc = re.search(r'<script type="application/json" id="donnees">(.*?)</script>',
 D = json.loads(bloc.group(1))
 
 # Champs qui ne sont pas des textes recopiés (identifiants, notes explicatives ajoutées)
-IGNORES = {"id", "derive", "secoursTempNote", "groupe", "jour", "bouteilles", "vins", "quoi", "action", "securite", "min"}
+IGNORES = {"id", "derive", "secoursTempNote", "groupe", "jour", "bouteilles", "vins", "quoi", "action", "securite", "min", "recettes"}
 
 # Minuteurs : la durée en minutes doit correspondre au libellé, et le libellé au texte de l'étape
 erreurs_minuteurs = []
