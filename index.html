@@ -141,6 +141,36 @@
   .bouteille .secours { margin-top: 4px; }
   .liens-secu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .liens-secu button { min-height: 44px; font-size: .85rem; padding: 4px 10px; border-width: 2px; color: var(--alerte); border-color: var(--alerte); }
+  .btn-gouter { width: 100%; margin-top: 8px; }
+
+  /* ---------- Vins du jour ---------- */
+  .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; }
+  .carte h3 { margin-top: 0; }
+  table.service { width: 100%; border-collapse: collapse; }
+  table.service th, table.service td { text-align: left; vertical-align: top; padding: 8px 4px; border-top: 2px solid var(--fond2); }
+  table.service th { width: 34%; color: var(--texte2); font-size: .9rem; font-weight: 700; }
+  table.service td.temp { font-size: 1.3rem; font-weight: 800; }
+  .encadre { background: var(--fond2); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+  .verdict { margin-top: 6px; }
+  .badge.bonne { color: var(--encours); background: var(--encours-fond); }
+  .badge.passee { color: var(--alerte); background: var(--alerte-fond); }
+
+  /* ---------- Fenêtre « Cette bouteille est-elle bonne ? » ---------- */
+  #fenetre {
+    position: fixed; inset: 0; z-index: 50; background: var(--fond); overflow-y: auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  #fenetre[hidden] { display: none; }
+  #fenetre .contenu { max-width: 700px; margin: 0 auto; }
+  #fenetre h2 { margin-top: 4px; }
+  #fenetre ul { padding-left: 1.2em; }
+  #fenetre li { margin: 6px 0; font-size: 1.1rem; }
+  .choix { display: grid; gap: 12px; margin: 16px 0; }
+  .choix button { min-height: 76px; font-size: 1.25rem; }
+  button.vert { border-color: var(--encours); color: var(--encours); background: var(--encours-fond); }
+  button.orange { border-color: var(--retard); color: var(--retard); background: var(--retard-fond); }
+  .grand-secours { font-size: 1.5rem; font-weight: 800; margin: 8px 0; }
+  .grande-temp { font-size: 2.4rem; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -161,11 +191,13 @@
 
 <main>
   <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
-  <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><p class="discret">À venir (étape 5).</p></section>
+  <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">À venir (étape 7).</p></section>
   <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><p class="discret">À venir (étape 7).</p></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><p class="discret">À venir (étape 7).</p></section>
 </main>
+
+<div id="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden><div class="contenu" id="fenetre-contenu"></div></div>
 
 <nav role="tablist" aria-label="Sections">
   <button type="button" role="tab" data-cible="chrono" aria-selected="true"><span class="ico">🕒</span>Chrono</button>
@@ -343,6 +375,7 @@ const etat = {
   jour: null, onglet: 'chrono', theme: 'auto',
   repetition: false,   // mode répétition : faire comme si on était le jour choisi, à l'heure actuelle
   coches: {},          // id d'étape -> horodatage de la coche
+  verdicts: {},        // id de bouteille -> 'bonne' | 'passee'
 };
 const ANNEE = 2026;
 
@@ -437,8 +470,99 @@ function blocBouteille(id, complet) {
     if (b.secoursTempNote) h += `<div><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</div>`;
     if (b.depannage) h += `<div><strong>Dépannage (en cave) :</strong> ${esc(b.depannage)}</div>`;
   }
+  h += badgeVerdict(id) + boutonGouter(id);
   return h + '</div>';
 }
+function badgeVerdict(id) {
+  const v = etat.verdicts[id];
+  if (v === 'bonne') return '<div class="verdict"><span class="badge bonne">✅ bonne, servie</span></div>';
+  if (v === 'passee') return '<div class="verdict"><span class="badge passee">❌ passée : secours</span></div>';
+  return '';
+}
+function boutonGouter(id) {
+  return D.bouteilles[id].vieille
+    ? `<button type="button" class="btn-gouter" data-action="gouter" data-vin="${esc(id)}">🍷 Cette bouteille est-elle bonne ?</button>` : '';
+}
+
+/* ---------- Onglet « Vins du jour » ---------- */
+function rendreVins() {
+  const j = etat.jour;
+  let h = `<div class="encadre"><p><strong>Principe :</strong> ${esc(D.principeVins)}</p>
+    <p><strong>Apéritif (24 et 25) :</strong> ${esc(D.aperitifVins)}</p></div>`;
+  for (const s of D.services[j]) {
+    h += `<div class="carte"><h3>${esc(s.service)}</h3><table class="service"><tbody>
+      <tr><th scope="row">Vin</th><td>${esc(s.vin)}</td></tr>
+      <tr><th scope="row">Temp.</th><td class="temp">${esc(s.temp)}</td></tr>
+      <tr><th scope="row">Avant de servir</th><td>${esc(s.avant)}</td></tr>
+      <tr><th scope="row">Secours</th><td>${esc(s.secours)}</td></tr>
+    </tbody></table>`;
+    for (const id of s.bouteilles) {
+      const b = D.bouteilles[id];
+      if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
+    }
+    const dep = s.bouteilles.map(id => D.bouteilles[id].depannage).find(Boolean);
+    if (dep) h += `<p><strong>Dépannage (en cave) :</strong> ${esc(dep)}</p>`;
+    for (const id of s.bouteilles) {
+      if (!D.bouteilles[id].vieille) continue;
+      h += `<div class="bouteille" style="margin-top:8px"><div class="nom">${esc(D.bouteilles[id].nom)}</div>${badgeVerdict(id)}${boutonGouter(id)}</div>`;
+    }
+    h += '</div>';
+  }
+  if (j === '25') h += `<p class="encadre">${esc(D.ordreService25)}</p>`;
+  $('#vins').innerHTML = h;
+}
+
+/* ---------- Fenêtre « Cette bouteille est-elle bonne ? » ---------- */
+let fenetreVin = null;
+function ouvrirFenetre(id, vue = 'question') {
+  fenetreVin = id;
+  const b = D.bouteilles[id];
+  const auService = D.enAvance.find(x => x.titre === 'Au service');
+  let h = `<h2 id="fenetre-titre">${esc(b.nom)}</h2>`;
+  if (vue === 'question') {
+    h += `<p><strong>${esc(D.gouterConsigne)}</strong></p><h3>Mauvais signes :</h3><ul>${D.mauvaisSignes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div class="choix">
+        <button type="button" class="vert" data-action="verdict" data-v="bonne">✅ Bonne, je sers</button>
+        <button type="button" class="orange" data-action="verdict" data-v="passee">❌ Passée, j'ouvre le secours</button>
+      </div>`;
+  } else if (vue === 'bonne') {
+    h += `<p class="badge bonne">✅ Bonne, je sers</p><p>Servir à :</p><div class="grande-temp">${esc(b.temp)}</div>
+      ${b.note ? `<p>${esc(b.note)}</p>` : ''}<p class="encadre"><strong>${esc(auService.titre)} :</strong> ${esc(auService.texte)}</p>`;
+  } else {
+    h += `<p class="badge passee">❌ Passée, j'ouvre le secours</p><p class="encadre">${esc(D.bouteillePassee)}</p>
+      ${b.secours === '—' ? '<p>Secours prévu : —</p>' : `<p>Secours :</p><div class="grand-secours">${esc(b.secours)}</div>`}`;
+    if (b.secoursTemp) h += `<div class="grande-temp">${esc(b.secoursTemp)}</div>`;
+    if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
+    if (b.depannage) h += `<p><strong>Dépannage (en cave) :</strong></p><div class="grand-secours">${esc(b.depannage)}</div>`;
+  }
+  h += `<div class="choix">${vue !== 'question' ? '<button type="button" data-action="revoir">↩︎ Revoir les mauvais signes</button>' : ''}
+    <button type="button" class="plein" data-action="fermer">Fermer</button></div>`;
+  $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre').hidden = false;
+  $('#fenetre').scrollTop = 0;
+  $('#fenetre button').focus();
+}
+function fermerFenetre() {
+  $('#fenetre').hidden = true;
+  fenetreVin = null;
+}
+$('#fenetre').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  if (a === 'verdict') {
+    etat.verdicts[fenetreVin] = btn.dataset.v;
+    ouvrirFenetre(fenetreVin, btn.dataset.v);
+    rendreTout();
+  } else if (a === 'revoir') ouvrirFenetre(fenetreVin, 'question');
+  else if (a === 'fermer') fermerFenetre();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
+// Bouton « Cette bouteille est-elle bonne ? », où qu'il soit dans la page
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action="gouter"]');
+  if (btn) ouvrirFenetre(btn.dataset.vin);
+});
 // Étapes où l'on ouvre / goûte / carafe : bloc complet ; repères de service : rappel du vin à servir
 const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txt);
 
@@ -516,6 +640,7 @@ $('#chrono').addEventListener('click', ev => {
 /* ---------- Rendu global ---------- */
 function rendreTout() {
   rendreChrono();
+  rendreVins();
 }
 
 /* ---------- Démarrage ---------- */
