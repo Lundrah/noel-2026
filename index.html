@@ -171,6 +171,33 @@
   button.orange { border-color: var(--retard); color: var(--retard); background: var(--retard-fond); }
   .grand-secours { font-size: 1.5rem; font-weight: 800; margin: 8px 0; }
   .grande-temp { font-size: 2.4rem; font-weight: 900; }
+
+  /* ---------- Minuteurs ---------- */
+  .minuteurs-etape { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .minuteurs-etape button { min-height: 52px; font-size: 1rem; padding: 6px 12px; }
+  .minuteurs-etape button.actif { background: var(--accent); color: var(--accent-texte); }
+  #zone-minuteurs, #zone-viande { max-width: 760px; margin: 0 auto; }
+  #zone-minuteurs { max-height: 40vh; overflow-y: auto; }
+  .minuteur {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px;
+    border: 3px solid var(--accent); border-radius: 12px; background: var(--suivante-fond);
+  }
+  .minuteur .lib { flex: 1; min-width: 0; font-size: .85rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .minuteur .reste { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .minuteur button { min-height: 52px; min-width: 52px; padding: 4px 10px; }
+  .minuteur.sonne, .viande.depasse { animation: clignote 1s steps(2, start) infinite; border-color: var(--alerte); background: var(--alerte-fond); }
+  .minuteur.sonne .reste { color: var(--alerte); }
+  @keyframes clignote { 50% { background: var(--alerte); color: var(--fond); } }
+  .viande {
+    margin-top: 6px; padding: 8px 10px; border: 3px solid var(--alerte); border-radius: 12px; background: var(--alerte-fond);
+  }
+  .viande .ligne { display: flex; align-items: center; gap: 8px; }
+  .viande .txt { flex: 1; font-size: .95rem; line-height: 1.25; }
+  .viande .reste { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--alerte); }
+  .viande.proche { border-color: var(--retard); background: var(--retard-fond); }
+  .viande.proche .reste { color: var(--retard); }
+  .viande button { min-height: 52px; padding: 4px 10px; font-size: .9rem; }
+  .viande .cumul { font-size: .85rem; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -376,7 +403,11 @@ const etat = {
   repetition: false,   // mode répétition : faire comme si on était le jour choisi, à l'heure actuelle
   coches: {},          // id d'étape -> horodatage de la coche
   verdicts: {},        // id de bouteille -> 'bonne' | 'passee'
+  minuteurs: [],       // { id, etapeId, libelle, duree (min), fin (horodatage) }
+  finsViande: {},      // id de l'étape « sortir » -> horodatage du bouton « Rentré / servi »
+  viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
 };
+const DEUX_HEURES = 2 * 60 * 60 * 1000;
 const ANNEE = 2026;
 
 /* ---------- Choix automatique du jour ----------
@@ -602,6 +633,14 @@ function rendreChrono() {
       const complet = estEtapeVin(e);
       h += `<div class="vins-etape">${complet ? '' : '<div class="discret">À servir :</div>'}${e.vins.map(id => blocBouteille(id, complet)).join('')}</div>`;
     }
+    if (e.min) {
+      h += '<div class="minuteurs-etape">';
+      e.min.forEach(([lib], i) => {
+        const actif = etat.minuteurs.some(m => m.etapeId === e.id && m.libelle === lib);
+        h += `<button type="button" class="${actif ? 'actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="${i}">⏱️ ${esc(lib)}${actif ? ' (lancé)' : ''}</button>`;
+      });
+      h += '</div>';
+    }
     if (e.securite || e.viande) {
       h += '<div class="liens-secu">';
       if (e.securite === 'verre') h += '<button type="button" data-action="secu">⚠️ Plat en verre</button>';
@@ -626,8 +665,12 @@ $('#chrono').addEventListener('click', ev => {
   const a = btn.dataset.action;
   if (a === 'cocher') {
     const id = btn.dataset.id;
-    if (etat.coches[id]) delete etat.coches[id]; else etat.coches[id] = Date.now();
+    if (etat.coches[id]) { delete etat.coches[id]; delete etat.finsViande[id]; delete etat.viandeVue[id]; }
+    else etat.coches[id] = Date.now();
     rendreChrono();
+    rendreViande();
+  } else if (a === 'minuteur') {
+    lancerMinuteur(btn.dataset.id, Number(btn.dataset.i));
   } else if (a === 'repetition') {
     etat.repetition = !etat.repetition;
     rendreChrono();
@@ -637,10 +680,181 @@ $('#chrono').addEventListener('click', ev => {
   }
 });
 
+/* ---------- Son et vibration ----------
+   Les navigateurs n'autorisent le son qu'après un appui : on « débloque » l'audio au premier appui. */
+let audioCtx = null;
+function debloquerSon() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) { /* pas de son disponible */ }
+}
+document.addEventListener('pointerdown', debloquerSon, { capture: true });
+function bip() {
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + i * 0.3;
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.4, t + 0.01);
+      g.gain.setValueAtTime(0.4, t + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.25);
+    }
+  } catch (e) { /* ignore */ }
+}
+function vibrer() {
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) { /* ignore */ }
+}
+
+/* ---------- Format des durées : 1:05:09 ou 4:07 ---------- */
+function duree(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+  return hh ? `${hh}:${deux(mm)}:${deux(ss)}` : `${mm}:${deux(ss)}`;
+}
+
+/* ---------- Minuteurs ---------- */
+function trouverEtape(id) {
+  for (const j of Object.keys(D.jours)) {
+    const e = D.jours[j].etapes.find(x => x.id === id);
+    if (e) return e;
+  }
+  return null;
+}
+function lancerMinuteur(etapeId, i) {
+  const e = trouverEtape(etapeId);
+  const [libelle, minutes] = e.min[i];
+  if (etat.minuteurs.some(m => m.etapeId === etapeId && m.libelle === libelle)) {
+    if (!confirm(`Un minuteur ${libelle} tourne déjà pour cette étape. En lancer un autre ?`)) return;
+  }
+  etat.minuteurs.push({
+    id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6),
+    etapeId, libelle, duree: minutes, texte: `${e.h} · ${e.txt}`,
+    fin: Date.now() + minutes * 60000,
+  });
+  etat.minuteurs.sort((a, b) => a.fin - b.fin);
+  rendreMinuteurs();
+  rendreChrono();
+}
+/* Ne recrée le HTML que si la structure change ; sinon met seulement à jour les chiffres,
+   pour ne pas remplacer un bouton pendant qu'on appuie dessus. */
+function majZone(zone, signature, html, restes) {
+  if (zone.dataset.sig !== signature) {
+    zone.dataset.sig = signature;
+    zone.innerHTML = html();
+  } else {
+    $$('.reste', zone).forEach((el, i) => { if (el.textContent !== restes[i]) el.textContent = restes[i]; });
+  }
+}
+function rendreMinuteurs() {
+  const now = Date.now();
+  const zone = $('#zone-minuteurs');
+  const sig = etat.minuteurs.map(m => m.id + (now >= m.fin ? 's' : '')).join('|');
+  const restes = etat.minuteurs.map(m => now >= m.fin ? '⏰ 0:00' : duree(m.fin - now));
+  majZone(zone, sig, () => etat.minuteurs.map(m => {
+    const sonne = now >= m.fin;
+    return `<div class="minuteur ${sonne ? 'sonne' : ''}" role="timer">
+      <span class="reste">${sonne ? '⏰ 0:00' : duree(m.fin - now)}</span>
+      <span class="lib"><strong>${esc(m.libelle)}</strong> · ${esc(m.texte)}</span>
+      ${sonne ? `<button type="button" class="plein" data-action="ok-minuteur" data-m="${m.id}">OK</button>`
+              : `<button type="button" data-action="stop-minuteur" data-m="${m.id}" aria-label="Arrêter le minuteur">✕</button>`}
+    </div>`;
+  }).join(''), restes);
+}
+$('#zone-minuteurs').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action]');
+  if (!btn) return;
+  const m = etat.minuteurs.find(x => x.id === btn.dataset.m);
+  if (!m) return;
+  if (btn.dataset.action === 'stop-minuteur' && !confirm(`Arrêter le minuteur ${m.libelle} ?`)) return;
+  etat.minuteurs = etat.minuteurs.filter(x => x !== m);
+  rendreMinuteurs();
+  rendreChrono();
+});
+
+/* ---------- Viande : jamais plus de 2 h hors du four ----------
+   Une sortie commence quand on coche l'étape « Sortir … » et finit quand on coche
+   l'étape « remis au four » suivante pour la même viande, ou avec le bouton « Rentré / servi ». */
+function sortiesViande(jour) {
+  const etapes = D.jours[jour].etapes;
+  const sorties = [];
+  etapes.forEach((e, i) => {
+    if (!e.viande || e.viande.action !== 'sort' || !etat.coches[e.id]) return;
+    const debut = etat.coches[e.id];
+    const retour = etapes.slice(i + 1).find(x => x.viande && x.viande.quoi === e.viande.quoi && x.viande.action === 'rentre');
+    const fins = [etat.finsViande[e.id], retour && etat.coches[retour.id]].filter(t => t && t >= debut);
+    sorties.push({ id: e.id, quoi: e.viande.quoi, h: e.h, debut, fin: fins.length ? Math.min(...fins) : null });
+  });
+  return sorties;
+}
+function rendreViande() {
+  const now = Date.now();
+  const sorties = sortiesViande(etat.jour);
+  const ouvertes = sorties.filter(x => !x.fin);
+  const etatDe = s => { const r = s.debut + DEUX_HEURES - now; return r <= 0 ? 'd' : (r <= 30 * 60000 ? 'p' : 'n'); };
+  const sig = etat.jour + ':' + ouvertes.map(s => s.id + etatDe(s) + (etat.viandeVue[s.id] ? 'v' : '') + sorties.filter(x => x.quoi === s.quoi).length).join('|');
+  const restes = [];
+  ouvertes.forEach(s => {
+    const reste = s.debut + DEUX_HEURES - now;
+    restes.push(reste <= 0 ? '⚠️ 0:00' : duree(reste));
+    if (sorties.filter(x => x.quoi === s.quoi).length > 1)
+      restes.push(duree(sorties.filter(x => x.quoi === s.quoi).reduce((t, x) => t + ((x.fin || now) - x.debut), 0)));
+  });
+  majZone($('#zone-viande'), sig, () => htmlViande(sorties, ouvertes, now), restes);
+}
+function htmlViande(sorties, ouvertes, now) {
+  let h = '';
+  for (const s of ouvertes) {
+    const reste = s.debut + DEUX_HEURES - now;
+    const memes = sorties.filter(x => x.quoi === s.quoi);
+    const cumul = memes.reduce((t, x) => t + ((x.fin || now) - x.debut), 0);
+    const nom = s.quoi === 'gigot' ? 'Gigot' : 'Canard';
+    const cls = reste <= 0 ? 'depasse' : (reste <= 30 * 60000 ? 'proche' : '');
+    h += `<div class="viande ${cls}" role="timer"><div class="ligne">
+      <span class="reste">${reste <= 0 ? '⚠️ 0:00' : duree(reste)}</span>
+      <span class="txt"><strong>${nom}</strong> hors du four depuis ${hm(s.debut)}</span>
+      ${reste <= 0 && !etat.viandeVue[s.id] ? `<button type="button" class="plein" data-action="vu-viande" data-s="${s.id}">OK</button>` : ''}
+      <button type="button" data-action="fin-viande" data-s="${s.id}">Rentré / servi</button>
+    </div><div class="cumul">${esc(D.principesCuisine[2])}</div>`;
+    if (memes.length > 1) {
+      h += `<div class="cumul">Total des ${memes.length} sorties aujourd'hui : <strong class="reste" style="font-size:1rem">${duree(cumul)}</strong>
+        <span class="badge verifier">à vérifier</span> le fichier ne dit pas si les sorties s'additionnent.</div>`;
+    }
+    h += '</div>';
+  }
+  return h;
+}
+$('#zone-viande').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action]');
+  if (!btn) return;
+  if (btn.dataset.action === 'fin-viande') etat.finsViande[btn.dataset.s] = Date.now();
+  if (btn.dataset.action === 'vu-viande') etat.viandeVue[btn.dataset.s] = true;
+  rendreViande();
+});
+
+/* ---------- Battement : chaque seconde, mise à jour et alarmes ---------- */
+let tic = 0;
+function battement() {
+  tic++;
+  majHorloge();
+  rendreMinuteurs();
+  rendreViande();
+  const now = Date.now();
+  const sonne = etat.minuteurs.some(m => now >= m.fin)
+    || sortiesViande(etat.jour).some(s => !s.fin && now >= s.debut + DEUX_HEURES && !etat.viandeVue[s.id]);
+  if (sonne && tic % 2 === 0) { bip(); vibrer(); }
+}
+
 /* ---------- Rendu global ---------- */
 function rendreTout() {
   rendreChrono();
   rendreVins();
+  rendreMinuteurs();
+  rendreViande();
 }
 
 /* ---------- Démarrage ---------- */
@@ -650,9 +864,15 @@ $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre',
 appliquerTheme('auto');
 choisirJour(jourAuto());
 majHorloge();
-setInterval(majHorloge, 1000);
-// Recalcul des statuts (en cours / suivante / en retard) toutes les 30 secondes
-setInterval(rendreChrono, 30000);
+setInterval(battement, 1000);
+// Toutes les 30 secondes : la chronologie n'est recréée que si un statut a changé
+let sigChrono = '';
+setInterval(() => {
+  const sig = etat.jour + etat.repetition + statuts(etat.jour).map(x => x.s + x.apresMaintenant).join();
+  if (sig !== sigChrono) { sigChrono = sig; rendreChrono(); }
+  const m = $('#maintenant');
+  if (m) m.textContent = `▶ Maintenant ${hm(maintenant())}`;
+}, 30000);
 </script>
 </body>
 </html>
