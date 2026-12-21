@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-page="chrono">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,6 +41,69 @@
     }
   }
 
+  /* ---------- Palettes d'ambiance par onglet ----------
+     Seules les couleurs d'ambiance changent ; les couleurs d'état (en cours, suivante,
+     en retard, alerte, à vérifier) restent identiques sur toutes les pages. */
+  :root { --deco: #a07a1f; }
+  :root[data-theme="sombre"] { --deco: #f2c94c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="clair"]) { --deco: #f2c94c; } }
+
+  /* Nuit de Noël (Chrono, Plus) : bleu nuit et or */
+  :root[data-page="chrono"], :root[data-page="plus"] {
+    --fond: #fffdf7; --fond2: #f3eee0; --texte: #0b1530; --texte2: #33405e; --bord: #8a7440;
+    --accent: #1b2f6b; --accent-texte: #ffffff; --deco: #a07a1f;
+  }
+  :root[data-page="chrono"][data-theme="sombre"], :root[data-page="plus"][data-theme="sombre"] {
+    --fond: #070c1f; --fond2: #141c38; --texte: #ffffff; --texte2: #d5d9e6; --bord: #8f7a45;
+    --accent: #f2c94c; --accent-texte: #070c1f; --deco: #f2c94c;
+  }
+  /* Bordeaux et or (Vins) */
+  :root[data-page="vins"] {
+    --fond: #fff9f2; --fond2: #f5e8e0; --texte: #1a0a0f; --texte2: #4a2a33; --bord: #8c6a3a;
+    --accent: #7a1f3d; --accent-texte: #ffffff; --deco: #a07a1f;
+  }
+  :root[data-page="vins"][data-theme="sombre"] {
+    --fond: #14080c; --fond2: #26121a; --texte: #ffffff; --texte2: #ecd6dc; --bord: #8c6a3a;
+    --accent: #f0b8a0; --accent-texte: #14080c; --deco: #e8c068;
+  }
+  /* Sapin et or (Cuissons) */
+  :root[data-page="cuissons"] {
+    --fond: #fbfbf5; --fond2: #ebf0e6; --texte: #0a1a10; --texte2: #2f4537; --bord: #7d6a3a;
+    --accent: #14532d; --accent-texte: #ffffff; --deco: #a07a1f;
+  }
+  :root[data-page="cuissons"][data-theme="sombre"] {
+    --fond: #06140c; --fond2: #11261a; --texte: #ffffff; --texte2: #d2e3d8; --bord: #8a7a45;
+    --accent: #f2c94c; --accent-texte: #06140c; --deco: #f2c94c;
+  }
+  /* Rouge et blanc (Sécurité) */
+  :root[data-page="securite"] {
+    --fond: #ffffff; --fond2: #f7eded; --texte: #000000; --texte2: #3a2a2a; --bord: #9b0a1a;
+    --accent: #9b0a1a; --accent-texte: #ffffff; --deco: #9b0a1a;
+  }
+  :root[data-page="securite"][data-theme="sombre"] {
+    --fond: #120405; --fond2: #2a0c0f; --texte: #ffffff; --texte2: #f0d6d8; --bord: #c0505a;
+    --accent: #ff9aa5; --accent-texte: #120405; --deco: #ff9aa5;
+  }
+  /* Thème « comme le téléphone » quand le téléphone est en sombre : mêmes valeurs que [data-theme="sombre"] */
+  @media (prefers-color-scheme: dark) {
+    :root[data-page="chrono"]:not([data-theme="clair"]), :root[data-page="plus"]:not([data-theme="clair"]) {
+      --fond: #070c1f; --fond2: #141c38; --texte: #ffffff; --texte2: #d5d9e6; --bord: #8f7a45;
+      --accent: #f2c94c; --accent-texte: #070c1f; --deco: #f2c94c;
+    }
+    :root[data-page="vins"]:not([data-theme="clair"]) {
+      --fond: #14080c; --fond2: #26121a; --texte: #ffffff; --texte2: #ecd6dc; --bord: #8c6a3a;
+      --accent: #f0b8a0; --accent-texte: #14080c; --deco: #e8c068;
+    }
+    :root[data-page="cuissons"]:not([data-theme="clair"]) {
+      --fond: #06140c; --fond2: #11261a; --texte: #ffffff; --texte2: #d2e3d8; --bord: #8a7a45;
+      --accent: #f2c94c; --accent-texte: #06140c; --deco: #f2c94c;
+    }
+    :root[data-page="securite"]:not([data-theme="clair"]) {
+      --fond: #120405; --fond2: #2a0c0f; --texte: #ffffff; --texte2: #f0d6d8; --bord: #c0505a;
+      --accent: #ff9aa5; --accent-texte: #120405; --deco: #ff9aa5;
+    }
+  }
+
   /* ---------- Base : gros texte, lisible à un mètre ---------- */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -49,7 +112,7 @@
     font: 21px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     padding-bottom: 96px; /* place pour la barre d'onglets */
   }
-  h2 { font-size: 1.45rem; margin: 1.2rem 0 .6rem; }
+  h2 { font-size: 1.45rem; margin: 1.2rem 0 .6rem; padding-bottom: 6px; border-bottom: 4px solid var(--deco); }
   h3 { font-size: 1.2rem; margin: 1rem 0 .5rem; }
   p, li { color: var(--texte); }
   .discret { color: var(--texte2); font-size: .9rem; }
@@ -67,7 +130,7 @@
   /* ---------- En-tête fixe : jour, horloge, thème, minuteurs ---------- */
   header {
     position: sticky; top: 0; z-index: 10; background: var(--fond);
-    border-bottom: 3px solid var(--bord); padding: 8px 10px;
+    border-bottom: 4px solid var(--deco); padding: 8px 10px;
   }
   .barre { display: flex; gap: 8px; align-items: center; max-width: 760px; margin: 0 auto; }
   .jours { display: flex; gap: 8px; flex: 1; }
@@ -80,7 +143,7 @@
   /* ---------- Barre d'onglets en bas ---------- */
   nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: flex;
-    background: var(--fond); border-top: 3px solid var(--bord);
+    background: var(--fond); border-top: 4px solid var(--deco);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
   nav button {
@@ -474,9 +537,18 @@ function afficherOnglet(nom) {
   etat.onglet = nom;
   if (nom === 'securite') rendreSecurite();
   if (nom === 'plus') rendrePlus();
+  document.documentElement.dataset.page = nom;
+  majCouleurBarre();
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
   $$('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
   window.scrollTo(0, 0);
+}
+
+/* Couleur de la barre du navigateur (Android) = fond de la page affichée */
+function majCouleurBarre() {
+  const c = getComputedStyle(document.documentElement).getPropertyValue('--fond').trim();
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m && c) m.setAttribute('content', c);
 }
 
 /* ---------- Thème : auto → sombre → clair → auto ---------- */
@@ -486,6 +558,7 @@ function appliquerTheme(t) {
   else document.documentElement.setAttribute('data-theme', t);
   $('#btn-theme').textContent = { auto: '🌓', sombre: '🌙', clair: '☀️' }[t];
   $('#btn-theme').setAttribute('aria-label', 'Thème : ' + { auto: 'comme le téléphone', sombre: 'sombre', clair: 'clair' }[t]);
+  majCouleurBarre();
   sauver();
 }
 
