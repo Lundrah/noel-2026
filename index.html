@@ -331,11 +331,28 @@
   main { position: relative; z-index: 1; }
   :root.sans-deco header { padding-bottom: 8px; }
   :root.sans-deco nav { padding-top: 6px; }
-  #onglet-chrono h2::before { content: "🎄 "; }
-  #onglet-vins h2::before { content: "🍷 "; }
-  #onglet-cuissons h2::before { content: "🍗 "; }
-  #onglet-plus h2::before { content: "⭐ "; }
-  h2::after { content: " ✨"; font-size: .9em; }
+  h2[data-icone]::before { content: attr(data-icone) " "; }
+  h2[data-fin]::after { content: " " attr(data-fin); font-size: .9em; }
+  #ciel { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #ciel .astre { position: absolute; right: 14px; top: 200px; font-size: 70px; opacity: .3; }
+  #ciel .astre.bas { top: auto; bottom: 130px; left: 10px; right: auto; }
+  :root.scintille header::after, :root.scintille nav::before { animation: scintille 1.4s ease-in-out infinite alternate; }
+  @keyframes scintille { from { opacity: .45; filter: brightness(.9); } to { opacity: 1; filter: brightness(1.35); } }
+  #pere-noel {
+    position: fixed; top: 34vh; left: 0; z-index: 5; pointer-events: none; white-space: nowrap;
+    font-size: 46px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); transform: translateX(110vw);
+  }
+  #pere-noel.vole { animation: vole 11s linear 1; }
+  @keyframes vole {
+    0% { transform: translate(110vw, 0); }
+    25% { transform: translate(60vw, -30px); }
+    50% { transform: translate(20vw, 10px); }
+    75% { transform: translate(-20vw, -25px); }
+    100% { transform: translate(-120%, 0); }
+  }
+  .choix-deco { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .choix-deco button { flex: 1 1 40%; }
+  .choix-deco button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); }
   .etape.repere { padding-left: 24px; }
   .etape.repere::before {
     content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; border-radius: 11px 0 0 11px;
@@ -360,8 +377,8 @@
     from { transform: translate(0, 0) rotate(0deg); }
     to { transform: translate(var(--derive, 30px), 110vh) rotate(360deg); }
   }
-  @media (prefers-reduced-motion: reduce) { #neige { display: none; } }
-  :root.sans-deco #neige, :root.sans-deco header::after, :root.sans-deco nav::before,
+  @media (prefers-reduced-motion: reduce) { #neige, #pere-noel { display: none; } :root.scintille header::after, :root.scintille nav::before { animation: none; } }
+  :root.sans-deco #neige, :root.sans-deco #ciel, :root.sans-deco #pere-noel, :root.sans-deco header::after, :root.sans-deco nav::before,
   :root.sans-deco h2::before, :root.sans-deco h2::after, :root.sans-deco .etape.repere[data-fete]::after, :root.sans-deco .etape.repere::before { display: none; }
   :root.sans-deco .etape.repere { padding-left: 12px; }
   :root.sans-deco body { background-image: none; }
@@ -369,7 +386,9 @@
 </head>
 <body>
 
+<div id="ciel" aria-hidden="true"></div>
 <div id="neige" aria-hidden="true"></div>
+<div id="pere-noel" aria-hidden="true">🦌🦌🛷🎅</div>
 <header>
   <div class="barre">
     <div class="jours" role="group" aria-label="Choix du jour">
@@ -700,7 +719,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const deux = n => String(n).padStart(2, '0');
 
 const etat = {
-  jour: null, onglet: 'chrono', theme: 'auto', deco: true,
+  jour: null, onglet: 'chrono', theme: 'auto', deco: true, decoMoment: 'auto',
   repetition: false,   // mode répétition : faire comme si on était le jour choisi, à l'heure actuelle
   coches: {},          // id d'étape -> horodatage de la coche
   verdicts: {},        // id de bouteille -> 'bonne' | 'passee'
@@ -717,7 +736,7 @@ const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'deco', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
+const A_SAUVER = ['theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -766,6 +785,7 @@ function afficherOnglet(nom) {
   majCouleurBarre();
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
   $$('nav button[data-cible]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
+  appliquerDeco(true);
   window.scrollTo(0, 0);
 }
 
@@ -1480,6 +1500,13 @@ function rendrePlus() {
     }
   }
   h += `<h3>Décorations</h3><button type="button" data-action="deco" aria-pressed="${etat.deco}">${etat.deco ? '❄️ Décorations et neige : oui' : '🚫 Décorations et neige : non'}</button>`;
+  if (etat.deco) {
+    const d = DECORS[momentDeco()];
+    h += `<p>Décor actuel : <strong>${d.icone} ${d.nom}</strong> ${etat.decoMoment === 'auto' ? '(selon l\'heure du téléphone)' : '(choisi à la main)'}</p>
+      <div class="choix-deco"><button type="button" data-action="deco-moment" data-m="auto" aria-pressed="${etat.decoMoment === 'auto'}">🕒 Selon l'heure</button>
+      ${Object.entries(DECORS).map(([k, x]) => `<button type="button" data-action="deco-moment" data-m="${k}" aria-pressed="${etat.decoMoment === k}">${x.icone} ${x.nom}<br><small>${x.heures}</small></button>`).join('')}</div>
+      <div class="choix-deco"><button type="button" data-action="deco-hasard">🎲 Autre décor</button><button type="button" data-action="pere-noel">🎅 Faire passer le Père Noël</button></div>`;
+  }
   h += `<h3>Écran toujours allumé</h3><p id="etat-ecran" class="etat-ecran"></p>`;
   h += `<h3>Sauvegarde</h3><p class="discret">${stockageOk
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
@@ -1492,7 +1519,10 @@ function rendrePlus() {
 $('#plus').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
   if (!btn) return;
-  if (btn.dataset.action === 'deco') { etat.deco = !etat.deco; appliquerDeco(); rendrePlus(); sauver(); return; }
+  if (btn.dataset.action === 'deco') { etat.deco = !etat.deco; appliquerDeco(true); rendrePlus(); sauver(); return; }
+  if (btn.dataset.action === 'deco-moment') { etat.decoMoment = btn.dataset.m; appliquerDeco(true); rendrePlus(); sauver(); return; }
+  if (btn.dataset.action === 'deco-hasard') { appliquerDeco(true); return; }
+  if (btn.dataset.action === 'pere-noel') { passagePereNoel(true); return; }
   if (btn.dataset.action === 'check') {
     if (etat.checklist[btn.dataset.id]) delete etat.checklist[btn.dataset.id]; else etat.checklist[btn.dataset.id] = true;
     sauver();
@@ -1545,6 +1575,8 @@ function battement() {
   const sonne = etat.minuteurs.some(m => now >= m.fin)
     || sortiesViande(etat.jour).some(s => !s.fin && now >= s.debut + DEUX_HEURES && !etat.viandeVue[s.id]);
   if (sonne && tic % 2 === 0) vibrer();
+  if (tic % 60 === 0) appliquerDeco();
+  if (tic % 45 === 0) passagePereNoel();
 }
 
 /* ---------- Rendu global ---------- */
@@ -1659,16 +1691,54 @@ function iconeFete(txt) {
   if (t.includes('plat')) return '🍽️';
   return '✨';
 }
-function appliquerDeco() {
-  document.documentElement.classList.toggle('sans-deco', !etat.deco);
-  const n = $('#neige');
-  if (!etat.deco) { n.innerHTML = ''; return; }
-  if (n.childElementCount) return;
-  const flocons = ['❄', '❅', '❆', '✻'];
+/* Décor selon l'heure du téléphone, avec un tirage au hasard à chaque page */
+const DECORS = {
+  matin:  { nom: 'Matin', icone: '☀️', heures: '6h – 12h', astre: '☀️', flocons: ['❄', '❅', '❆', '✻'],
+            titres: { chrono: ['🎄', '☕', '🥐'], vins: ['🍷', '🍇'], cuissons: ['🍗', '🥧', '🔥'], plus: ['⭐', '🎀', '☀️'] }, fins: ['✨', '❄️'] },
+  aprem:  { nom: 'Après-midi', icone: '🎁', heures: '12h – 18h', astre: '⛄', astreBas: true, flocons: ['❄', '❅', '🎁', '❆'],
+            titres: { chrono: ['🎄', '🎁', '🦌'], vins: ['🍷', '🥂'], cuissons: ['🍗', '🧑‍🍳', '🔥'], plus: ['⭐', '🎀', '🔔'] }, fins: ['✨', '🎁', '❄️'] },
+  soiree: { nom: 'Soirée', icone: '✨', heures: '18h – 23h30', astre: '🌟', flocons: ['✨', '❄', '⭐', '❅'], scintille: true,
+            titres: { chrono: ['🎄', '🕯️', '✨'], vins: ['🍷', '🥂', '🍾'], cuissons: ['🍗', '🔥', '🥘'], plus: ['⭐', '🔔', '🕯️'] }, fins: ['✨', '🌟'] },
+  minuit: { nom: 'Minuit', icone: '🎅', heures: '23h30 – 6h', astre: '🌙', flocons: ['❄', '✨', '❅', '⭐'], scintille: true, pereNoel: true,
+            titres: { chrono: ['🎅', '🎄', '🌙'], vins: ['🍷', '🥂', '🍾'], cuissons: ['🍪', '🥛', '🍗'], plus: ['⭐', '🎁', '🦌'] }, fins: ['✨', '🎅', '🌙'] },
+};
+function momentReel(d = new Date()) {
+  const m = d.getHours() * 60 + d.getMinutes();
+  if (m >= 360 && m < 720) return 'matin';
+  if (m >= 720 && m < 1080) return 'aprem';
+  if (m >= 1080 && m < 1410) return 'soiree';
+  return 'minuit';
+}
+const momentDeco = () => DECORS[etat.decoMoment] ? etat.decoMoment : momentReel();
+const auHasard = l => l[Math.floor(Math.random() * l.length)];
+let decorApplique = '';
+function appliquerDeco(retirer = false) {
+  const racine = document.documentElement;
+  racine.classList.toggle('sans-deco', !etat.deco);
+  const n = $('#neige'), ciel = $('#ciel');
+  if (!etat.deco) { n.innerHTML = ''; ciel.innerHTML = ''; $$('main h2').forEach(h => { delete h.dataset.icone; delete h.dataset.fin; }); decorApplique = ''; return; }
+  const cle = momentDeco(), d = DECORS[cle];
+  racine.classList.toggle('scintille', !!d.scintille);
+  // titre de la page ouverte : icône tirée au hasard dans le décor du moment
+  const page = etat.onglet || 'chrono';
+  const h2 = $(`#onglet-${page} h2`);
+  if (h2 && (retirer || h2.dataset.moment !== cle)) { h2.dataset.icone = auHasard(d.titres[page] || ['⭐']); h2.dataset.fin = auHasard(d.fins); h2.dataset.moment = cle; }
+  if (!retirer && decorApplique === cle + page) return;
+  decorApplique = cle + page;
+  ciel.innerHTML = `<span class="astre${d.astreBas ? ' bas' : ''}">${d.astre}</span>`;
+  // flocons : mélange tiré au hasard à chaque page
+  const decalage = Math.floor(Math.random() * 100);
   n.innerHTML = Array.from({ length: 22 }, (_, i) => {
-    const taille = 14 + (i * 7) % 18, gauche = (i * 37) % 100, duree = 9 + (i * 5) % 11, retard = -((i * 3.7) % 20);
-    return `<span style="left:${gauche}%;font-size:${taille}px;animation-duration:${duree}s;animation-delay:${retard}s;--derive:${(i % 2 ? 1 : -1) * (20 + i % 5 * 10)}px">${flocons[i % 4]}</span>`;
+    const k = i + decalage;
+    const taille = 14 + (k * 7) % 18, gauche = (k * 37) % 100, duree = 9 + (k * 5) % 11, retard = -((k * 3.7) % 20);
+    return `<span style="left:${gauche}%;font-size:${taille}px;animation-duration:${duree}s;animation-delay:${retard}s;--derive:${(k % 2 ? 1 : -1) * (20 + k % 5 * 10)}px">${auHasard(d.flocons)}</span>`;
   }).join('');
+}
+// Le Père Noël traverse l'écran à minuit, toutes les 45 secondes environ
+function passagePereNoel(force = false) {
+  const pn = $('#pere-noel');
+  if (!etat.deco || (!force && !DECORS[momentDeco()].pereNoel)) return;
+  pn.classList.remove('vole'); void pn.offsetWidth; pn.classList.add('vole');
 }
 function verifierFinDuJour() {
   const etapes = etapesDuJour(etat.jour);
@@ -1683,6 +1753,7 @@ $$('nav button[data-cible]').forEach(b => b.addEventListener('click', () => affi
 $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
 appliquerTheme(['auto', 'sombre', 'clair'].includes(etat.theme) ? etat.theme : 'auto');
 appliquerDeco();
+setTimeout(passagePereNoel, 4000);
 choisirJour(jourAuto());
 garderEcranAllume();
 majHorloge();
