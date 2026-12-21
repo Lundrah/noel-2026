@@ -198,6 +198,23 @@
   .viande.proche .reste { color: var(--retard); }
   .viande button { min-height: 52px; padding: 4px 10px; font-size: .9rem; }
   .viande .cumul { font-size: .85rem; margin-top: 4px; }
+
+  /* ---------- Cuissons, sécurité, plus ---------- */
+  .produit { border: 3px solid var(--bord); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .produit.autre-jour { opacity: .6; border-style: dashed; }
+  .produit .p-nom { font-weight: 800; font-size: 1.1rem; }
+  .produit .p-val { font-size: 1.2rem; margin-top: 4px; }
+  .produit .p-val strong { font-size: 1.35rem; }
+  .regle { border-left: 8px solid var(--alerte); background: var(--alerte-fond); border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 1.15rem; font-weight: 600; }
+  ul.simple { padding-left: 1.2em; }
+  ul.simple li { margin: 8px 0; }
+  .coche-ligne { display: flex; gap: 12px; align-items: center; border: 3px solid var(--bord); border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
+  .coche-ligne .case { flex: 0 0 56px; height: 56px; padding: 0; font-size: 1.7rem; border: 4px solid var(--texte); color: var(--texte); background: var(--fond); }
+  .coche-ligne.fait .case { background: var(--encours); border-color: var(--encours); color: var(--fond); }
+  .coche-ligne.fait .t { color: var(--fait); }
+  button.danger { border-color: var(--alerte); color: var(--alerte); width: 100%; }
+  .etat-ecran.ok { color: var(--encours); font-weight: 800; }
+  .etat-ecran.non { color: var(--retard); font-weight: 800; }
 </style>
 </head>
 <body>
@@ -219,9 +236,9 @@
 <main>
   <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
-  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">À venir (étape 7).</p></section>
-  <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><p class="discret">À venir (étape 7).</p></section>
-  <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><p class="discret">À venir (étape 7).</p></section>
+  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
+  <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><div id="securite"></div></section>
+  <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
 
 <div id="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden><div class="contenu" id="fenetre-contenu"></div></div>
@@ -406,7 +423,33 @@ const etat = {
   minuteurs: [],       // { id, etapeId, libelle, duree (min), fin (horodatage) }
   finsViande: {},      // id de l'étape « sortir » -> horodatage du bouton « Rentré / servi »
   viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
+  checklist: {},       // id de la ligne -> true (commune aux deux jours)
 };
+
+/* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
+const CLE = 'noel2026-v1';
+const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist'];
+let stockageOk = true;
+function sauver() {
+  try {
+    const o = {};
+    A_SAUVER.forEach(k => { o[k] = etat[k]; });
+    localStorage.setItem(CLE, JSON.stringify(o));
+  } catch (e) { stockageOk = false; }
+}
+function charger() {
+  try {
+    const o = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (!o || typeof o !== 'object') return;
+    for (const k of A_SAUVER) {
+      if (!(k in o)) continue;
+      const attendu = Array.isArray(etat[k]) ? 'array' : typeof etat[k];
+      const recu = Array.isArray(o[k]) ? 'array' : typeof o[k];
+      if (attendu === recu && o[k] !== null) etat[k] = o[k];
+    }
+    etat.minuteurs = etat.minuteurs.filter(m => m && typeof m.fin === 'number' && m.etapeId);
+  } catch (e) { stockageOk = false; }
+}
 const DEUX_HEURES = 2 * 60 * 60 * 1000;
 const ANNEE = 2026;
 
@@ -429,6 +472,8 @@ function choisirJour(j) {
 /* ---------- Onglets ---------- */
 function afficherOnglet(nom) {
   etat.onglet = nom;
+  if (nom === 'securite') rendreSecurite();
+  if (nom === 'plus') rendrePlus();
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
   $$('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
   window.scrollTo(0, 0);
@@ -441,6 +486,7 @@ function appliquerTheme(t) {
   else document.documentElement.setAttribute('data-theme', t);
   $('#btn-theme').textContent = { auto: '🌓', sombre: '🌙', clair: '☀️' }[t];
   $('#btn-theme').setAttribute('aria-label', 'Thème : ' + { auto: 'comme le téléphone', sombre: 'sombre', clair: 'clair' }[t]);
+  sauver();
 }
 
 /* ---------- Horloge ---------- */
@@ -652,6 +698,7 @@ function rendreChrono() {
   }
   if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
   $('#chrono').innerHTML = h;
+  sauver();
 }
 
 function allerAMaintenant() {
@@ -834,7 +881,95 @@ $('#zone-viande').addEventListener('click', ev => {
   if (btn.dataset.action === 'fin-viande') etat.finsViande[btn.dataset.s] = Date.now();
   if (btn.dataset.action === 'vu-viande') etat.viandeVue[btn.dataset.s] = true;
   rendreViande();
+  sauver();
 });
+
+/* ---------- Onglet Cuissons ---------- */
+function rendreCuissons() {
+  const j = etat.jour;
+  const tri = [...D.cuissons].sort((a, b) => (a.jour === j ? 0 : 1) - (b.jour === j ? 0 : 1));
+  $('#cuissons').innerHTML = tri.map(c => `<div class="produit ${c.jour === j ? '' : 'autre-jour'}">
+      <div class="p-nom">${esc(c.produit)} <span class="badge vin">le ${esc(c.jour)}</span>${c.aVerifier ? ' <span class="badge verifier">à vérifier</span>' : ''}</div>
+      <div class="p-val"><strong>${esc(c.temp)}</strong> · ${esc(c.temps)}</div></div>`).join('')
+    + `<p class="regle">${esc(D.principesCuisine[4])}</p>`;
+}
+
+/* ---------- Onglet Sécurité ---------- */
+const ICONES_SECU = ['🕰️', '❄️', '🍖', '🥘', '🌡️'];
+function rendreSecurite() {
+  const ouvertes = sortiesViande(etat.jour).filter(s => !s.fin);
+  let h = D.principesCuisine.map((p, i) => `<div class="regle">${ICONES_SECU[i]} ${esc(p)}</div>`).join('');
+  h += '<h3>Viande hors du four</h3>';
+  h += ouvertes.length
+    ? `<p>${ouvertes.map(s => `${s.quoi === 'gigot' ? 'Gigot' : 'Canard'} sorti à ${hm(s.debut)}`).join(' · ')} : compte à rebours affiché en haut de l'écran.</p>`
+    : `<p class="discret">Le compte à rebours de 2 h démarre quand vous cochez « Sortir le gigot » (24, 19h00) ou « Sortir le canard » (25, 11h55 et 13h55).</p>`;
+  $('#securite').innerHTML = h;
+}
+
+/* ---------- Onglet Plus ---------- */
+function rendrePlus() {
+  let h = '<h3>Si je suis en avance (ouvrir 2 h avant au lieu d\'1 h)</h3><ul class="simple">'
+    + D.enAvance.map(x => `<li>${x.titre ? `<strong>${esc(x.titre)}</strong> : ` : ''}${x.texte.startsWith("C'est") ? `<strong>${esc(x.texte)}</strong>` : esc(x.texte)}</li>`).join('')
+    + '</ul>';
+  h += '<h3>En cave, non prévus (dépannage si besoin)</h3><ul class="simple">' + D.enCave.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  for (const groupe of ['À vérifier', 'Reste à acheter']) {
+    h += `<h3>${groupe}</h3>`;
+    for (const c of D.checklist.filter(x => x.groupe === groupe)) {
+      const fait = !!etat.checklist[c.id];
+      h += `<div class="coche-ligne ${fait ? 'fait' : ''}"><button type="button" class="case" data-action="check" data-id="${c.id}" aria-pressed="${fait}" aria-label="Cocher : ${esc(c.txt)}">${fait ? '✓' : ''}</button><span class="t">${esc(c.txt)}</span></div>`;
+    }
+  }
+  h += `<h3>Écran toujours allumé</h3><p id="etat-ecran" class="etat-ecran"></p>`;
+  h += `<h3>Sauvegarde</h3><p class="discret">${stockageOk
+    ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
+    : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
+  h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
+    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs et les sorties de viande de ce jour. La checklist n'est pas touchée.</p>`;
+  $('#plus').innerHTML = h;
+  majEtatEcran();
+}
+$('#plus').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-action]');
+  if (!btn) return;
+  if (btn.dataset.action === 'check') {
+    if (etat.checklist[btn.dataset.id]) delete etat.checklist[btn.dataset.id]; else etat.checklist[btn.dataset.id] = true;
+    sauver();
+    rendrePlus();
+  } else if (btn.dataset.action === 'reinit') {
+    const j = etat.jour;
+    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées et les minuteurs de ce jour seront effacés.`)) return;
+    const duJour = id => id.startsWith(j + '-');
+    for (const k of ['coches', 'finsViande', 'viandeVue']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
+    Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
+    etat.minuteurs = etat.minuteurs.filter(m => !duJour(m.etapeId));
+    rendreTout();
+    afficherOnglet('chrono');
+    allerAMaintenant();
+  }
+});
+
+/* ---------- Écran toujours allumé (Wake Lock) ----------
+   Disponible seulement sur une page sécurisée (https:// ou localhost). */
+let verrou = null;
+async function garderEcranAllume() {
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || verrou) return;
+  try {
+    verrou = await navigator.wakeLock.request('screen');
+    verrou.addEventListener('release', () => { verrou = null; majEtatEcran(); });
+  } catch (e) { verrou = null; }
+  majEtatEcran();
+}
+function majEtatEcran() {
+  const el = $('#etat-ecran');
+  if (!el) return;
+  if (verrou) { el.className = 'etat-ecran ok'; el.textContent = '✅ Actif : l\'écran ne se met pas en veille tant que l\'appli est affichée.'; }
+  else if (!window.isSecureContext) { el.className = 'etat-ecran non'; el.textContent = '⚠️ Indisponible : la page n\'est pas en https://. Réglez la mise en veille du téléphone sur « jamais » pendant le repas.'; }
+  else if (!('wakeLock' in navigator)) { el.className = 'etat-ecran non'; el.textContent = '⚠️ Non pris en charge par ce navigateur. Réglez la mise en veille du téléphone sur « jamais » pendant le repas.'; }
+  else { el.className = 'etat-ecran non'; el.textContent = '⏳ Pas encore actif : touchez l\'écran une fois.'; }
+}
+// Le verrou saute quand on quitte l'appli : on le redemande au retour, et au premier appui
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { garderEcranAllume(); rendreTout(); } });
+document.addEventListener('pointerdown', garderEcranAllume);
 
 /* ---------- Battement : chaque seconde, mise à jour et alarmes ---------- */
 let tic = 0;
@@ -855,14 +990,20 @@ function rendreTout() {
   rendreVins();
   rendreMinuteurs();
   rendreViande();
+  rendreCuissons();
+  rendreSecurite();
+  rendrePlus();
+  sauver();
 }
 
 /* ---------- Démarrage ---------- */
+charger();
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
 $$('nav button').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
 $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
-appliquerTheme('auto');
+appliquerTheme(['auto', 'sombre', 'clair'].includes(etat.theme) ? etat.theme : 'auto');
 choisirJour(jourAuto());
+garderEcranAllume();
 majHorloge();
 setInterval(battement, 1000);
 // Toutes les 30 secondes : la chronologie n'est recréée que si un statut a changé
