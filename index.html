@@ -3,11 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000">
 <title>Noël 2026 – cuisine et vins</title>
+<style>
+  /* ---------- Couleurs : clair par défaut, sombre si le téléphone l'est ou si choisi ---------- */
+  :root {
+    --fond: #ffffff; --fond2: #f0f0f0; --texte: #000000; --texte2: #333333; --bord: #767676;
+    --accent: #0047b3; --accent-texte: #ffffff;
+    --encours: #00703c; --encours-fond: #e3f5ea;
+    --suivante: #0047b3; --suivante-fond: #e5edfb;
+    --retard: #b34700; --retard-fond: #ffe9d6;
+    --alerte: #b00020; --alerte-fond: #fde7ea;
+    --verifier: #6b4e00; --verifier-fond: #fff1b8;
+    --fait: #5c5c5c;
+  }
+  :root[data-theme="sombre"] {
+    --fond: #000000; --fond2: #1a1a1a; --texte: #ffffff; --texte2: #d6d6d6; --bord: #8a8a8a;
+    --accent: #7db3ff; --accent-texte: #000000;
+    --encours: #5fe39a; --encours-fond: #0b2a19;
+    --suivante: #7db3ff; --suivante-fond: #0d1f3d;
+    --retard: #ffa040; --retard-fond: #3a1f00;
+    --alerte: #ff7a8a; --alerte-fond: #3d0a12;
+    --verifier: #ffd84d; --verifier-fond: #3a3000;
+    --fait: #9a9a9a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="clair"]) {
+      --fond: #000000; --fond2: #1a1a1a; --texte: #ffffff; --texte2: #d6d6d6; --bord: #8a8a8a;
+      --accent: #7db3ff; --accent-texte: #000000;
+      --encours: #5fe39a; --encours-fond: #0b2a19;
+      --suivante: #7db3ff; --suivante-fond: #0d1f3d;
+      --retard: #ffa040; --retard-fond: #3a1f00;
+      --alerte: #ff7a8a; --alerte-fond: #3d0a12;
+      --verifier: #ffd84d; --verifier-fond: #3a3000;
+      --fait: #9a9a9a;
+    }
+  }
+
+  /* ---------- Base : gros texte, lisible à un mètre ---------- */
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--fond); color: var(--texte);
+    font: 21px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 96px; /* place pour la barre d'onglets */
+  }
+  h2 { font-size: 1.45rem; margin: 1.2rem 0 .6rem; }
+  h3 { font-size: 1.2rem; margin: 1rem 0 .5rem; }
+  p, li { color: var(--texte); }
+  .discret { color: var(--texte2); font-size: .9rem; }
+  button {
+    font: inherit; font-weight: 700; min-height: 56px; padding: 8px 16px;
+    border-radius: 12px; border: 3px solid var(--accent); background: var(--fond); color: var(--accent);
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:active { transform: scale(.97); }
+  button.plein { background: var(--accent); color: var(--accent-texte); }
+  button:focus-visible { outline: 4px solid var(--texte); outline-offset: 2px; }
+  main { padding: 0 14px; max-width: 760px; margin: 0 auto; }
+  section[hidden] { display: none; }
+
+  /* ---------- En-tête fixe : jour, horloge, thème, minuteurs ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--fond);
+    border-bottom: 3px solid var(--bord); padding: 8px 10px;
+  }
+  .barre { display: flex; gap: 8px; align-items: center; max-width: 760px; margin: 0 auto; }
+  .jours { display: flex; gap: 8px; flex: 1; }
+  .jours button { flex: 1; font-size: 1.15rem; }
+  .jours button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); }
+  #horloge { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2ch; text-align: center; }
+  #btn-theme { min-width: 56px; padding: 8px; font-size: 1.3rem; }
+  .sous-titre { max-width: 760px; margin: 6px auto 0; font-size: .95rem; color: var(--texte2); }
+
+  /* ---------- Barre d'onglets en bas ---------- */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: flex;
+    background: var(--fond); border-top: 3px solid var(--bord);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    flex: 1; border: none; border-radius: 10px; margin: 0 2px; padding: 4px 2px;
+    min-height: 68px; font-size: .78rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--texte); background: transparent;
+  }
+  nav button .ico { font-size: 1.6rem; line-height: 1; }
+  nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-texte); }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-block; font-size: .8rem; font-weight: 800; padding: 2px 8px; border-radius: 8px;
+    border: 2px solid currentColor; vertical-align: middle; white-space: nowrap;
+  }
+  .badge.verifier { color: var(--verifier); background: var(--verifier-fond); }
+  .badge.retard { color: var(--retard); background: var(--retard-fond); }
+  .badge.encours { color: var(--encours); background: var(--encours-fond); }
+  .badge.suivante { color: var(--suivante); background: var(--suivante-fond); }
+  .badge.vin { color: var(--texte); background: var(--fond2); }
+</style>
 </head>
 <body>
-<h1>Noël 2026 – données</h1>
-<pre id="apercu">Chargement…</pre>
+
+<header>
+  <div class="barre">
+    <div class="jours" role="group" aria-label="Choix du jour">
+      <button type="button" data-jour="24" aria-pressed="false">24 déc.</button>
+      <button type="button" data-jour="25" aria-pressed="false">25 déc.</button>
+    </div>
+    <div id="horloge" aria-label="Heure actuelle">--:--</div>
+    <button type="button" id="btn-theme" aria-label="Changer de thème">🌓</button>
+  </div>
+  <div class="sous-titre" id="sous-titre"></div>
+  <div id="zone-minuteurs"></div>
+  <div id="zone-viande"></div>
+</header>
+
+<main>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="discret">À venir (étape 4).</p></section>
+  <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><p class="discret">À venir (étape 5).</p></section>
+  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">À venir (étape 7).</p></section>
+  <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><p class="discret">À venir (étape 7).</p></section>
+  <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><p class="discret">À venir (étape 7).</p></section>
+</main>
+
+<nav role="tablist" aria-label="Sections">
+  <button type="button" role="tab" data-cible="chrono" aria-selected="true"><span class="ico">🕒</span>Chrono</button>
+  <button type="button" role="tab" data-cible="vins" aria-selected="false"><span class="ico">🍷</span>Vins</button>
+  <button type="button" role="tab" data-cible="cuissons" aria-selected="false"><span class="ico">🔥</span>Cuissons</button>
+  <button type="button" role="tab" data-cible="securite" aria-selected="false"><span class="ico">⚠️</span>Sécurité</button>
+  <button type="button" role="tab" data-cible="plus" aria-selected="false"><span class="ico">☰</span>Plus</button>
+</nav>
 
 <!-- ============================================================
      DONNÉES – recopiées mot pour mot depuis sources/*.md
@@ -166,14 +292,64 @@
 </script>
 
 <script>
-  // Aperçu provisoire (étape 2) : affiche les données brutes pour relecture.
-  const D = JSON.parse(document.getElementById('donnees').textContent);
-  const lignes = [];
-  for (const j of ['24', '25']) {
-    lignes.push('== ' + D.jours[j].titre + ' – ' + D.jours[j].entete + ' ==');
-    for (const e of D.jours[j].etapes) lignes.push(e.h.padEnd(7) + ' ' + e.txt);
-  }
-  document.getElementById('apercu').textContent = lignes.join('\n');
+'use strict';
+const D = JSON.parse(document.getElementById('donnees').textContent);
+const $ = (sel, racine = document) => racine.querySelector(sel);
+const $$ = (sel, racine = document) => Array.from(racine.querySelectorAll(sel));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const deux = n => String(n).padStart(2, '0');
+
+const etat = { jour: null, onglet: 'chrono', theme: 'auto' };
+
+/* ---------- Choix automatique du jour ----------
+   Le 25 à partir du 25 décembre 5h00 (le dîner du 24 peut dépasser minuit), le 24 sinon. */
+function jourAuto(maintenant = new Date()) {
+  const bascule = new Date(maintenant.getFullYear(), 11, 25, 5, 0);
+  return (maintenant.getMonth() === 11 && maintenant >= bascule) ? '25' : '24';
+}
+
+function choisirJour(j) {
+  etat.jour = j;
+  $$('.jours button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jour === j)));
+  const J = D.jours[j];
+  $('#sous-titre').textContent = `${J.titre} : ${J.entete} · ${J.buveurs}`;
+  rendreTout();
+}
+
+/* ---------- Onglets ---------- */
+function afficherOnglet(nom) {
+  etat.onglet = nom;
+  $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
+  $$('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Thème : auto → sombre → clair → auto ---------- */
+function appliquerTheme(t) {
+  etat.theme = t;
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  $('#btn-theme').textContent = { auto: '🌓', sombre: '🌙', clair: '☀️' }[t];
+  $('#btn-theme').setAttribute('aria-label', 'Thème : ' + { auto: 'comme le téléphone', sombre: 'sombre', clair: 'clair' }[t]);
+}
+
+/* ---------- Horloge ---------- */
+function majHorloge() {
+  const n = new Date();
+  $('#horloge').textContent = `${n.getHours()}h${deux(n.getMinutes())}`;
+}
+
+/* ---------- Rendu (rempli aux étapes suivantes) ---------- */
+function rendreTout() {}
+
+/* ---------- Démarrage ---------- */
+$$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
+$$('nav button').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
+$('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
+appliquerTheme('auto');
+choisirJour(jourAuto());
+majHorloge();
+setInterval(majHorloge, 1000);
 </script>
 </body>
 </html>
