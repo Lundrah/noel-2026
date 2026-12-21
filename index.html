@@ -190,8 +190,6 @@
   .bouteille .nom { font-weight: 700; }
   .bouteille .temp { font-size: 1.25rem; font-weight: 800; }
   .bouteille .secours { margin-top: 4px; }
-  .liens-secu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .liens-secu button { min-height: 44px; font-size: .85rem; padding: 4px 10px; border-width: 2px; color: var(--alerte); border-color: var(--alerte); }
   .btn-gouter { width: 100%; margin-top: 8px; }
   .etape { position: relative; }
   .etape .ligne-haut { padding-right: 56px; min-height: 50px; }
@@ -650,7 +648,7 @@ function blocBouteille(id, complet) {
   h += `<div><span class="temp">${esc(b.temp)}</span>${b.note ? ` · ${esc(b.note)}` : ''}</div>`;
   if (complet) {
     h += `<div class="discret">${esc(b.avant)}</div>`;
-    h += `<div class="secours"><strong>Secours :</strong> ${esc(b.secours)}</div>`;
+    if (b.secours !== '—') h += `<div class="secours"><strong>Secours :</strong> ${esc(b.secours)}</div>`;
     if (b.secoursTempNote) h += `<div><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</div>`;
     if (b.depannage) h += `<div><strong>Dépannage (en cave) :</strong> ${esc(b.depannage)}</div>`;
   }
@@ -714,7 +712,7 @@ function ouvrirFenetre(id, vue = 'question') {
       ${b.note ? `<p>${esc(b.note)}</p>` : ''}<p class="encadre"><strong>${esc(auService.titre)} :</strong> ${esc(auService.texte)}</p>`;
   } else {
     h += `<p class="badge passee">❌ Passée, j'ouvre le secours</p><p class="encadre">${esc(D.bouteillePassee)}</p>
-      ${b.secours === '—' ? '<p>Secours prévu : —</p>' : `<p>Secours :</p><div class="grand-secours">${esc(b.secours)}</div>`}`;
+      ${b.secours === '—' ? '' : `<p>Secours :</p><div class="grand-secours">${esc(b.secours)}</div>`}`;
     if (b.secoursTemp) h += `<div class="grande-temp">${esc(b.secoursTemp)}</div>`;
     if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
     if (b.depannage) h += `<p><strong>Dépannage (en cave) :</strong></p><div class="grand-secours">${esc(b.depannage)}</div>`;
@@ -812,14 +810,7 @@ function rendreChrono() {
       });
       h += '</div>';
     }
-    if (e.securite || e.viande) {
-      h += '<div class="liens-secu">';
-      if (e.securite === 'verre') h += '<button type="button" data-action="secu">⚠️ Plat en verre</button>';
-      if (e.securite === 'surgele') h += '<button type="button" data-action="secu">❄️ Toujours surgelés</button>';
-      if (e.viande) h += '<button type="button" data-action="secu">⏱️ Viande : 2 h max hors du four</button>';
-      h += '</div>';
-    }
-    h += blocDetails(e);
+    if (!e.vins) h += blocDetails(e);
     h += '</div></div>';
   }
   if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
@@ -882,10 +873,6 @@ $('#chrono').addEventListener('click', ev => {
     etat.repetition = !etat.repetition;
     rendreChrono();
     allerAMaintenant();
-  } else if (a === 'secu') {
-    afficherOnglet('plus');
-    const t = $('#plus-securite');
-    if (t) t.scrollIntoView({ block: 'start' });
   } else if (a === 'details') {
     const id = btn.dataset.id;
     if (ouverts.has(id)) ouverts.delete(id); else ouverts.add(id);
