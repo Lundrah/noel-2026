@@ -1259,32 +1259,7 @@ function enregistrerModif(retablir) {
   if (carte) carte.scrollIntoView({ block: 'center' });
 }
 
-/* ---------- Son et vibration ----------
-   Les navigateurs n'autorisent le son qu'après un appui : on « débloque » l'audio au premier appui. */
-let audioCtx = null;
-function debloquerSon() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-  } catch (e) { /* pas de son disponible */ }
-}
-document.addEventListener('pointerdown', debloquerSon, { capture: true });
-function bip() {
-  if (!audioCtx) return;
-  try {
-    const t0 = audioCtx.currentTime;
-    for (let i = 0; i < 3; i++) {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + i * 0.3;
-      o.type = 'square'; o.frequency.value = 880;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.4, t + 0.01);
-      g.gain.setValueAtTime(0.4, t + 0.18);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(t); o.stop(t + 0.25);
-    }
-  } catch (e) { /* ignore */ }
-}
+/* ---------- Vibration (pas de son, à la demande de l'utilisateur) ---------- */
 function vibrer() {
   try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) { /* ignore */ }
 }
@@ -1516,7 +1491,7 @@ function battement() {
   const now = Date.now();
   const sonne = etat.minuteurs.some(m => now >= m.fin)
     || sortiesViande(etat.jour).some(s => !s.fin && now >= s.debut + DEUX_HEURES && !etat.viandeVue[s.id]);
-  if (sonne && tic % 2 === 0) { bip(); vibrer(); }
+  if (sonne && tic % 2 === 0) vibrer();
 }
 
 /* ---------- Rendu global ---------- */

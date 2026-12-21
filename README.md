@@ -17,7 +17,7 @@ Application web mobile pour piloter la cuisine et les vins des repas du 24 déce
 
 À savoir :
 - L'écran reste allumé seulement en `https://` (GitHub Pages). En `http://` sur le réseau local, régler la mise en veille du téléphone.
-- L'iPhone ne vibre pas depuis une page web ; le son demande un premier appui sur l'écran.
+- Alarmes sans son : vibration (Android seulement, l'iPhone ne vibre pas depuis une page web) et minuteur qui clignote à l'écran.
 - Garder l'onglet ouvert : il fonctionne hors ligne une fois chargé, mais un rechargement sans réseau peut échouer.
 - `python3 outils/verifier.py` compare les données de l'appli aux fichiers sources.
 
