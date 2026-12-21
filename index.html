@@ -205,6 +205,18 @@
   .liens-secu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .liens-secu button { min-height: 44px; font-size: .85rem; padding: 4px 10px; border-width: 2px; color: var(--alerte); border-color: var(--alerte); }
   .btn-gouter { width: 100%; margin-top: 8px; }
+  .etape { position: relative; }
+  .etape .ligne-haut { padding-right: 56px; min-height: 50px; }
+  .btn-modif { position: absolute; top: 10px; right: 10px; min-height: 48px; min-width: 48px; padding: 4px; font-size: 1.2rem; border-width: 2px; }
+  .etape .orig { color: var(--texte2); font-size: 1rem; }
+  .badge.modifie { color: var(--accent); background: var(--fond); border-style: dashed; }
+  .champ { display: block; margin: 14px 0; }
+  .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
+  .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
+    border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
+  .reglage { display: flex; align-items: center; gap: 8px; }
+  .reglage button { flex: 0 0 64px; }
+  .reglage output { flex: 1; text-align: center; font-size: 1.8rem; font-weight: 800; }
 
   /* ---------- Vins du jour ---------- */
   .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; }
@@ -487,11 +499,13 @@ const etat = {
   finsViande: {},      // id de l'étape « sortir » -> horodatage du bouton « Rentré / servi »
   viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
   checklist: {},       // id de la ligne -> true (commune aux deux jours)
+  heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
+  dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
 };
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist'];
+const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -589,9 +603,24 @@ function maintenant() {
 }
 const hm = t => { const d = new Date(t); return `${d.getHours()}h${deux(d.getMinutes())}`; };
 
+/* ---------- Étapes effectives : données du fichier + modifications faites sur le téléphone ----------
+   Les données du fichier ne sont jamais modifiées : on garde l'original (hOrig, 3e élément de min). */
+const versHeure = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})$/); return m ? `${Number(m[1])}h${m[2]}` : null; };
+const versInput = h => { const n = minutesDe(h); return `${deux(Math.floor(n / 60))}:${deux(n % 60)}`; };
+function etapesDuJour(jour, trier = true) {
+  const liste = D.jours[jour].etapes.map((e, ordre) => {
+    const hMod = etat.heuresModif[e.id];
+    const dm = etat.dureesModif[e.id] || {};
+    const min = e.min ? e.min.map(([lib, m], i) => (dm[i] && dm[i] !== m) ? [`${dm[i]} min`, dm[i], lib] : [lib, m, null]) : null;
+    return { ...e, ordre, h: hMod || e.h, hOrig: hMod ? e.h : null, min };
+  });
+  if (trier) liste.sort((a, b) => minutesDe(a.h) - minutesDe(b.h) || a.ordre - b.ordre);
+  return liste;
+}
+
 /* ---------- Statut de chaque étape ---------- */
 function statuts(jour) {
-  const etapes = D.jours[jour].etapes;
+  const etapes = etapesDuJour(jour);
   const now = maintenant();
   const temps = etapes.map(e => dateEtape(jour, e));
   const passes = temps.filter(t => t <= now);
@@ -695,6 +724,7 @@ function ouvrirFenetre(id, vue = 'question') {
 function fermerFenetre() {
   $('#fenetre').hidden = true;
   fenetreVin = null;
+  brouillon = null;
 }
 $('#fenetre').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
@@ -706,6 +736,13 @@ $('#fenetre').addEventListener('click', ev => {
     rendreTout();
   } else if (a === 'revoir') ouvrirFenetre(fenetreVin, 'question');
   else if (a === 'fermer') fermerFenetre();
+  else if (a === 'duree') {
+    const i = Number(btn.dataset.i);
+    brouillon.durees[i] = Math.max(1, brouillon.durees[i] + Number(btn.dataset.d));
+    ouvrirModif(brouillon.id);
+  } else if (a === 'modif-enreg') enregistrerModif(false);
+  else if (a === 'modif-retablir') enregistrerModif(true);
+  else if (a === 'modif-annuler') { brouillon = null; fermerFenetre(); }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
 // Bouton « Cette bouteille est-elle bonne ? », où qu'il soit dans la page
@@ -743,8 +780,10 @@ function rendreChrono() {
     h += `<div class="${classes}" id="etape-${esc(e.id)}">`;
     h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
     h += `<div class="corps"><div class="ligne-haut"><span class="heure">${esc(e.h)}</span>`;
+    if (e.hOrig) h += `<s class="orig" aria-label="heure du fichier">${esc(e.hOrig)}</s><span class="badge modifie">modifié</span>`;
     if (LIBELLES[st]) h += `<span class="badge ${st === 'fait' ? 'vin' : st}">${LIBELLES[st]}</span>`;
     if (e.aVerifier) h += `<span class="badge verifier">à vérifier</span>`;
+    h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier l'heure ou les minuteurs">✏️</button>`;
     h += `</div><div class="titre">${esc(e.txt)}</div>`;
     if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
     if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
@@ -754,9 +793,9 @@ function rendreChrono() {
     }
     if (e.min) {
       h += '<div class="minuteurs-etape">';
-      e.min.forEach(([lib], i) => {
-        const actif = etat.minuteurs.some(m => m.etapeId === e.id && m.libelle === lib);
-        h += `<button type="button" class="${actif ? 'actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="${i}">⏱️ ${esc(lib)}${actif ? ' (lancé)' : ''}</button>`;
+      e.min.forEach(([lib, , orig], i) => {
+        const actif = etat.minuteurs.some(m => m.etapeId === e.id && (m.i === undefined ? m.libelle === lib : m.i === i));
+        h += `<button type="button" class="${actif ? 'actif' : ''}" data-action="minuteur" data-id="${esc(e.id)}" data-i="${i}">⏱️ ${esc(lib)}${orig ? ` · fichier : ${esc(orig)}` : ''}${actif ? ' (lancé)' : ''}</button>`;
       });
       h += '</div>';
     }
@@ -797,8 +836,51 @@ $('#chrono').addEventListener('click', ev => {
     allerAMaintenant();
   } else if (a === 'secu') {
     afficherOnglet('securite');
+  } else if (a === 'modifier') {
+    ouvrirModif(btn.dataset.id);
   }
 });
+
+/* ---------- Fenêtre « Modifier l'heure / les minuteurs » ---------- */
+let brouillon = null;
+function ouvrirModif(id) {
+  const e = trouverEtape(id);
+  const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
+  if (!brouillon || brouillon.id !== id) brouillon = { id, h: versInput(e.h), durees: (e.min || []).map(x => x[1]) };
+  let h = `<h2 id="fenetre-titre">Modifier l'étape</h2><p class="encadre"><strong>${esc(orig.h)}</strong> · ${esc(orig.txt)}</p>`;
+  h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>`;
+  (orig.min || []).forEach(([lib, m], i) => {
+    h += `<div class="champ"><span>Minuteur ${i + 1} (fichier : ${esc(lib)})</span><div class="reglage">
+      <button type="button" data-action="duree" data-i="${i}" data-d="-5">−5</button>
+      <button type="button" data-action="duree" data-i="${i}" data-d="-1">−1</button>
+      <output>${brouillon.durees[i]} min</output>
+      <button type="button" data-action="duree" data-i="${i}" data-d="1">+1</button>
+      <button type="button" data-action="duree" data-i="${i}" data-d="5">+5</button></div></div>`;
+  });
+  h += `<div class="choix"><button type="button" class="plein" data-action="modif-enreg">Enregistrer</button>
+    <button type="button" data-action="modif-retablir">Rétablir les valeurs du fichier</button>
+    <button type="button" data-action="modif-annuler">Annuler</button></div>`;
+  $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre').hidden = false;
+  $('#modif-heure').addEventListener('input', ev => { brouillon.h = ev.target.value; });
+}
+function enregistrerModif(retablir) {
+  const id = brouillon.id;
+  const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
+  delete etat.heuresModif[id]; delete etat.dureesModif[id];
+  if (!retablir) {
+    const nouvelle = versHeure(brouillon.h);
+    if (nouvelle && minutesDe(nouvelle) !== minutesDe(orig.h)) etat.heuresModif[id] = nouvelle;
+    const dm = {};
+    (orig.min || []).forEach(([, m], i) => { if (brouillon.durees[i] !== m) dm[i] = brouillon.durees[i]; });
+    if (Object.keys(dm).length) etat.dureesModif[id] = dm;
+  }
+  brouillon = null;
+  fermerFenetre();
+  rendreChrono();
+  const carte = document.getElementById('etape-' + id);
+  if (carte) carte.scrollIntoView({ block: 'center' });
+}
 
 /* ---------- Son et vibration ----------
    Les navigateurs n'autorisent le son qu'après un appui : on « débloque » l'audio au premier appui. */
@@ -840,7 +922,7 @@ function duree(ms) {
 /* ---------- Minuteurs ---------- */
 function trouverEtape(id) {
   for (const j of Object.keys(D.jours)) {
-    const e = D.jours[j].etapes.find(x => x.id === id);
+    const e = etapesDuJour(j, false).find(x => x.id === id);
     if (e) return e;
   }
   return null;
@@ -848,12 +930,12 @@ function trouverEtape(id) {
 function lancerMinuteur(etapeId, i) {
   const e = trouverEtape(etapeId);
   const [libelle, minutes] = e.min[i];
-  if (etat.minuteurs.some(m => m.etapeId === etapeId && m.libelle === libelle)) {
+  if (etat.minuteurs.some(m => m.etapeId === etapeId && m.i === i)) {
     if (!confirm(`Un minuteur ${libelle} tourne déjà pour cette étape. En lancer un autre ?`)) return;
   }
   etat.minuteurs.push({
     id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6),
-    etapeId, libelle, duree: minutes, texte: `${e.h} · ${e.txt}`,
+    etapeId, i, libelle, duree: minutes, texte: `${e.h} · ${e.txt}`,
     fin: Date.now() + minutes * 60000,
   });
   etat.minuteurs.sort((a, b) => a.fin - b.fin);
@@ -900,7 +982,7 @@ $('#zone-minuteurs').addEventListener('click', ev => {
    Une sortie commence quand on coche l'étape « Sortir … » et finit quand on coche
    l'étape « remis au four » suivante pour la même viande, ou avec le bouton « Rentré / servi ». */
 function sortiesViande(jour) {
-  const etapes = D.jours[jour].etapes;
+  const etapes = etapesDuJour(jour, false); // ordre du fichier : « sortir » puis « remis au four »
   const sorties = [];
   etapes.forEach((e, i) => {
     if (!e.viande || e.viande.action !== 'sort' || !etat.coches[e.id]) return;
@@ -997,7 +1079,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs et les sorties de viande de ce jour. La checklist n'est pas touchée.</p>`;
+    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande et les heures et durées modifiées de ce jour. La checklist n'est pas touchée.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
 }
@@ -1010,9 +1092,9 @@ $('#plus').addEventListener('click', ev => {
     rendrePlus();
   } else if (btn.dataset.action === 'reinit') {
     const j = etat.jour;
-    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées et les minuteurs de ce jour seront effacés.`)) return;
+    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs et les heures modifiées de ce jour seront effacés.`)) return;
     const duJour = id => id.startsWith(j + '-');
-    for (const k of ['coches', 'finsViande', 'viandeVue']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
+    for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
     Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
     etat.minuteurs = etat.minuteurs.filter(m => !duJour(m.etapeId));
     rendreTout();
