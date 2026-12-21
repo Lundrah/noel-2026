@@ -121,15 +121,18 @@
   /* ---------- En-tête fixe : jour, horloge, thème, minuteurs ---------- */
   header {
     position: sticky; top: 0; z-index: 10; background: var(--fond);
-    border-bottom: 4px solid var(--deco); padding: 8px 10px;
+    border-bottom: 4px solid var(--deco); padding: 6px 10px;
   }
   .barre { display: flex; gap: 8px; align-items: center; max-width: 760px; margin: 0 auto; }
-  .jours { display: flex; gap: 8px; flex: 1; }
-  .jours button { flex: 1; font-size: 1.15rem; }
+  .jours { display: flex; gap: 0; flex: 1; }
+  .jours button { flex: 1; font-size: 1.05rem; min-height: 48px; padding: 4px 6px; }
+  .jours button:first-child { border-radius: 12px 0 0 12px; }
+  .jours button:last-child { border-radius: 0 12px 12px 0; border-left-width: 0; }
   .jours button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); }
   #horloge { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2ch; text-align: center; }
-  #btn-theme { min-width: 56px; padding: 8px; font-size: 1.3rem; }
-  .sous-titre { max-width: 760px; margin: 6px auto 0; font-size: .95rem; color: var(--texte2); }
+  #btn-theme { min-width: 48px; min-height: 48px; padding: 4px; font-size: 1.3rem; }
+  #sync { font-size: 1.2rem; }
+  .sous-titre { margin: -4px 0 12px; font-size: 1rem; color: var(--texte2); }
 
   /* ---------- Barre d'onglets en bas ---------- */
   nav {
@@ -320,7 +323,7 @@
 
   /* ---------- Décorations de Noël (purement visuelles, coupables dans « Plus ») ---------- */
   body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='%23c9a227' fill-opacity='.16'%3E%3Cpath d='M30 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'/%3E%3Cpath d='M120 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='140' cy='130' r='2.5'/%3E%3Ccircle cx='20' cy='110' r='1.8'/%3E%3Cpath d='M70 125l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z'/%3E%3C/svg%3E"); background-attachment: fixed; }
-  header { padding-bottom: 22px; }
+  header { padding-bottom: 20px; }
   nav { padding-top: 22px; }
   header::after, nav::before {
     content: ""; position: absolute; left: 0; right: 0; height: 16px; pointer-events: none;
@@ -464,15 +467,15 @@
       <button type="button" data-jour="25" aria-pressed="false">25 déc.</button>
     </div>
     <div id="horloge" aria-label="Heure actuelle">--:--</div>
+    <span id="sync" role="status" hidden></span>
     <button type="button" id="btn-theme" aria-label="Changer de thème">🌓</button>
   </div>
-  <div class="sous-titre"><span id="sous-titre"></span><span id="sync" hidden></span></div>
   <div id="zone-minuteurs"></div>
   <div id="zone-viande"></div>
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
@@ -1787,7 +1790,9 @@ function majIndicateurSync() {
   if (!el || !sync.actif) return;
   const vieux = Date.now() - sync.derniere > 10000;
   el.hidden = false;
-  el.textContent = sync.erreur || vieux ? ' · ⚠️ partage coupé' : ' · 🔄 partagé';
+  el.textContent = sync.erreur || vieux ? '⚠️' : '🔄';
+  el.title = sync.erreur || vieux ? 'Partage coupé' : 'Partagé avec les autres téléphones';
+  el.setAttribute('aria-label', el.title);
   el.className = sync.erreur || vieux ? 'sync-ko' : 'sync-ok';
 }
 
