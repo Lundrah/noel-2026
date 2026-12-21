@@ -106,6 +106,7 @@
 
   /* ---------- Base : gros texte, lisible à un mètre ---------- */
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--fond); color: var(--texte);
@@ -210,13 +211,22 @@
   .btn-modif { position: absolute; top: 10px; right: 10px; min-height: 48px; min-width: 48px; padding: 4px; font-size: 1.2rem; border-width: 2px; }
   .etape .orig { color: var(--texte2); font-size: 1rem; }
   .badge.modifie { color: var(--accent); background: var(--fond); border-style: dashed; }
+  .badge.ajout { color: var(--accent-texte); background: var(--accent); border-color: var(--accent); }
+  .champ textarea { font: inherit; width: 100%; padding: 10px 12px; border: 3px solid var(--accent); border-radius: 12px;
+    background: var(--fond); color: var(--texte); resize: vertical; }
+  #btn-ajout {
+    position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 9;
+    width: 72px; height: 72px; min-height: 72px; border-radius: 50%; padding: 0; font-size: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+  }
+  #onglet-chrono { padding-bottom: 90px; }
   .champ { display: block; margin: 14px 0; }
   .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
   .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
     border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
   .reglage { display: flex; align-items: center; gap: 8px; }
   .reglage button { flex: 0 0 64px; }
-  .reglage output { flex: 1; text-align: center; font-size: 1.8rem; font-weight: 800; }
+  .reglage output { flex: 1; text-align: center; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
 
   /* ---------- Vins du jour ---------- */
   .carte { border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 12px 0; }
@@ -309,7 +319,8 @@
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><div id="chrono"></div>
+    <button type="button" id="btn-ajout" class="plein" aria-label="Ajout de dernière minute">➕</button></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-securite" data-onglet="securite" hidden><h2>Sécurité</h2><div id="securite"></div></section>
@@ -501,11 +512,12 @@ const etat = {
   checklist: {},       // id de la ligne -> true (commune aux deux jours)
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
   dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
+  ajouts: [],          // ajouts de dernière minute : { id, jour, h, txt, minutes }
 };
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif'];
+const A_SAUVER = ['theme', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -614,6 +626,10 @@ function etapesDuJour(jour, trier = true) {
     const min = e.min ? e.min.map(([lib, m], i) => (dm[i] && dm[i] !== m) ? [`${dm[i]} min`, dm[i], lib] : [lib, m, null]) : null;
     return { ...e, ordre, h: hMod || e.h, hOrig: hMod ? e.h : null, min };
   });
+  etat.ajouts.filter(a => a.jour === jour).forEach((a, k) => liste.push({
+    id: a.id, h: a.h, txt: a.txt, ajout: true, ordre: 1000 + k,
+    min: a.minutes ? [[`${a.minutes} min`, a.minutes, null]] : null,
+  }));
   if (trier) liste.sort((a, b) => minutesDe(a.h) - minutesDe(b.h) || a.ordre - b.ordre);
   return liste;
 }
@@ -725,6 +741,7 @@ function fermerFenetre() {
   $('#fenetre').hidden = true;
   fenetreVin = null;
   brouillon = null;
+  brouillonAjout = null;
 }
 $('#fenetre').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
@@ -743,6 +760,12 @@ $('#fenetre').addEventListener('click', ev => {
   } else if (a === 'modif-enreg') enregistrerModif(false);
   else if (a === 'modif-retablir') enregistrerModif(true);
   else if (a === 'modif-annuler') { brouillon = null; fermerFenetre(); }
+  else if (a === 'ajout-duree') {
+    brouillonAjout.minutes = Math.max(0, brouillonAjout.minutes + Number(btn.dataset.d));
+    ouvrirAjout();
+  } else if (a === 'ajout-enreg') enregistrerAjout();
+  else if (a === 'ajout-suppr') supprimerAjout();
+  else if (a === 'ajout-annuler') fermerFenetre();
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
 // Bouton « Cette bouteille est-elle bonne ? », où qu'il soit dans la page
@@ -781,6 +804,7 @@ function rendreChrono() {
     h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
     h += `<div class="corps"><div class="ligne-haut"><span class="heure">${esc(e.h)}</span>`;
     if (e.hOrig) h += `<s class="orig" aria-label="heure du fichier">${esc(e.hOrig)}</s><span class="badge modifie">modifié</span>`;
+    if (e.ajout) h += `<span class="badge ajout">ajout</span>`;
     if (LIBELLES[st]) h += `<span class="badge ${st === 'fait' ? 'vin' : st}">${LIBELLES[st]}</span>`;
     if (e.aVerifier) h += `<span class="badge verifier">à vérifier</span>`;
     h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier l'heure ou les minuteurs">✏️</button>`;
@@ -837,7 +861,7 @@ $('#chrono').addEventListener('click', ev => {
   } else if (a === 'secu') {
     afficherOnglet('securite');
   } else if (a === 'modifier') {
-    ouvrirModif(btn.dataset.id);
+    if (etat.ajouts.some(x => x.id === btn.dataset.id)) ouvrirAjout(btn.dataset.id); else ouvrirModif(btn.dataset.id);
   }
 });
 
@@ -864,6 +888,61 @@ function ouvrirModif(id) {
   $('#fenetre').hidden = false;
   $('#modif-heure').addEventListener('input', ev => { brouillon.h = ev.target.value; });
 }
+/* ---------- Fenêtre « Ajout de dernière minute » ---------- */
+let brouillonAjout = null;
+function ouvrirAjout(id) {
+  if (!brouillonAjout) {
+    const existant = id && etat.ajouts.find(x => x.id === id);
+    if (existant) brouillonAjout = { id, h: versInput(existant.h), txt: existant.txt, minutes: existant.minutes || 0 };
+    else {
+      const t = new Date(maintenant()); const n = Math.ceil((t.getHours() * 60 + t.getMinutes() + 1) / 5) * 5 % 1440;
+      brouillonAjout = { id: null, h: `${deux(Math.floor(n / 60))}:${deux(n % 60)}`, txt: '', minutes: 0 };
+    }
+  }
+  const b = brouillonAjout;
+  let h = `<h2 id="fenetre-titre">${b.id ? "Modifier l'ajout" : 'Ajout de dernière minute'}</h2>
+    <p class="discret">${esc(D.jours[etat.jour].titre)}</p>
+    <label class="champ"><span>Heure</span><input type="time" id="ajout-heure" value="${b.h}" required></label>
+    <label class="champ"><span>À faire</span><textarea id="ajout-txt" rows="3" maxlength="300" placeholder="Ex. : sortir le beurre du frigo">${esc(b.txt)}</textarea></label>
+    <div class="champ"><span>Minuteur (facultatif)</span><div class="reglage">
+      <button type="button" data-action="ajout-duree" data-d="-5">−5</button>
+      <button type="button" data-action="ajout-duree" data-d="-1">−1</button>
+      <output>${b.minutes ? b.minutes + ' min' : 'aucun'}</output>
+      <button type="button" data-action="ajout-duree" data-d="1">+1</button>
+      <button type="button" data-action="ajout-duree" data-d="5">+5</button></div></div>
+    <p id="ajout-erreur" class="badge passee" hidden>Indiquez une heure et un texte.</p>
+    <div class="choix"><button type="button" class="plein" data-action="ajout-enreg">Enregistrer</button>
+    ${b.id ? '<button type="button" class="danger" data-action="ajout-suppr">🗑️ Supprimer cet ajout</button>' : ''}
+    <button type="button" data-action="ajout-annuler">Annuler</button></div>`;
+  $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre').hidden = false;
+  $('#ajout-heure').addEventListener('input', ev => { b.h = ev.target.value; });
+  $('#ajout-txt').addEventListener('input', ev => { b.txt = ev.target.value; });
+  if (!b.id && !b.txt) $('#ajout-txt').focus();
+}
+function enregistrerAjout() {
+  const b = brouillonAjout;
+  const h = versHeure(b.h), txt = b.txt.trim();
+  if (!h || !txt) { $('#ajout-erreur').hidden = false; return; }
+  if (b.id) Object.assign(etat.ajouts.find(x => x.id === b.id), { h, txt, minutes: b.minutes });
+  else etat.ajouts.push({ id: `${etat.jour}-a${Date.now()}`, jour: etat.jour, h, txt, minutes: b.minutes });
+  const id = b.id || etat.ajouts[etat.ajouts.length - 1].id;
+  fermerFenetre();
+  rendreChrono();
+  const carte = document.getElementById('etape-' + id);
+  if (carte) carte.scrollIntoView({ block: 'center' });
+}
+function supprimerAjout() {
+  const id = brouillonAjout.id;
+  if (!confirm('Supprimer cet ajout ?')) return;
+  etat.ajouts = etat.ajouts.filter(x => x.id !== id);
+  etat.minuteurs = etat.minuteurs.filter(m => m.etapeId !== id);
+  delete etat.coches[id];
+  fermerFenetre();
+  rendreChrono();
+  rendreMinuteurs();
+}
+
 function enregistrerModif(retablir) {
   const id = brouillon.id;
   const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
@@ -1079,7 +1158,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande et les heures et durées modifiées de ce jour. La checklist n'est pas touchée.</p>`;
+    <p class="discret">Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour. La checklist n'est pas touchée.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
 }
@@ -1092,11 +1171,12 @@ $('#plus').addEventListener('click', ev => {
     rendrePlus();
   } else if (btn.dataset.action === 'reinit') {
     const j = etat.jour;
-    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs et les heures modifiées de ce jour seront effacés.`)) return;
+    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs, les heures modifiées et les ajouts de ce jour seront effacés.`)) return;
     const duJour = id => id.startsWith(j + '-');
     for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
     Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
     etat.minuteurs = etat.minuteurs.filter(m => !duJour(m.etapeId));
+    etat.ajouts = etat.ajouts.filter(x => x.jour !== j);
     rendreTout();
     afficherOnglet('chrono');
     allerAMaintenant();
@@ -1154,6 +1234,7 @@ function rendreTout() {
 /* ---------- Démarrage ---------- */
 charger();
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
+$('#btn-ajout').addEventListener('click', () => ouvrirAjout(null));
 $$('nav button').forEach(b => b.addEventListener('click', () => afficherOnglet(b.dataset.cible)));
 $('#btn-theme').addEventListener('click', () => appliquerTheme({ auto: 'sombre', sombre: 'clair', clair: 'auto' }[etat.theme]));
 appliquerTheme(['auto', 'sombre', 'clair'].includes(etat.theme) ? etat.theme : 'auto');
