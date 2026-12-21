@@ -54,7 +54,6 @@ Ordre de service : du plus jeune et léger au plus vieux et complexe.
 - Lussac-Saint-Émilion 2023 : le plus simple à servir sans carafe si un Bordeaux du 25 est bouchonné
 - Saint-Estèphe Laffitte Carcasset 2024
 - Pauillac Château Croizet-Bages 2022 : à garder quelques années
-- Escudero : pour la cuisine (gigot de 7 h)
 
 ## Reste à acheter
 

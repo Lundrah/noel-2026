@@ -357,7 +357,7 @@
       "etapes": [
         {"id": "24-0900", "h": "9h00", "txt": "Gratin du 25 au four, 170 °C, 1h15 (puis frigo)", "min": [["1h15", 75]]},
         {"id": "24-1015", "h": "10h15", "txt": "Pain surprise du congélateur au frigo (8 h)", "min": [["8 h", 480]]},
-        {"id": "24-1130", "h": "11h30", "txt": "Dorer le gigot à la poêle, plat en verre + légumes + vin tiède, 2 couches d'alu", "securite": "verre"},
+        {"id": "24-1130", "h": "11h30", "txt": "Dorer le gigot à la poêle, plat en verre + légumes, 2 couches d'alu", "securite": "verre"},
         {"id": "24-1200", "h": "12h00", "txt": "Gigot 140 °C, 7 h (arroser à 14h, 16h, 18h)", "min": [["7 h", 420]], "securite": "verre"},
         {"id": "24-1400", "h": "14h", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h00 : « arroser à 14h, 16h, 18h »", "securite": "verre"},
         {"id": "24-1500", "h": "15h00", "txt": "Pommes de terre précuites 8 min, frigo ; toasts saumon", "min": [["8 min", 8]]},
@@ -464,8 +464,7 @@
     "Saint-Émilion 2023",
     "Lussac-Saint-Émilion 2023 : le plus simple à servir sans carafe si un Bordeaux du 25 est bouchonné",
     "Saint-Estèphe Laffitte Carcasset 2024",
-    "Pauillac Château Croizet-Bages 2022 : à garder quelques années",
-    "Escudero : pour la cuisine (gigot de 7 h)"
+    "Pauillac Château Croizet-Bages 2022 : à garder quelques années"
   ],
 
   "principesCuisine": [
@@ -668,8 +667,8 @@ const COULEUR_VIN = {
   'v25-layon': 'blanc', 'v25-gaillac': 'blanc', 'v25-florac': 'rouge', 'v25-hautnouchet': 'rouge',
   'v25-stnicolas': 'rouge', 'v25-bourgueil': 'rouge', 'v25-bulles': 'blanc'
 };
-// « En cave », dans l'ordre du fichier ; l'Escudero (pour la cuisine) reste sans couleur.
-const COULEUR_CAVE = ['rouge', 'rouge', 'rouge', 'rouge', 'rouge', null];
+// « En cave », dans l'ordre du fichier.
+const COULEUR_CAVE = ['rouge', 'rouge', 'rouge', 'rouge', 'rouge'];
 const classeVin = c => c ? ` vin-${c}` : '';
 
 /* ---------- Bloc vin dans une étape ---------- */

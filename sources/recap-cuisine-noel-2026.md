@@ -14,7 +14,7 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 |---|---|
 | 9h00 | Gratin du 25 au four, 170 °C, 1h15 (puis frigo) |
 | 10h15 | Pain surprise du congélateur au frigo (8 h) |
-| 11h30 | Dorer le gigot à la poêle, plat en verre + légumes + vin tiède, 2 couches d'alu |
+| 11h30 | Dorer le gigot à la poêle, plat en verre + légumes, 2 couches d'alu |
 | 12h00 | Gigot 140 °C, 7 h (arroser à 14h, 16h, 18h) |
 | 15h00 | Pommes de terre précuites 8 min, frigo ; toasts saumon |
 | 18h30 | Carafer le Pauillac Plantey |
