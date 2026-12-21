@@ -1,0 +1,12 @@
+# Fichiers système
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Fichiers temporaires et captures de test
+*.tmp
+*.log
+captures/
+node_modules/
+__pycache__/
