@@ -21,15 +21,23 @@ Application web mobile pour piloter la cuisine et les vins des repas du 24 déce
 - Garder l'onglet ouvert : il fonctionne hors ligne une fois chargé, mais un rechargement sans réseau peut échouer.
 - `python3 outils/verifier.py` compare les données de l'appli aux fichiers sources.
 
-## Tester sur le réseau local
+## Réseau local et partage entre téléphones (LXC)
 
 Depuis le dossier du projet :
 
 ```bash
-python3 -m http.server 8000
+python3 serveur/serveur.py --port 8000
 ```
 
-Puis, sur le téléphone connecté au même Wi-Fi : `http://ADRESSE-IP:8000/` (adresse obtenue avec `hostname -I`).
+Puis, sur chaque téléphone connecté au même Wi-Fi : `http://ADRESSE-IP:8000/` (adresse obtenue avec `hostname -I`).
+
+- Servie ainsi, l'appli **partage entre téléphones** les cases cochées, bouteilles jugées, minuteurs, viande sortie,
+  checklist, heures et durées modifiées, ajouts et notes (synchro toutes les 2 secondes, « 🔄 partagé » dans l'en-tête).
+  Le thème, l'onglet, le jour affiché et le mode répétition restent propres à chaque téléphone.
+- L'état commun est gardé dans `serveur/etat-partage.json` (non versionné). Le supprimer, serveur arrêté, repart de zéro.
+- Le serveur ne sert que `index.html` et `/api/sync`, rien d'autre du dossier. Python 3 seul, rien à installer.
+- **Ne jamais ouvrir ce port vers internet** (pas de redirection de port sur la box).
+- Sur GitHub Pages ou en ouvrant le fichier directement, il n'y a pas de serveur de partage : chaque téléphone garde ses propres données.
 
 ## Recettes et détails des étapes
 

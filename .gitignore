@@ -10,3 +10,5 @@ Thumbs.db
 captures/
 node_modules/
 __pycache__/
+serveur/etat-partage.json
+serveur/etat-partage.tmp

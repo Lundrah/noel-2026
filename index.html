@@ -216,6 +216,7 @@
   .champ > span { display: block; font-weight: 700; margin-bottom: 6px; }
   .champ input[type="time"] { font: inherit; font-size: 1.8rem; font-weight: 800; min-height: 64px; width: 100%; padding: 4px 12px;
     border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
+  .sync-ko { color: var(--retard); font-weight: 800; }
   #message {
     position: fixed; left: 12px; right: 12px; bottom: 96px; z-index: 60; padding: 14px 16px; border-radius: 14px;
     background: var(--texte); color: var(--fond); font-size: 1.15rem; font-weight: 700; text-align: center;
@@ -329,7 +330,7 @@
     <div id="horloge" aria-label="Heure actuelle">--:--</div>
     <button type="button" id="btn-theme" aria-label="Changer de thème">🌓</button>
   </div>
-  <div class="sous-titre" id="sous-titre"></div>
+  <div class="sous-titre"><span id="sous-titre"></span><span id="sync" hidden></span></div>
   <div id="zone-minuteurs"></div>
   <div id="zone-viande"></div>
 </header>
@@ -1446,7 +1447,7 @@ $('#plus').addEventListener('click', ev => {
     rendrePlus();
   } else if (btn.dataset.action === 'reinit') {
     const j = etat.jour;
-    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs, les heures modifiées et les ajouts de ce jour seront effacés.`)) return;
+    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs, les heures modifiées et les ajouts de ce jour seront effacés${sync.actif ? ', sur tous les téléphones partagés' : ''}.`)) return;
     const duJour = id => id.startsWith(j + '-');
     for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
     Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
@@ -1505,6 +1506,98 @@ function rendreTout() {
   sauver();
 }
 
+/* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
+   Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
+   L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
+const PARTAGE = ['coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
+const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
+function aPlat() {
+  const r = {};
+  for (const k of PARTAGE) {
+    const v = etat[k];
+    if (Array.isArray(v)) v.forEach(x => { if (x && x.id) r[`${k}/${x.id}`] = JSON.stringify(x); });
+    else Object.entries(v).forEach(([id, x]) => { r[`${k}/${id}`] = JSON.stringify(x); });
+  }
+  return r;
+}
+function appliquerChemin(chemin, valeur) {
+  const i = chemin.indexOf('/');
+  const k = chemin.slice(0, i), id = chemin.slice(i + 1);
+  if (!PARTAGE.includes(k)) return;
+  let x = null;
+  if (valeur !== null) { try { x = JSON.parse(valeur); } catch (e) { return; } }
+  if (Array.isArray(etat[k])) {
+    const n = etat[k].findIndex(o => o && String(o.id) === id);
+    if (x === null) { if (n >= 0) etat[k].splice(n, 1); }
+    else if (n >= 0) etat[k][n] = x; else etat[k].push(x);
+  } else if (x === null) delete etat[k][id];
+  else etat[k][id] = x;
+}
+async function appelSync(methode, corps) {
+  const r = await fetch('api/sync' + (methode === 'GET' ? `?depuis=${sync.version}` : ''), {
+    method: methode, cache: 'no-store',
+    headers: corps ? { 'Content-Type': 'application/json' } : {},
+    body: corps ? JSON.stringify(corps) : undefined,
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function synchroniser() {
+  if (sync.enCours) return;
+  sync.enCours = true;
+  try {
+    // 1) envoyer ce qui a changé ici depuis la dernière synchro
+    const ici = aPlat(), envoi = {};
+    for (const [c, v] of Object.entries(ici)) if (sync.base[c] !== v) envoi[c] = v;
+    for (const c of Object.keys(sync.base)) if (!(c in ici) && sync.base[c] !== null) envoi[c] = null;
+    if (Object.keys(envoi).length) {
+      await appelSync('POST', { changements: envoi });
+      Object.assign(sync.base, envoi);
+    }
+    // 2) recevoir ce que les autres ont changé
+    const r = await appelSync('GET');
+    const maintenantIci = aPlat();
+    let change = false;
+    for (const [c, v] of Object.entries(r.changements || {})) {
+      sync.base[c] = v;
+      if ((maintenantIci[c] ?? null) !== v) { appliquerChemin(c, v); change = true; }
+    }
+    sync.version = r.version;
+    sync.derniere = Date.now(); sync.erreur = false;
+    if (change) { sauver(); sync.rendreApres = true; }
+  } catch (e) {
+    sync.erreur = true;
+  } finally {
+    sync.enCours = false;
+    if (sync.rendreApres && !enTrainDeTaper() && $('#fenetre').hidden) { sync.rendreApres = false; rendreTout(); }
+    majIndicateurSync();
+  }
+}
+async function demarrerSync() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  let r;
+  try { r = await appelSync('GET'); } catch (e) { return; } // pas de serveur de partage : chacun pour soi
+  if (typeof r.version !== 'number' || typeof r.changements !== 'object') return;
+  // 1re connexion : ce que le serveur connaît l'emporte ; ce qu'il n'a jamais vu part d'ici
+  const ici = aPlat();
+  for (const [c, v] of Object.entries(r.changements)) {
+    sync.base[c] = v;
+    if ((ici[c] ?? null) !== v) appliquerChemin(c, v);
+  }
+  sync.version = r.version; sync.actif = true; sync.derniere = Date.now();
+  sauver(); rendreTout();
+  setInterval(synchroniser, 2000);
+  synchroniser();
+}
+function majIndicateurSync() {
+  const el = $('#sync');
+  if (!el || !sync.actif) return;
+  const vieux = Date.now() - sync.derniere > 10000;
+  el.hidden = false;
+  el.textContent = sync.erreur || vieux ? ' · ⚠️ partage coupé' : ' · 🔄 partagé';
+  el.className = sync.erreur || vieux ? 'sync-ko' : 'sync-ok';
+}
+
 /* ---------- Démarrage ---------- */
 charger();
 $$('.jours button').forEach(b => b.addEventListener('click', () => choisirJour(b.dataset.jour)));
@@ -1516,6 +1609,8 @@ choisirJour(jourAuto());
 garderEcranAllume();
 majHorloge();
 setInterval(battement, 1000);
+demarrerSync();
+setInterval(majIndicateurSync, 5000);
 // Toutes les 30 secondes : la chronologie n'est recréée que si un statut a changé
 let sigChrono = '';
 setInterval(() => {
