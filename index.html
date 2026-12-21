@@ -12,6 +12,7 @@
     --fond: #ffffff; --fond2: #f0f0f0; --texte: #000000; --texte2: #333333; --bord: #767676;
     --accent: #0047b3; --accent-texte: #ffffff;
     --encours: #00703c; --encours-fond: #e3f5ea;
+    --vin-blanc: #9a7000; --vin-rouge: #8b1a2b;
     --suivante: #0047b3; --suivante-fond: #e5edfb;
     --retard: #b34700; --retard-fond: #ffe9d6;
     --alerte: #b00020; --alerte-fond: #fde7ea;
@@ -22,6 +23,7 @@
     --fond: #000000; --fond2: #1a1a1a; --texte: #ffffff; --texte2: #d6d6d6; --bord: #8a8a8a;
     --accent: #7db3ff; --accent-texte: #000000;
     --encours: #5fe39a; --encours-fond: #0b2a19;
+    --vin-blanc: #f2d16b; --vin-rouge: #e0566b;
     --suivante: #7db3ff; --suivante-fond: #0d1f3d;
     --retard: #ffa040; --retard-fond: #3a1f00;
     --alerte: #ff7a8a; --alerte-fond: #3d0a12;
@@ -33,6 +35,7 @@
       --fond: #000000; --fond2: #1a1a1a; --texte: #ffffff; --texte2: #d6d6d6; --bord: #8a8a8a;
       --accent: #7db3ff; --accent-texte: #000000;
       --encours: #5fe39a; --encours-fond: #0b2a19;
+      --vin-blanc: #f2d16b; --vin-rouge: #e0566b;
       --suivante: #7db3ff; --suivante-fond: #0d1f3d;
       --retard: #ffa040; --retard-fond: #3a1f00;
       --alerte: #ff7a8a; --alerte-fond: #3d0a12;
@@ -188,6 +191,10 @@
   .vins-etape { margin-top: 8px; display: grid; gap: 8px; }
   .bouteille { border: 2px solid var(--bord); border-radius: 12px; padding: 8px 10px; background: var(--fond); }
   .bouteille .nom { font-weight: 700; }
+  .vin-blanc { border: 3px solid var(--vin-blanc) !important; border-left-width: 10px !important; }
+  .vin-rouge { border: 3px solid var(--vin-rouge) !important; border-left-width: 10px !important; }
+  li.vin-blanc, li.vin-rouge { list-style: none; border-radius: 10px; padding: 6px 10px; margin: 8px 0 8px -1.2em; }
+  .contenu.vin-blanc, .contenu.vin-rouge { border-radius: 16px; }
   .bouteille .temp { font-size: 1.25rem; font-weight: 800; }
   .bouteille .secours { margin-top: 4px; }
   .btn-gouter { width: 100%; margin-top: 8px; }
@@ -641,10 +648,20 @@ function statuts(jour) {
   });
 }
 
+/* ---------- Couleur des vins (déduite du nom : vos fichiers ne l'indiquent pas) ---------- */
+const COULEUR_VIN = {
+  'v24-sauvignon': 'blanc', 'v24-riesling': 'blanc', 'v24-pauillac': 'rouge', 'v24-pinot': 'rouge', 'v24-bulles': 'blanc',
+  'v25-layon': 'blanc', 'v25-gaillac': 'blanc', 'v25-florac': 'rouge', 'v25-hautnouchet': 'rouge',
+  'v25-stnicolas': 'rouge', 'v25-bourgueil': 'rouge', 'v25-bulles': 'blanc'
+};
+// « En cave », dans l'ordre du fichier ; l'Escudero (pour la cuisine) reste sans couleur.
+const COULEUR_CAVE = ['rouge', 'rouge', 'rouge', 'rouge', 'rouge', null];
+const classeVin = c => c ? ` vin-${c}` : '';
+
 /* ---------- Bloc vin dans une étape ---------- */
 function blocBouteille(id, complet) {
   const b = D.bouteilles[id];
-  let h = `<div class="bouteille"><div class="nom">🍷 ${esc(b.nom)}</div>`;
+  let h = `<div class="bouteille${classeVin(COULEUR_VIN[id])}"><div class="nom">🍷 ${esc(b.nom)}</div>`;
   h += `<div><span class="temp">${esc(b.temp)}</span>${b.note ? ` · ${esc(b.note)}` : ''}</div>`;
   if (complet) {
     h += `<div class="discret">${esc(b.avant)}</div>`;
@@ -672,7 +689,7 @@ function rendreVins() {
   let h = `<div class="encadre"><p><strong>Principe :</strong> ${esc(D.principeVins)}</p>
     <p><strong>Apéritif (24 et 25) :</strong> ${esc(D.aperitifVins)}</p></div>`;
   for (const s of D.services[j]) {
-    h += `<div class="carte"><h3>${esc(s.service)}</h3><table class="service"><tbody>
+    h += `<div class="carte${classeVin(COULEUR_VIN[s.bouteilles[0]])}"><h3>${esc(s.service)}</h3><table class="service"><tbody>
       <tr><th scope="row">Vin</th><td>${esc(s.vin)}</td></tr>
       <tr><th scope="row">Temp.</th><td class="temp">${esc(s.temp)}</td></tr>
       <tr><th scope="row">Avant de servir</th><td>${esc(s.avant)}</td></tr>
@@ -686,7 +703,7 @@ function rendreVins() {
     if (dep) h += `<p><strong>Dépannage (en cave) :</strong> ${esc(dep)}</p>`;
     for (const id of s.bouteilles) {
       if (!D.bouteilles[id].vieille) continue;
-      h += `<div class="bouteille" style="margin-top:8px"><div class="nom">${esc(D.bouteilles[id].nom)}</div>${badgeVerdict(id)}${boutonGouter(id)}</div>`;
+      h += `<div class="bouteille${classeVin(COULEUR_VIN[id])}" style="margin-top:8px"><div class="nom">${esc(D.bouteilles[id].nom)}</div>${badgeVerdict(id)}${boutonGouter(id)}</div>`;
     }
     h += '</div>';
   }
@@ -720,6 +737,7 @@ function ouvrirFenetre(id, vue = 'question') {
   h += `<div class="choix">${vue !== 'question' ? '<button type="button" data-action="revoir">↩︎ Revoir les mauvais signes</button>' : ''}
     <button type="button" class="plein" data-action="fermer">Fermer</button></div>`;
   $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre-contenu').className = 'contenu' + classeVin(COULEUR_VIN[id]);
   $('#fenetre').hidden = false;
   $('#fenetre').scrollTop = 0;
   $('#fenetre button').focus();
@@ -902,6 +920,7 @@ function ouvrirModif(id) {
     <button type="button" data-action="modif-retablir">Rétablir les valeurs du fichier</button>
     <button type="button" data-action="modif-annuler">Annuler</button></div>`;
   $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre-contenu').className = 'contenu';
   $('#fenetre').hidden = false;
   $('#modif-heure').addEventListener('input', ev => { brouillon.h = ev.target.value; });
 }
@@ -932,6 +951,7 @@ function ouvrirAjout(id) {
     ${b.id ? '<button type="button" class="danger" data-action="ajout-suppr">🗑️ Supprimer cet ajout</button>' : ''}
     <button type="button" data-action="ajout-annuler">Annuler</button></div>`;
   $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre-contenu').className = 'contenu';
   $('#fenetre').hidden = false;
   $('#ajout-heure').addEventListener('input', ev => { b.h = ev.target.value; });
   $('#ajout-txt').addEventListener('input', ev => { b.txt = ev.target.value; });
@@ -1165,7 +1185,7 @@ function rendrePlus() {
   h += '<h3>Si je suis en avance (ouvrir 2 h avant au lieu d\'1 h)</h3><ul class="simple">'
     + D.enAvance.map(x => `<li>${x.titre ? `<strong>${esc(x.titre)}</strong> : ` : ''}${x.texte.startsWith("C'est") ? `<strong>${esc(x.texte)}</strong>` : esc(x.texte)}</li>`).join('')
     + '</ul>';
-  h += '<h3>En cave, non prévus (dépannage si besoin)</h3><ul class="simple">' + D.enCave.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  h += '<h3>En cave, non prévus (dépannage si besoin)</h3><ul class="simple">' + D.enCave.map((x, i) => `<li class="${classeVin(COULEUR_CAVE[i]).trim()}">${esc(x)}</li>`).join('') + '</ul>';
   for (const groupe of ['À vérifier', 'Reste à acheter']) {
     h += `<h3>${groupe}</h3>`;
     for (const c of D.checklist.filter(x => x.groupe === groupe)) {
