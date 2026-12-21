@@ -6,11 +6,20 @@ Application web mobile pour piloter la cuisine et les vins des repas du 24 déce
 - **Hors ligne** : une fois la page ouverte, elle fonctionne sans réseau. Les cases cochées et les minuteurs sont enregistrés dans le téléphone.
 - **Sources** : les données viennent mot pour mot de `sources/recap-cuisine-noel-2026.md` et `sources/recap-vins-noel-2026.md`.
 
+**Appli en ligne** : https://lundrah.github.io/noel-2026/ (GitHub Pages, mise à jour à chaque push sur `main`).
+
 ## Utilisation
 
 1. Ouvrir `index.html` sur le téléphone (voir ci-dessous).
 2. Choisir le jour (24 ou 25, sélectionné automatiquement selon la date).
 3. Suivre la chronologie, cocher les étapes, lancer les minuteurs.
+4. Avant le jour J : « Mode répétition » pour essayer avec l'heure actuelle ; « Plus » → « Réinitialiser le jour » pour tout effacer ensuite.
+
+À savoir :
+- L'écran reste allumé seulement en `https://` (GitHub Pages). En `http://` sur le réseau local, régler la mise en veille du téléphone.
+- L'iPhone ne vibre pas depuis une page web ; le son demande un premier appui sur l'écran.
+- Garder l'onglet ouvert : il fonctionne hors ligne une fois chargé, mais un rechargement sans réseau peut échouer.
+- `python3 outils/verifier.py` compare les données de l'appli aux fichiers sources.
 
 ## Tester sur le réseau local
 
