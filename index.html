@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noël 2026 – cuisine et vins</title>
+</head>
+<body>
+<h1>Noël 2026 – données</h1>
+<pre id="apercu">Chargement…</pre>
+
+<!-- ============================================================
+     DONNÉES – recopiées mot pour mot depuis sources/*.md
+     Ne pas arrondir, ne pas corriger. Vérifiées par outils/verifier.py
+     ============================================================ -->
+<script type="application/json" id="donnees">
+{
+  "jours": {
+    "24": {
+      "titre": "24 décembre",
+      "entete": "apéritif 19h30, entrée 20h45, plat 21h30 (7 convives)",
+      "convives": "7 convives",
+      "buveurs": "4 buveurs",
+      "etapes": [
+        {"id": "24-0900", "h": "9h00", "txt": "Gratin du 25 au four, 170 °C, 1h15 (puis frigo)", "min": [["1h15", 75]]},
+        {"id": "24-1015", "h": "10h15", "txt": "Pain surprise du congélateur au frigo (8 h)", "min": [["8 h", 480]]},
+        {"id": "24-1130", "h": "11h30", "txt": "Dorer le gigot à la poêle, plat en verre + légumes + vin tiède, 2 couches d'alu", "securite": "verre"},
+        {"id": "24-1200", "h": "12h00", "txt": "Gigot 140 °C, 7 h (arroser à 14h, 16h, 18h)", "min": [["7 h", 420]], "securite": "verre"},
+        {"id": "24-1400", "h": "14h", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h00 : « arroser à 14h, 16h, 18h »", "securite": "verre"},
+        {"id": "24-1500", "h": "15h00", "txt": "Pommes de terre précuites 8 min, frigo ; toasts saumon", "min": [["8 min", 8]]},
+        {"id": "24-1600", "h": "16h", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h00 : « arroser à 14h, 16h, 18h »", "securite": "verre"},
+        {"id": "24-1800", "h": "18h", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h00 : « arroser à 14h, 16h, 18h »", "securite": "verre"},
+        {"id": "24-1830", "h": "18h30", "txt": "Carafer le Pauillac Plantey", "vins": ["v24-pauillac"]},
+        {"id": "24-1900", "h": "19h00", "txt": "Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h)", "min": [["3 h", 180]], "viande": {"action": "sort", "quoi": "gigot"}},
+        {"id": "24-1910", "h": "19h10", "txt": "Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min", "min": [["10 min", 10], ["12 min", 12]], "securite": "surgele"},
+        {"id": "24-1930", "h": "19h30", "txt": "Apéritif", "repere": true, "derive": "Repère de l'en-tête : « apéritif 19h30 »"},
+        {"id": "24-1935", "h": "19h35", "txt": "Vague 2, 200 °C : 30 mini-feuilletés 12–18 min", "min": [["12 min", 12], ["18 min", 18]], "securite": "surgele"},
+        {"id": "24-1942c", "h": "19h42", "txt": "croques chèvre-thym ajoutés à 19h42, 9–10 min", "min": [["9 min", 9], ["10 min", 10]], "derive": "Issu de la ligne 19h35", "securite": "surgele"},
+        {"id": "24-1942", "h": "19h42", "txt": "Ouvrir et goûter Sauvignon et Riesling", "vins": ["v24-sauvignon", "v24-riesling"]},
+        {"id": "24-1955", "h": "19h55", "txt": "Four éteint, gigot remis dedans", "viande": {"action": "rentre", "quoi": "gigot"}},
+        {"id": "24-2030", "h": "20h30", "txt": "Four rallumé à 200 °C (gigot dedans)"},
+        {"id": "24-2040", "h": "20h40", "txt": "pommes de terre 35–40 min", "min": [["35 min", 35], ["40 min", 40]], "derive": "Issu de la ligne 20h30"},
+        {"id": "24-2045", "h": "20h45", "txt": "Entrée", "repere": true, "derive": "Repère de l'en-tête : « entrée 20h45 »", "vins": ["v24-sauvignon", "v24-riesling"]},
+        {"id": "24-2115", "h": "21h15", "txt": "Ouvrir et goûter le Pinot noir", "vins": ["v24-pinot"]},
+        {"id": "24-2130", "h": "21h30", "txt": "Plat", "repere": true, "vins": ["v24-pauillac"]},
+        {"id": "24-2215", "h": "~22h15", "txt": "fromage puis desserts et bulles", "repere": true, "derive": "Issu de la ligne 21h30", "vins": ["v24-pinot", "v24-bulles"]}
+      ]
+    },
+    "25": {
+      "titre": "25 décembre",
+      "entete": "apéritif 12h30, entrée 13h30, plat 14h45 (16 convives)",
+      "convives": "16 convives",
+      "buveurs": "11 buveurs",
+      "etapes": [
+        {"id": "25-0900", "h": "9h00", "txt": "Velouté de potiron ; verrines et toasts de foie gras au frigo"},
+        {"id": "25-0915", "h": "9h15", "txt": "Sortir le canard du frigo, sonde au cœur"},
+        {"id": "25-1015", "h": "10h15", "txt": "Canard 90 °C, cuisson lente 1h30–1h45", "min": [["1h30", 90], ["1h45", 105]]},
+        {"id": "25-1130", "h": "11h30", "txt": "Sortir le gratin du frigo"},
+        {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C", "viande": {"action": "sort", "quoi": "canard"}},
+        {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 180 °C : mini-quiches 15 min + escargots de Bourgogne 12–15 min (gros sel)", "min": [["15 min", 15], ["12 min", 12]], "securite": "surgele"},
+        {"id": "25-1230", "h": "12h30", "txt": "Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
+        {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte"},
+        {"id": "25-1250", "h": "12h50", "txt": "Four à 180 °C"},
+        {"id": "25-1320", "h": "13h20", "txt": "Pain à l'ail à la poêle"},
+        {"id": "25-1330", "h": "13h30", "txt": "Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée", "min": [["20 min", 20], ["25 min", 25]], "repere": true, "viande": {"action": "rentre", "quoi": "canard"}, "vins": ["v25-layon", "v25-gaillac"]},
+        {"id": "25-1345", "h": "13h45", "txt": "Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet", "vins": ["v25-florac", "v25-hautnouchet"]},
+        {"id": "25-1355", "h": "13h55", "txt": "Sortir le canard, sous alu", "viande": {"action": "sort", "quoi": "canard"}},
+        {"id": "25-1410", "h": "14h10", "txt": "poêlée de champignons", "derive": "Issu de la ligne 13h55"},
+        {"id": "25-1420", "h": "14h20", "txt": "Fagots surgelés + 4 c. à soupe d'eau, 180 °C, 20 min ; alu du gratin retiré", "min": [["20 min", 20]], "securite": "surgele"},
+        {"id": "25-1430", "h": "14h30", "txt": "Dorer la peau du canard à la poêle, 3–4 min", "min": [["3 min", 3], ["4 min", 4]]},
+        {"id": "25-1445", "h": "14h45", "txt": "Plat", "repere": true, "vins": ["v25-florac", "v25-hautnouchet"]},
+        {"id": "25-1515", "h": "15h15", "txt": "ouvrir Saint-Nicolas et Bourgueil", "derive": "Issu de la ligne 14h45", "vins": ["v25-stnicolas", "v25-bourgueil"]},
+        {"id": "25-1545", "h": "~15h45", "txt": "fromage puis bûche et bulles", "repere": true, "derive": "Issu de la ligne 14h45", "vins": ["v25-stnicolas", "v25-bourgueil", "v25-bulles"]}
+      ]
+    }
+  },
+
+  "services": {
+    "24": [
+      {"service": "Entrée", "vin": "Sauvignon Roche Mazet 2016 (huîtres) + Riesling Wolfberger 2015 bio (saumon, soupe)", "temp": "8–10 °C / 10–12 °C", "avant": "Ouvrir et goûter 1 h", "secours": "Pouilly-Fumé 2025 Les Chaumes, puis Riesling F. Engel 2023 (au service, 8–10 °C)", "bouteilles": ["v24-sauvignon", "v24-riesling"]},
+      {"service": "Plat", "vin": "Pauillac Château Plantey 2021", "temp": "16–17 °C", "avant": "Carafer 3 h", "secours": "—", "bouteilles": ["v24-pauillac"]},
+      {"service": "Fromage", "vin": "Pinot noir Dopff Tradition 2016 (pas de carafe)", "temp": "15–16 °C", "avant": "Ouvrir et goûter 1 h", "secours": "Restes du Pauillac", "bouteilles": ["v24-pinot"]},
+      {"service": "Dessert", "vin": "Champagne ou crémant", "temp": "6–8 °C", "avant": "Au service", "secours": "—", "bouteilles": ["v24-bulles"]}
+    ],
+    "25": [
+      {"service": "Entrée", "vin": "Coteaux du Layon 1997 Dom. de Villeneuve + Gaillac doux 2010 Dom. des Cahus (verres de 5 cl)", "temp": "10–12 °C", "avant": "Ouvrir et goûter 1 h", "secours": "Monbazillac Château Combet 2020, puis Malvoisie 2018 Chevalier Bayard (au service, 8–10 °C)", "bouteilles": ["v25-layon", "v25-gaillac"]},
+      {"service": "Plat", "vin": "Baron de Florac Médoc 2016 ×2, puis Château Haut-Nouchet Pessac-Léognan 2014", "temp": "16–17 °C", "avant": "Ouvrir, goûter et carafer 1 h", "secours": "—", "bouteilles": ["v25-florac", "v25-hautnouchet"]},
+      {"service": "Fromage", "vin": "Saint-Nicolas-de-Bourgueil 2025 Les Caractères, puis Bourgueil La Loge VV 2023 Pitault-Landry", "temp": "15–16 °C", "avant": "Ouvrir 30 min", "secours": "—", "bouteilles": ["v25-stnicolas", "v25-bourgueil"]},
+      {"service": "Dessert", "vin": "Champagne ou crémant ×2", "temp": "6–8 °C", "avant": "Au service", "secours": "—", "bouteilles": ["v25-bulles"]}
+    ]
+  },
+  "ordreService25": "Ordre de service : du plus jeune et léger au plus vieux et complexe.",
+
+  "bouteilles": {
+    "v24-sauvignon":   {"nom": "Sauvignon Roche Mazet 2016 (huîtres)", "temp": "8–10 °C", "avant": "Ouvrir et goûter 1 h", "vieille": true, "secours": "Pouilly-Fumé 2025 Les Chaumes, puis Riesling F. Engel 2023 (au service, 8–10 °C)", "secoursTemp": "8–10 °C"},
+    "v24-riesling":    {"nom": "Riesling Wolfberger 2015 bio (saumon, soupe)", "temp": "10–12 °C", "avant": "Ouvrir et goûter 1 h", "vieille": true, "secours": "Pouilly-Fumé 2025 Les Chaumes, puis Riesling F. Engel 2023 (au service, 8–10 °C)", "secoursTemp": "8–10 °C"},
+    "v24-pauillac":    {"nom": "Pauillac Château Plantey 2021", "temp": "16–17 °C", "avant": "Carafer 3 h", "vieille": false, "secours": "—"},
+    "v24-pinot":       {"nom": "Pinot noir Dopff Tradition 2016 (pas de carafe)", "temp": "15–16 °C", "avant": "Ouvrir et goûter 1 h", "vieille": true, "secours": "Restes du Pauillac", "secoursTemp": null, "secoursTempNote": "Température du secours non indiquée dans le fichier (le Pauillac est prévu à 16–17 °C)"},
+    "v24-bulles":      {"nom": "Champagne ou crémant", "temp": "6–8 °C", "avant": "Au service", "vieille": false, "secours": "—"},
+    "v25-layon":       {"nom": "Coteaux du Layon 1997 Dom. de Villeneuve", "temp": "10–12 °C", "avant": "Ouvrir et goûter 1 h", "vieille": true, "note": "verres de 5 cl", "secours": "Monbazillac Château Combet 2020, puis Malvoisie 2018 Chevalier Bayard (au service, 8–10 °C)", "secoursTemp": "8–10 °C"},
+    "v25-gaillac":     {"nom": "Gaillac doux 2010 Dom. des Cahus", "temp": "10–12 °C", "avant": "Ouvrir et goûter 1 h", "vieille": true, "note": "verres de 5 cl", "secours": "Monbazillac Château Combet 2020, puis Malvoisie 2018 Chevalier Bayard (au service, 8–10 °C)", "secoursTemp": "8–10 °C"},
+    "v25-florac":      {"nom": "Baron de Florac Médoc 2016 ×2", "temp": "16–17 °C", "avant": "Ouvrir, goûter et carafer 1 h", "vieille": true, "secours": "—", "depannage": "Lussac-Saint-Émilion 2023 : le plus simple à servir sans carafe si un Bordeaux du 25 est bouchonné"},
+    "v25-hautnouchet": {"nom": "Château Haut-Nouchet Pessac-Léognan 2014", "temp": "16–17 °C", "avant": "Ouvrir, goûter et carafer 1 h", "vieille": true, "secours": "—", "depannage": "Lussac-Saint-Émilion 2023 : le plus simple à servir sans carafe si un Bordeaux du 25 est bouchonné"},
+    "v25-stnicolas":   {"nom": "Saint-Nicolas-de-Bourgueil 2025 Les Caractères", "temp": "15–16 °C", "avant": "Ouvrir 30 min", "vieille": false, "secours": "—"},
+    "v25-bourgueil":   {"nom": "Bourgueil La Loge VV 2023 Pitault-Landry", "temp": "15–16 °C", "avant": "Ouvrir 30 min", "vieille": false, "secours": "—"},
+    "v25-bulles":      {"nom": "Champagne ou crémant ×2", "temp": "6–8 °C", "avant": "Au service", "vieille": false, "secours": "—"}
+  },
+
+  "principeVins": "on sort en priorité les vins à risque (vieilles bouteilles), avec le secours prêt à côté. On goûte à l'ouverture : si c'est bon, on sert ; sinon, on ouvre le secours.",
+  "aperitifVins": "cocktails uniquement, pas de vin (foie gras du 24 compris).",
+
+  "mauvaisSignes": [
+    "odeur de bouchon ou de carton mouillé, de vinaigre, de pomme blette ou de noix (blanc oxydé) ;",
+    "couleur brune ou orangée pour un blanc, brique très clair pour un rouge ;",
+    "goût plat, sans fruit."
+  ],
+  "gouterConsigne": "Goûter une gorgée dès l'ouverture.",
+  "bouteillePassee": "Si la bouteille est passée : ne pas la servir et ouvrir le secours. Le vin peut finir en cuisine.",
+
+  "enAvance": [
+    {"titre": "", "texte": "C'est possible pour tous les vins."},
+    {"titre": "Blancs", "texte": "les garder au frais (frigo ou seau à glace). Si on les sert dans l'heure, on peut les laisser ouverts. Au-delà, remettre le bouchon, même simplement posé, pour limiter l'oxydation et les odeurs du frigo."},
+    {"titre": "Florac et Haut-Nouchet", "texte": "on peut les ouvrir et les goûter 2 h avant, mais les laisser dans la bouteille et ne les carafer qu'1 h avant de servir. Le Haut-Nouchet 2014 pourrait se fatiguer s'il reste 2 h en carafe."},
+    {"titre": "Pinot noir 2016", "texte": "on peut l'ouvrir 2 h avant, puis le reboucher, sans jamais le carafer."},
+    {"titre": "À éviter", "texte": "une bouteille débouchée qui traîne à température ambiante."},
+    {"titre": "Au service", "texte": "servir légèrement plus frais que la température visée, car le vin se réchauffe vite dans le verre."}
+  ],
+
+  "enCave": [
+    "Gigondas 2024 Rives & Terrasses",
+    "Saint-Émilion 2023",
+    "Lussac-Saint-Émilion 2023 : le plus simple à servir sans carafe si un Bordeaux du 25 est bouchonné",
+    "Saint-Estèphe Laffitte Carcasset 2024",
+    "Pauillac Château Croizet-Bages 2022 : à garder quelques années",
+    "Escudero : pour la cuisine (gigot de 7 h)"
+  ],
+
+  "principesCuisine": [
+    "Les plats longs finissent tôt : gigot sorti avant l'apéro, gratin du 25 cuit le 24 au matin, canard du 25 précuit à basse température avant l'apéro.",
+    "Mini-fours : toujours encore surgelés, jamais décongelés. Deux vagues d'apéro, la plus basse température d'abord, puis on monte.",
+    "Viande cuite : jamais plus de 2 h hors du four.",
+    "Plat en verre (gigot) : jamais froid dans un four chaud, jamais sur le feu, liquide chaud seulement, posé sur bois ou torchon sec.",
+    "Temps indicatifs : l'emballage fait foi. Thermomètre à sonde indispensable le 25."
+  ],
+
+  "cuissons": [
+    {"produit": "Noix de Saint-Jacques", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min"},
+    {"produit": "Escargots à croquer", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min"},
+    {"produit": "Croques chèvre-thym", "jour": "24", "temp": "200 °C", "temps": "9–10 min"},
+    {"produit": "30 mini-feuilletés", "jour": "24", "temp": "200 °C", "temps": "12–18 min"},
+    {"produit": "Mini-quiches", "jour": "25", "temp": "180 °C (jamais plus de 200 °C)", "temps": "15 min"},
+    {"produit": "Escargots de Bourgogne", "jour": "25", "temp": "180 °C", "temps": "12–15 min"},
+    {"produit": "Mini-feuilletés saucisse", "jour": "25", "temp": "210 °C", "temps": "12–15 min"},
+    {"produit": "Mini-feuilletés canard-oignon", "jour": "25", "temp": "210 °C (à vérifier sur la boîte)", "temps": "12–15 min", "aVerifier": true},
+    {"produit": "Fagots de haricots verts", "jour": "25", "temp": "180 °C chaleur tournante", "temps": "20 min"},
+    {"produit": "Pain surprise", "jour": "24", "temp": "Sans cuisson", "temps": "8 h au frigo, sorti 30 min avant"},
+    {"produit": "Vif d'or et Choixpeau", "jour": "24", "temp": "Sans cuisson", "temps": "3 h au frigo, décorations après"}
+  ],
+
+  "checklist": [
+    {"id": "chk-sonde", "groupe": "À vérifier", "txt": "Thermomètre à sonde pour le canard"},
+    {"id": "chk-canardoignon", "groupe": "À vérifier", "txt": "Température des mini-feuilletés canard-oignon sur la boîte"},
+    {"id": "chk-bulles", "groupe": "Reste à acheter", "txt": "3 bouteilles de bulles (champagne ou crémant, non millésimé) : 1 pour le 24, 2 pour le 25, sauf s'il y en a déjà en cave."}
+  ]
+}
+</script>
+
+<script>
+  // Aperçu provisoire (étape 2) : affiche les données brutes pour relecture.
+  const D = JSON.parse(document.getElementById('donnees').textContent);
+  const lignes = [];
+  for (const j of ['24', '25']) {
+    lignes.push('== ' + D.jours[j].titre + ' – ' + D.jours[j].entete + ' ==');
+    for (const e of D.jours[j].etapes) lignes.push(e.h.padEnd(7) + ' ' + e.txt);
+  }
+  document.getElementById('apercu').textContent = lignes.join('\n');
+</script>
+</body>
+</html>
