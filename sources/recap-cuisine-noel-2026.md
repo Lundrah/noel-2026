@@ -43,7 +43,8 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 10h15 | Canard 90 °C, cuisson lente 1h30–1h45 |
 | 11h30 | Sortir le gratin du frigo |
 | 11h55 | Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C |
-| 12h10 | Vague 1, 180 °C : mini-quiches 15 min + escargots de Bourgogne 12–15 min (gros sel) |
+| 12h10 | Vague 1, 180 °C : mini-quiches 15 min |
+| 12h10 | Vague 1, 180 °C : 48 escargots de Bourgogne, 12–15 min (gros sel) |
 | 12h25 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
 | 12h30 | Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac |
 | 12h35 | Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |

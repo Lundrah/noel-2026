@@ -810,7 +810,8 @@
         {"id": "25-1130", "h": "11h30", "txt": "Sortir le gratin du frigo"},
         {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C", "viande": {"action": "sort", "quoi": "canard"}},
         {"id": "25-1205", "h": "12h05", "txt": "Sapin de Noël Pesto, four 180°, 25min complet avant service", "min": [["25 min", 25]], "derive": "Ajouté à votre demande, pour l'apéritif de 12h30"},
-        {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 180 °C : mini-quiches 15 min + escargots de Bourgogne 12–15 min (gros sel)", "min": [["15 min", 15], ["12 min", 12]], "securite": "surgele"},
+        {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 180 °C : mini-quiches 15 min", "min": [["15 min", 15]], "securite": "surgele"},
+        {"id": "25-1210e", "h": "12h10", "txt": "Vague 1, 180 °C : 48 escargots de Bourgogne, 12–15 min (gros sel)", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele"},
         {"id": "25-1225", "h": "12h25", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif"},
         {"id": "25-1230", "h": "12h30", "txt": "Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
         {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte"},
@@ -1048,6 +1049,13 @@
     "24-1115": "cocktails",
     "24-1955c": "cocktails",
     "24-1930": "cocktails",
+    "25-1210e": {
+      "titre": "Escargots de Bourgogne",
+      "portions": "48 escargots, calibre belle grosseur",
+      "etapes": ["Sans décongélation préalable. Préchauffer le four à 180 °C (thermostat 6).", "Retirer les escargots encore surgelés du sachet et les placer sur un plat allant au four, ouverture vers le haut, en les calant avec du gros sel.", "Disposer le plat sur une grille au milieu du four.", "Laisser cuire 12 à 15 minutes environ et sortir les escargots dès que le beurre commence à grésiller. Servir chaud."],
+      "astuce": "Ne pas réchauffer au four micro-ondes. À consommer cuit à cœur uniquement.",
+      "source": "sachet Côté Table"
+    },
     "25-1225": "cocktails",
     "25-1230": "cocktails"
   }
@@ -2008,7 +2016,8 @@ const FOUR = {
   '25': [
     { de: '25-1015', a: '25-1155', t: 90, txt: 'Canard, cuisson lente' },
     { de: '25-1205', t: 180, txt: 'Sapin de Noël Pesto' },
-    { de: '25-1210', t: 180, txt: 'Vague 1 : mini-quiches + escargots de Bourgogne' },
+    { de: '25-1210', t: 180, txt: 'Vague 1 : mini-quiches' },
+    { de: '25-1210e', t: 180, txt: 'Vague 1 : escargots de Bourgogne' },
     { de: '25-1235', t: 210, txt: 'Vague 2 : mini-feuilletés saucisse et canard-oignon' },
     { de: '25-1330', a: '25-1355', t: 180, txt: 'Canard' },
     { de: '25-1330', a: '25-1445', t: 180, txt: 'Gratin' },

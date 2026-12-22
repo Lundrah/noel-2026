@@ -50,3 +50,10 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 > « La soupe peut être prête plus tard si il y a la place pour avoir le temps d'éplucher, ensuite c'est 30-35min de blender (chauffe et mixage) et il y a le maintien au chaud »
 
 - Soupe en deux étapes : éplucher à 17h45, blender à 20h30 (30–35 min, minuteurs 30 et 35 min), puis maintien au chaud jusqu'à l'entrée de 21h15.
+
+## 22 décembre 2026 – Escargots de Bourgogne (25)
+
+> « Ça c'est pour le 25 et je ne vois pas dans la liste » (photo du sachet)
+
+- Ils étaient dans la vague 1 de 12h10, mais le titre était coupé à l'écran. La ligne est séparée en deux : mini-quiches, et 48 escargots de Bourgogne. Heure, température et durée inchangées, conformes au sachet (180 °C, 12 à 15 minutes).
+- Consignes du sachet recopiées dans les détails de l'étape.
