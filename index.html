@@ -1058,6 +1058,7 @@ const etat = {
   viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
   checklist: {},       // id de la ligne -> true (commune aux deux jours)
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
+  textesModif: {},     // id d'étape -> titre modifié sur le téléphone
   dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
   ajouts: [],          // ajouts de dernière minute : { id, jour, h, txt, minutes }
   secoursAjoutes: {},  // id de bouteille sans secours dans le fichier -> { nom, temp } choisi à la main (non effacé par Réinitialiser)
@@ -1070,7 +1071,7 @@ const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const A_SAUVER = ['textesModif', 'personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -1185,7 +1186,8 @@ function etapesDuJour(jour, trier = true) {
     const hMod = etat.heuresModif[e.id];
     const dm = etat.dureesModif[e.id] || {};
     const min = e.min ? e.min.map(([lib, m], i) => (dm[i] && dm[i] !== m) ? [`${dm[i]} min`, dm[i], lib] : [lib, m, null]) : null;
-    return { ...e, ordre, h: hMod || e.h, hOrig: hMod ? e.h : null, min };
+    const tMod = etat.textesModif[e.id];
+    return { ...e, ordre, h: hMod || e.h, hOrig: hMod ? e.h : null, txt: tMod || e.txt, txtOrig: tMod ? e.txt : null, min };
   });
   etat.ajouts.filter(a => a.jour === jour).forEach((a, k) => liste.push({
     id: a.id, h: a.h, txt: a.txt, ajout: true, ordre: 1000 + k,
@@ -1448,7 +1450,7 @@ document.addEventListener('click', ev => {
   if (plus) ouvrirSecours(plus.dataset.vin);
 });
 // Étapes où l'on ouvre / goûte / carafe : bloc complet ; repères de service : rappel du vin à servir
-const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txt);
+const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txtOrig || e.txt); // selon le fichier, même si le titre est modifié
 
 /* ---------- Rendu de la chronologie ---------- */
 const LIBELLES = { encours: 'en cours', suivante: 'suivante', retard: 'en retard', fait: 'fait' };
@@ -1505,19 +1507,19 @@ function htmlEtape(e, st) {
   const deplie = st === 'encours' || deplieMain === e.id;
   const couleurVin = e.vins ? COULEUR_VIN[e.vins[0]] : null;
   const classes = ['etape', st, e.repere ? 'repere' : '', deplie ? 'deplie' : '', couleurVin ? `vin-${couleurVin}` : ''].filter(Boolean).join(' ');
-  const fete = e.repere ? iconeFete(e.txt) : '';
+  const fete = e.repere ? iconeFete(e.txtOrig || e.txt) : '';
   let h = `<div class="${classes}" id="etape-${esc(e.id)}"${fete ? ` data-fete="${fete}"` : ''}><span class="point" aria-hidden="true"></span><div class="ligne">`;
   h += `<button type="button" class="case" data-action="cocher" data-id="${esc(e.id)}" aria-pressed="${st === 'fait'}" aria-label="Cocher ${esc(e.h)} ${esc(e.txt)}">${st === 'fait' ? '✓' : ''}</button>`;
   h += `<button type="button" class="tete" data-action="deplier" data-id="${esc(e.id)}" aria-expanded="${deplie}"><span class="heure">${esc(e.h)}</span><span class="titre">${esc(e.txt)}</span><span class="badges">`;
   if (LIBELLES[st] && st !== 'fait') h += `<span class="badge ${st}">${LIBELLES[st]}</span>`;
-  if (e.hOrig) h += '<span class="badge modifie">modifié</span>';
+  if (e.hOrig || e.txtOrig) h += '<span class="badge modifie">modifié</span>';
   if (e.ajout) h += '<span class="badge ajout">ajout</span>';
   h += badgesQui(e.id);
   if (e.aVerifier) h += '<span class="badge verifier">à vérifier</span>';
   h += '</span></button>';
   if (fete) h += `<span class="fete" aria-hidden="true">${fete}</span>`;
   const lance = i => etat.minuteurs.some(m => m.etapeId === e.id && (m.i === undefined ? m.libelle === e.min[i][0] : m.i === i));
-  if (deplie) h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier l'heure ou les minuteurs">✏️</button>`;
+  if (deplie) h += `<button type="button" class="btn-modif" data-action="modifier" data-id="${esc(e.id)}" aria-label="Modifier le titre, l'heure ou les minuteurs">✏️</button>`;
   else if (e.min) {
     const un = e.min.length === 1, actif = e.min.some((_, i) => lance(i));
     h += un
@@ -1528,6 +1530,7 @@ function htmlEtape(e, st) {
   if (!deplie) return h + '</div>';
   h += '<div class="corps-deplie">';
   if (e.hOrig) h += `<div class="derive">Heure du fichier : <s class="orig">${esc(e.hOrig)}</s></div>`;
+  if (e.txtOrig) h += `<div class="derive">Titre du fichier : <span class="orig">${esc(e.txtOrig)}</span></div>`;
   if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
   if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
   if (e.vins) {
@@ -1704,8 +1707,9 @@ let brouillon = null;
 function ouvrirModif(id) {
   const e = trouverEtape(id);
   const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
-  if (!brouillon || brouillon.id !== id) brouillon = { id, h: versInput(e.h), durees: (e.min || []).map(x => x[1]) };
+  if (!brouillon || brouillon.id !== id) brouillon = { id, h: versInput(e.h), txt: e.txt, durees: (e.min || []).map(x => x[1]) };
   let h = `<h2 id="fenetre-titre">Modifier l'étape</h2><p class="encadre"><strong>${esc(orig.h)}</strong> · ${esc(orig.txt)}</p>`;
+  h += `<label class="champ"><span>Titre</span><textarea id="modif-txt" rows="3" maxlength="300">${esc(brouillon.txt)}</textarea></label>`;
   h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>
     <p class="discret">Les étapes suivantes non cochées seront décalées d'autant.</p>`;
   (orig.min || []).forEach(([lib, m], i) => {
@@ -1717,6 +1721,7 @@ function ouvrirModif(id) {
   $('#fenetre-contenu').innerHTML = h;
   $('#fenetre-contenu').className = 'contenu';
   $('#fenetre').hidden = false;
+  $('#modif-txt').addEventListener('input', ev => { brouillon.txt = ev.target.value; });
   $('#modif-heure').addEventListener('input', ev => { brouillon.h = ev.target.value; });
   initRoues();
 }
@@ -1817,8 +1822,10 @@ function enregistrerModif(retablir) {
   const orig = D.jours[jour].etapes.find(x => x.id === id);
   const avant = minutesDe(trouverEtape(id).h);
   const suivantes = suivantesDe(jour, id);
-  delete etat.heuresModif[id]; delete etat.dureesModif[id];
+  delete etat.heuresModif[id]; delete etat.dureesModif[id]; delete etat.textesModif[id];
   if (!retablir) {
+    const titre = brouillon.txt.trim().replace(/\s+/g, ' '); // titre vidé = titre du fichier
+    if (titre && titre !== orig.txt) etat.textesModif[id] = titre;
     const nouvelle = versHeure(brouillon.h);
     if (nouvelle && minutesDe(nouvelle) !== minutesDe(orig.h)) etat.heuresModif[id] = nouvelle;
     const dm = {};
@@ -2018,7 +2025,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
+    <p class="discret">Les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les titres, heures et durées modifiés et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
   majInstallation();
@@ -2036,9 +2043,9 @@ $('#plus').addEventListener('click', ev => {
     rendrePlus();
   } else if (btn.dataset.action === 'reinit') {
     const j = etat.jour;
-    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs, les heures modifiées et les ajouts de ce jour seront effacés${sync.actif ? ', sur tous les téléphones partagés' : ''}.`)) return;
+    if (!confirm(`Réinitialiser le ${D.jours[j].titre} ? Les cases cochées, les bouteilles jugées, les minuteurs, les titres et heures modifiés et les ajouts de ce jour seront effacés${sync.actif ? ', sur tous les téléphones partagés' : ''}.`)) return;
     const duJour = id => id.startsWith(j + '-');
-    for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
+    for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif', 'textesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
     Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
     etat.minuteurs = etat.minuteurs.filter(m => !duJour(m.etapeId));
     etat.ajouts.filter(x => x.jour === j).forEach(x => delete etat.qui[x.id]);
@@ -2202,7 +2209,7 @@ function rendreTout() {
 /* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
    Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
    L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
-const PARTAGE = ['personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const PARTAGE = ['textesModif', 'personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
 function aPlat() {
   const r = {};
