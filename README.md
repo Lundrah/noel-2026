@@ -69,3 +69,8 @@ Depuis https://lundrah.github.io/noel-2026/ : menu du navigateur, puis « Instal
 - `manifest.webmanifest` : nom, couleurs et icône de l'appli installée (images dans `icones/`).
 - `sw.js` : garde une copie de la page. Avec du réseau, l'appli prend toujours la dernière version ; sans réseau, ou s'il met plus de 3 secondes, elle ouvre la copie.
 - Sans effet sur le serveur du LXC, qui est en `http://`. L'appli elle-même tient toujours dans le seul fichier `index.html`.
+
+## Mode cuisine
+
+Bouton « 👩‍🍳 Mode cuisine » dans la Chrono : une seule étape en très gros, ses minuteurs, l'étape d'après et un grand bouton « ✓ Fait ».
+Il suit l'heure ; les flèches servent à regarder les autres étapes, et « en retard : voir » les reprend une par une.

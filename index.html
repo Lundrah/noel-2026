@@ -631,6 +631,42 @@
   nav::before { display: block; content: ""; left: 0; right: 0; top: -16px; height: 18px; transform: none; animation: none !important; opacity: 1 !important; filter: none !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='18' viewBox='0 0 260 18'%3E%3Cpath d='M0 18V10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10V18z' fill='%23fff'/%3E%3Cpath d='M0 10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10' fill='none' stroke='%23b9cbe8' stroke-width='1.500'/%3E%3C/svg%3E") repeat-x 0 0 / 260px 18px; }
   .barre::before { content: ""; position: absolute; left: -12px; top: -12px; width: 46px; height: 33px; transform: rotate(-20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'%3E%3Cg transform='translate(27 20) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%232bab66' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg transform='translate(27 20) scale(-1 1) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%231c8a4e' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg stroke='%237d0f1c' stroke-width='.8' fill='%23e02a3a'%3E%3Ccircle cx='23' cy='22' r='4.500'/%3E%3Ccircle cx='31' cy='22' r='4.500'/%3E%3Ccircle cx='27' cy='28' r='4.500'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='21.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='29.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='25.700' cy='26.600' r='1.100'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 1; }
   :root.sans-deco .barre::before { display: none; }
+  /* Mode cuisine */
+  #btn-cuisine { margin: 0 0 12px; } #btn-cuisine[hidden] { display: none; }
+  .vers-cuisine { margin: 0 0 10px; }
+  :root.cuisine main, :root.cuisine nav { display: none; }
+  :root.cuisine #ciel, :root.cuisine #pere-noel { display: none !important; }
+  #cuisine { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; padding: 22px 10px 10px; }
+  .cui-tete { display: flex; gap: 8px; align-items: center; } .cui-tete > :first-child { flex: 1; font-weight: 600; } .cui-tete button { min-height: 50px; padding: 4px 12px; }
+  .cui-cote { display: flex; flex-direction: column; gap: 8px; }
+  #cuisine[hidden] { display: none; }
+  #cuisine > * { flex: none; }
+  .cui-carte { flex: 1 0 auto !important; display: flex; flex-direction: column; background: var(--surface); border: 3px solid var(--bord); border-radius: 14px; padding: 8px 14px; }
+  .cui-carte.encours { background: var(--vert-plein); border-color: var(--vert-plein); color: #fff; }
+  .cui-carte.retard { border-color: var(--retard); }
+  .cui-haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .cui-heure { font: 700 4.2rem/1 var(--etroit); white-space: nowrap; }
+  .cui-etat { font-weight: 600; text-align: right; line-height: 1.25; }
+  .cui-texte { font: 700 28px/1.1 var(--etroit); margin: auto 0; padding: 8px 0; overflow-wrap: break-word; }
+  .cui-info { font-size: 1.25rem; line-height: 1.25; margin-top: 4px; }
+  .cui-min { display: flex; gap: 10px; }
+  .cui-min button { flex: 1; min-height: 60px; font: 700 1.8rem/1 var(--etroit); }
+  .cui-min .lance { background: var(--accent); color: var(--accent-texte); }
+  .cui-suite { font-size: 1.35rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cui-suite span { color: var(--texte2); }
+  .cui-tete .cui-retard { background: var(--retard-fond); color: var(--texte); border-color: var(--retard); }
+  .cui-actions { display: flex; gap: 10px; }
+  .cui-actions button { flex: 0 0 72px; min-height: 80px; font-size: 1.7rem; }
+  .cui-actions .cui-fait { flex: 1; font: 700 2.8rem/1 var(--etroit); background: var(--vert-plein); border-color: var(--vert-plein); color: #fff; }
+  .cui-actions .cui-fait.annuler { background: var(--surface); color: var(--texte); border-color: var(--bord); font-size: 2rem; }
+  .cui-actions button:disabled { opacity: .35; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #cuisine { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.4fr) minmax(0, 1fr); max-width: none; }
+    .cui-tete { grid-column: 1 / -1; } .cui-heure { font-size: 2.8rem; } .cui-cote { justify-content: flex-end; }
+    .cui-actions button { flex-basis: 56px; min-height: 64px; padding: 4px; } .cui-actions .cui-fait { font-size: 2.1rem; } .cui-min button { min-height: 50px; }
+    :root.cuisine header { padding-block: 7px; }
+  }
+
   /* Village de Noël, en bas de chaque page */
   #ciel .astre.bas { bottom: 300px; }
   :root { --village: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='130' viewBox='0 0 420 130'%3E%3Cpath d='M0 86Q52 52 110 78T226 70T330 80T420 86V130H0z' fill='%23cfdef3'/%3E%3Cg transform='translate(28 88) scale(0.62)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3C/g%3E%3Cg transform='translate(214 82) scale(0.55)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3C/g%3E%3Cg transform='translate(240 84) scale(0.7)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3C/g%3E%3Cg transform='translate(392 92) scale(0.62)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3C/g%3E%3Cg transform='translate(58 104)'%3E%3Cpath d='M27.28 -54h8v20h-8z' fill='%238a3a2a'/%3E%3Cpath d='M25.78 -57h11v5h-11z' fill='%23ffffff'/%3E%3Cpath d='M0 -30h44V4H0z' fill='%23d3202f'/%3E%3Cpath d='M-6 -28L22.0 -55L50 -28z' fill='%23ffffff'/%3E%3Cpath d='M17.0 4v-15h10V4z' fill='%237d0f1c'/%3E%3Cg fill='%23ffd968'%3E%3Cpath d='M5 -22h9v10H5zM30 -22h9v10h-9z'/%3E%3C/g%3E%3Cpath d='M9.500 -22v10M5 -17h9M34.5 -22v10M30 -17h9' stroke='%23d3202f' stroke-width='1.300'/%3E%3C/g%3E%3Cg transform='translate(112 106)'%3E%3Cpath d='M23.56 -48h8v20h-8z' fill='%238a3a2a'/%3E%3Cpath d='M22.06 -51h11v5h-11z' fill='%23ffffff'/%3E%3Cpath d='M0 -24h38V4H0z' fill='%23f0b429'/%3E%3Cpath d='M-6 -22L19.0 -49L44 -22z' fill='%23ffffff'/%3E%3Cpath d='M14.0 4v-15h10V4z' fill='%238a4a1c'/%3E%3Cg fill='%23ffd968'%3E%3Cpath d='M5 -16h9v10H5zM24 -16h9v10h-9z'/%3E%3C/g%3E%3Cpath d='M9.500 -16v10M5 -11h9M28.5 -16v10M24 -11h9' stroke='%23f0b429' stroke-width='1.300'/%3E%3C/g%3E%3Cg transform='translate(296 104)'%3E%3Cpath d='M31.0 -56h8v20h-8z' fill='%238a3a2a'/%3E%3Cpath d='M29.5 -59h11v5h-11z' fill='%23ffffff'/%3E%3Cpath d='M0 -32h50V4H0z' fill='%232563d4'/%3E%3Cpath d='M-6 -30L25.0 -57L56 -30z' fill='%23ffffff'/%3E%3Cpath d='M20.0 4v-15h10V4z' fill='%2312306e'/%3E%3Cg fill='%23ffd968'%3E%3Cpath d='M5 -24h9v10H5zM36 -24h9v10h-9z'/%3E%3C/g%3E%3Cpath d='M9.500 -24v10M5 -19h9M40.5 -24v10M36 -19h9' stroke='%232563d4' stroke-width='1.300'/%3E%3C/g%3E%3Cg transform='translate(168 104)'%3E%3Cpath d='M0 0V-34h18V0z' fill='%23cfa56c'/%3E%3Cpath d='M-3 -33L9 -66L21 -33z' fill='%23ffffff'/%3E%3Cpath d='M9 -74v10M6 -71h6' stroke='%23f0b429' stroke-width='2'/%3E%3Cpath d='M5.500 -14a3.500 3.500 0 0 1 7 0V-6h-7z' fill='%23ffd968'/%3E%3Ccircle cx='9' cy='-25' r='3' fill='%23ffd968'/%3E%3C/g%3E%3Cg transform='translate(268 112) scale(0.95)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3Cg%3E%3Ccircle cx='-6' cy='-6' r='2.500' fill='%23f0b429'/%3E%3Ccircle cx='7' cy='-3' r='2.500' fill='%23e02a3a'/%3E%3Ccircle cx='3' cy='-27' r='2.300' fill='%23e02a3a'/%3E%3Ccircle cx='-3' cy='-34' r='2' fill='%23f0b429'/%3E%3Cpath d='M0 -62l2.400 6h6l-4.800 3.800 1.800 6.200L0 -50l-5.400 4 1.800-6.200L-8.400 -56h6z' fill='%23f7c948'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(372 110) scale(0.8)'%3E%3Cpath d='M-3 0h6v8h-6z' fill='%237a4a22'/%3E%3Cpath d='M0 -52L13 -30H7L18 -13H10L23 2H-23L-10 -13H-18L-7 -30H-13z' fill='%231c7a49'/%3E%3Cpath d='M0 -52L6 -42Q3 -39 0 -42Q-3 -39 -6 -42zM-18 -13L-10 -23Q-4 -17 0 -21Q5 -17 10 -23L18 -13Q8 -11 0 -15Q-9 -11 -18 -13z' fill='%23ffffff'/%3E%3C/g%3E%3Cpath d='M0 104Q46 92 104 104T214 106T322 104T420 104V130H0z' fill='%23ffffff'/%3E%3C/svg%3E"); }
@@ -662,7 +698,7 @@
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><div id="chrono"></div></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><button type="button" class="large" id="btn-cuisine">👩‍🍳 Mode cuisine</button><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-recherche" data-onglet="recherche" hidden><h2>Chercher et ajouter</h2>
@@ -677,6 +713,8 @@
       <p class="discret">Ouvre internet : seul le mot cherché est envoyé.</p></form></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
+
+<section id="cuisine" aria-label="Mode cuisine" hidden></section>
 
 <div id="message" role="status" aria-live="polite" hidden></div>
 <div id="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden><div class="contenu" id="fenetre-contenu"></div></div>
@@ -1040,6 +1078,7 @@ function jourAuto(maintenant = new Date()) {
 
 function choisirJour(j) {
   etat.jour = j;
+  cuisineId = null;
   $$('.jours button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jour === j)));
   const J = D.jours[j];
   $('#sous-titre').textContent = `${J.titre} : ${J.entete} · ${J.buveurs}`;
@@ -1387,6 +1426,7 @@ const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txt);
 
 /* ---------- Rendu de la chronologie ---------- */
 const LIBELLES = { encours: 'en cours', suivante: 'suivante', retard: 'en retard', fait: 'fait' };
+const htmlMaintenant = () => `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div><button type="button" class="large vers-cuisine" data-action="cuisine">👩‍🍳 Mode cuisine</button>`;
 function rendreChrono() {
   const jour = etat.jour;
   const liste = statuts(jour);
@@ -1402,6 +1442,7 @@ function rendreChrono() {
   }
 
   const actif = estJourJ(jour) || etat.repetition;
+  $('#btn-cuisine').hidden = actif; // le jour J, le bouton est sous « Maintenant »
   const avecStatut = liste.map(x => ({ ...x, st: actif ? x.s : (x.s === 'fait' ? 'fait' : 'avenir') }));
   // Étapes faites en tête de journée (avant la position actuelle) : regroupées en une ligne
   let n = 0;
@@ -1415,15 +1456,16 @@ function rendreChrono() {
   let marqueurPose = false;
   for (const { e, st, apresMaintenant } of avecStatut.slice(n)) {
     if (actif && !marqueurPose && apresMaintenant) {
-      h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
+      h += htmlMaintenant();
       marqueurPose = true;
     }
     h += htmlEtape(e, st);
   }
-  if (actif && !marqueurPose) h += `<div class="maintenant" id="maintenant">▶ Maintenant ${hm(maintenant())}</div>`;
+  if (actif && !marqueurPose) h += htmlMaintenant();
   h += '</div>';
   $('#chrono').innerHTML = h;
   sauver();
+  rendreCuisine();
 }
 
 /* ---------- Une étape de la chronologie : ligne compacte, ou carte dépliée ----------
@@ -1535,12 +1577,11 @@ $('#chrono').addEventListener('click', ev => {
   const a = btn.dataset.action;
   if (a === 'cocher') {
     const id = btn.dataset.id;
-    if (etat.coches[id]) { delete etat.coches[id]; delete etat.finsViande[id]; delete etat.viandeVue[id]; }
-    else { etat.coches[id] = Date.now(); verifierFinDuJour(); }
-    rendreChrono();
-    rendreViande();
+    basculerCoche(id);
   } else if (a === 'minuteur') {
     lancerMinuteur(btn.dataset.id, Number(btn.dataset.i));
+  } else if (a === 'cuisine') {
+    ouvrirCuisine(true);
   } else if (a === 'info-jour') {
     infoOuvert = !infoOuvert; rendreChrono();
   } else if (a === 'repetition') {
@@ -2004,6 +2045,7 @@ function battement() {
   majHorloge();
   rendreMinuteurs();
   rendreViande();
+  rendreCuisine();
   const now = Date.now();
   const sonne = etat.minuteurs.some(m => now >= m.fin)
     || sortiesViande(etat.jour).some(s => !s.fin && now >= s.debut + DEUX_HEURES && !etat.viandeVue[s.id]);
@@ -2278,6 +2320,99 @@ function verifierFinDuJour() {
   const etapes = etapesDuJour(etat.jour);
   if (etat.deco && etapes.length && etapes.every(e => etat.coches[e.id])) afficherMessage('🎉 Joyeux Noël ! Tout est fait 🎄');
 }
+
+/* ---------- Mode cuisine : une seule étape, en très gros ----------
+   Même données et mêmes actions que la chronologie. Le bandeau du haut (heure, minuteurs, viande) reste. */
+let cuisineOuverte = false;
+let cuisineId = null;   // étape choisie avec les flèches ; null = suivre l'heure
+let cuisineHtml = '';
+function basculerCoche(id) {
+  if (etat.coches[id]) { delete etat.coches[id]; delete etat.finsViande[id]; delete etat.viandeVue[id]; }
+  else { etat.coches[id] = Date.now(); verifierFinDuJour(); }
+  rendreChrono();
+  rendreViande();
+}
+function ouvrirCuisine(oui) {
+  cuisineOuverte = oui; cuisineId = null; cuisineHtml = '';
+  document.documentElement.classList.toggle('cuisine', oui);
+  $('#cuisine').hidden = !oui;
+  majHauteurs();
+  if (oui) rendreCuisine(); else allerAMaintenant();
+}
+// À faire maintenant : l'étape en cours, sinon la prochaine, sinon la première en retard
+function etapeCuisine(l, actif) {
+  const reste = l.filter(x => x.s !== 'fait');
+  if (!actif) return reste[0];
+  return reste.find(x => x.s === 'encours') || reste.find(x => x.apresMaintenant) || reste[0];
+}
+function ecartTexte(t) {
+  const m = Math.round((t - maintenant()) / 60000), a = Math.abs(m);
+  if (!a) return 'maintenant';
+  return (m > 0 ? 'dans ' : 'depuis ') + (a < 60 ? `${a} min` : `${Math.floor(a / 60)} h ${deux(a % 60)}`);
+}
+function rendreCuisine() {
+  if (!cuisineOuverte) return;
+  const actif = estJourJ(etat.jour) || etat.repetition;
+  const l = statuts(etat.jour);
+  const auto = etapeCuisine(l, actif);
+  const x = l.find(y => y.e.id === cuisineId) || auto;
+  if (x === auto) cuisineId = null; // revenu sur l'étape du moment : on suit de nouveau l'heure
+  const retards = actif ? l.filter(y => y.s === 'retard' && y !== x) : [];
+  let h = '<div class="cui-tete">';
+  if (cuisineId) h += '<button type="button" data-action="cui-aller" data-id="">🕒 Revenir à maintenant</button>';
+  else if (retards.length) h += `<button type="button" class="cui-retard" data-action="cui-aller" data-id="${esc(retards[0].e.id)}">⚠️ ${retards.length} en retard : voir</button>`;
+  else h += '<span>👩‍🍳 Mode cuisine</span>';
+  h += '<button type="button" class="cui-quitter" data-action="cui-quitter">✕ Quitter</button></div>';
+  if (!x) h += '<div class="cui-carte"><div class="cui-texte">🎉 Tout est fait</div></div>';
+  else {
+    const { e, s } = x, i = l.indexOf(x), fait = s === 'fait';
+    const st = fait ? 'fait' : actif ? s : 'avenir';
+    h += `<div class="cui-carte ${st}"><div class="cui-haut"><span class="cui-heure">${esc(e.h)}</span><span class="cui-etat">${
+      { fait: '✓ faite', encours: 'en cours', retard: 'en retard', suivante: 'à venir', avenir: 'à venir' }[st]}${actif && !fait ? `<br>${ecartTexte(x.t)}` : ''}</span></div>`;
+    h += `<div class="cui-texte">${esc(e.txt).replace(/ ([;:+])/g, '\u00a0$1')}</div>`;
+    if (e.aVerifier) h += `<div class="cui-info"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
+    if (e.vins) h += e.vins.map(id => { const b = D.bouteilles[id];
+      return `<div class="cui-info">🍷 ${esc(b.nom)} · <strong>${esc(b.temp)}</strong>${etat.verdicts[id] === 'passee' ? ' · ❌ passée : secours' : ''}</div>`; }).join('');
+    h += '</div><div class="cui-cote">';
+    if (e.min && !fait) h += `<div class="cui-min">${e.min.map(([lib], k) => {
+      const lance = etat.minuteurs.some(m => m.etapeId === e.id && (m.i === undefined ? m.libelle === lib : m.i === k));
+      return `<button type="button" class="${lance ? 'lance' : ''}" data-action="cui-min" data-id="${esc(e.id)}" data-i="${k}">${lance ? '✓' : '⏱️'} ${esc(lib)}</button>`; }).join('')}</div>`;
+    const apres = l.slice(i + 1).find(y => y.s !== 'fait');
+    if (apres) h += `<div class="cui-suite"><span>Ensuite</span> <strong>${esc(apres.e.h)}</strong> ${esc(apres.e.txt)}</div>`;
+    h += `<div class="cui-actions"><button type="button" data-action="cui-aller" data-id="${i ? esc(l[i - 1].e.id) : ''}" aria-label="Étape précédente"${i ? '' : ' disabled'}>◀</button>
+      <button type="button" class="cui-fait${fait ? ' annuler' : ''}" data-action="cui-cocher" data-id="${esc(e.id)}">${fait ? '↩ Pas faite' : '✓ Fait'}</button>
+      <button type="button" data-action="cui-aller" data-id="${i < l.length - 1 ? esc(l[i + 1].e.id) : ''}" aria-label="Étape suivante"${i < l.length - 1 ? '' : ' disabled'}>▶</button></div></div>`;
+  }
+  if (h === cuisineHtml) return;
+  cuisineHtml = h;
+  $('#cuisine').innerHTML = h;
+  ajusterCuisine();
+}
+// Le texte prend la plus grande taille qui tient à l'écran
+function ajusterCuisine() {
+  const z = $('#cuisine'), t = z.querySelector('.cui-texte');
+  if (!cuisineOuverte || !t) return;
+  let px = 84;
+  do { t.style.fontSize = px + 'px'; px -= 3; } while (px >= 22 && (z.scrollHeight > z.clientHeight || t.parentNode.scrollHeight > t.parentNode.clientHeight || t.scrollWidth > t.clientWidth));
+}
+if ('ResizeObserver' in window) new ResizeObserver(ajusterCuisine).observe($('#cuisine'));
+document.fonts?.ready.then(ajusterCuisine);
+$('#btn-cuisine').addEventListener('click', () => ouvrirCuisine(true));
+$('#cuisine').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-action]');
+  if (!b) return;
+  const a = b.dataset.action, id = b.dataset.id;
+  if (a === 'cui-quitter') ouvrirCuisine(false);
+  else if (a === 'cui-aller') { cuisineId = id || null; rendreCuisine(); }
+  else if (a === 'cui-min') lancerMinuteur(id, Number(b.dataset.i));
+  else if (a === 'cui-cocher') {
+    // une étape en retard rattrapée : on enchaîne sur la suivante en retard, sinon retour à maintenant
+    const enRetard = cuisineId && (estJourJ(etat.jour) || etat.repetition) ? statuts(etat.jour).filter(y => y.s === 'retard') : [];
+    const autre = enRetard.some(y => y.e.id === id) ? enRetard.find(y => y.e.id !== id) : null;
+    cuisineId = etat.coches[id] ? id : autre ? autre.e.id : null;
+    basculerCoche(id);
+  }
+});
 
 /* ---------- Installation sur l'écran d'accueil et copie hors ligne (adresse https seulement, voir sw.js) ---------- */
 let invitation = null;     // proposition d'installation donnée par le navigateur (Chrome, Samsung Internet…)
