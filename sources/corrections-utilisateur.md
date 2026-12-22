@@ -40,3 +40,9 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 - Gigot non doré : la ligne « Dorer le gigot à la poêle » disparaît.
 - Ajouts du 24 : pommes de terre du gratin 10h15, bases des cocktails 11h15, four ouvert 12h15, verrines à la betterave 13h30, endives 17h00, eaux gazeuses 19h55. Heures proposées, sauf 11h00 et 17h00, données par l'utilisateur.
 - 25 décembre : « verrines » devient « verrines avocat » à 9h00 ; eaux gazeuses des cocktails à 12h25.
+
+## 22 décembre 2026 – Soupe du 24
+
+> « Pour le 24 il y a aussi une soupe qu'on a oublié de mettre pendant la cuisson du gigot, pour info la soupe a son propre blender chauffant intégré donc pas besoin de casserole ou four […] il faut juste qu'on épluche les légumes donc c'est pas long »
+
+- Ajout le 24 à 17h45 (heure proposée, pendant la cuisson du gigot) : éplucher les légumes, puis tout au blender chauffant. Ni four ni casserole.

@@ -22,6 +22,7 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 13h30 | Verrines à la betterave pour le 25, au frigo |
 | 15h00 | Pommes de terre précuites 8 min, frigo ; toasts saumon |
 | 17h00 | Endives avec petites sauces à l'intérieur (froid) |
+| 17h45 | Soupe : éplucher les légumes, puis tout au blender chauffant |
 | 19h00 | Carafer le Pauillac Plantey |
 | 19h30 | Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h) |
 | 19h40 | Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min |
