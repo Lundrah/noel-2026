@@ -74,3 +74,9 @@ Depuis https://lundrah.github.io/noel-2026/ : menu du navigateur, puis « Instal
 
 Bouton « 👩‍🍳 Mode cuisine » dans la Chrono : une seule étape en très gros, ses minuteurs, l'étape d'après et un grand bouton « ✓ Fait ».
 Il suit l'heure ; les flèches servent à regarder les autres étapes, et « en retard : voir » les reprend une par une.
+
+## Qui fait quoi
+
+Bouton « 👥 Qui fait quoi » dans la Chrono : saisir les prénoms, puis toucher un prénom sous chaque étape (plusieurs possibles).
+Les boutons de prénoms en haut de la Chrono n'affichent que les étapes d'une personne ; le mode cuisine suit ce choix.
+Prénoms et répartition sont partagés par le serveur du LXC ; le filtre, lui, est propre à chaque téléphone. Aucun prénom n'est écrit dans le dépôt.

@@ -631,8 +631,21 @@
   nav::before { display: block; content: ""; left: 0; right: 0; top: -16px; height: 18px; transform: none; animation: none !important; opacity: 1 !important; filter: none !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='18' viewBox='0 0 260 18'%3E%3Cpath d='M0 18V10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10V18z' fill='%23fff'/%3E%3Cpath d='M0 10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10' fill='none' stroke='%23b9cbe8' stroke-width='1.500'/%3E%3C/svg%3E") repeat-x 0 0 / 260px 18px; }
   .barre::before { content: ""; position: absolute; left: -12px; top: -12px; width: 46px; height: 33px; transform: rotate(-20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'%3E%3Cg transform='translate(27 20) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%232bab66' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg transform='translate(27 20) scale(-1 1) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%231c8a4e' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg stroke='%237d0f1c' stroke-width='.8' fill='%23e02a3a'%3E%3Ccircle cx='23' cy='22' r='4.500'/%3E%3Ccircle cx='31' cy='22' r='4.500'/%3E%3Ccircle cx='27' cy='28' r='4.500'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='21.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='29.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='25.700' cy='26.600' r='1.100'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 1; }
   :root.sans-deco .barre::before { display: none; }
+  /* Qui fait quoi : blanc sur couleur, contraste supérieur à 4,5 */
+  .qui-0 { --q: #1d5fbf; } .qui-1 { --q: #b3163f; } .qui-2 { --q: #0b6b3f; } .qui-3 { --q: #8a4a00; } .qui-4 { --q: #6b3fa0; } .qui-5 { --q: #00697a; } .qui-6 { --q: #a3195b; } .qui-7 { --q: #4a5568; }
+  .badge.qui, button[class*="qui-"] { background: var(--q); color: #fff; border-color: #fff; }
+  .badge.qui { border: 1.5px solid #fff; }
+  .outils-chrono { display: flex; gap: 8px; margin: 0 0 10px; } .outils-chrono button { flex: 1; min-height: 52px; padding: 4px 6px; } .outils-chrono [hidden] { display: none; }
+  #filtre-qui { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px 10px; padding: 2px 14px 6px; scrollbar-width: none; } #filtre-qui[hidden] { display: none; }
+  #filtre-qui button { flex: none; min-height: 48px; padding: 4px 14px; }
+  .choix-qui, .noms-qui { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .choix-qui button, .noms-qui button { min-height: 48px; padding: 4px 14px; }
+  #form-qui { display: flex; gap: 8px; align-items: flex-end; } #form-qui .champ { flex: 1; min-width: 0; margin: 8px 0; } #form-qui button { min-height: 56px; margin: 8px 0; }
+  #nom-qui { font: inherit; font-size: 1.4rem; min-height: 56px; width: 100%; padding: 4px 12px; background: var(--surface); color: var(--texte); border: 2px solid var(--bord); border-radius: 10px; }
+  .ligne-qui { border-top: 1px solid var(--bord); padding: 10px 0 4px; } .ligne-qui p { margin: 0; }
+  .fermer-qui { position: sticky; bottom: 0; box-shadow: 0 40px 0 var(--fond); padding: 10px 0; background: var(--fond); }
+
   /* Mode cuisine */
-  #btn-cuisine { margin: 0 0 12px; } #btn-cuisine[hidden] { display: none; }
   .vers-cuisine { margin: 0 0 10px; }
   :root.cuisine main, :root.cuisine nav { display: none; }
   :root.cuisine #ciel, :root.cuisine #pere-noel { display: none !important; }
@@ -698,7 +711,7 @@
 </header>
 
 <main>
-  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><button type="button" class="large" id="btn-cuisine">👩‍🍳 Mode cuisine</button><div id="chrono"></div></section>
+  <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><div class="outils-chrono"><button type="button" id="btn-cuisine">👩‍🍳 Mode cuisine</button><button type="button" id="btn-qui">👥 Qui fait quoi</button></div><div id="filtre-qui" role="group" aria-label="Étapes affichées" hidden></div><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-recherche" data-onglet="recherche" hidden><h2>Chercher et ajouter</h2>
@@ -1048,13 +1061,16 @@ const etat = {
   dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
   ajouts: [],          // ajouts de dernière minute : { id, jour, h, txt, minutes }
   secoursAjoutes: {},  // id de bouteille sans secours dans le fichier -> { nom, temp } choisi à la main (non effacé par Réinitialiser)
+  personnes: {},       // id -> { nom, c : numéro de couleur } (non effacé par Réinitialiser)
+  qui: {},             // id d'étape -> [id de personne…] (non effacé par Réinitialiser)
+  filtreQui: '',       // Chrono de ce téléphone : '' tout, 'sans' sans prénom, ou id de personne (non partagé)
   notes: {},           // id d'étape -> note libre tapée sur le téléphone (non effacée par Réinitialiser)
 };
 const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const A_SAUVER = ['personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -1453,7 +1469,9 @@ function rendreChrono() {
 
   const actif = estJourJ(jour) || etat.repetition;
   $('#btn-cuisine').hidden = actif; // le jour J, le bouton est sous « Maintenant »
-  const avecStatut = liste.map(x => ({ ...x, st: actif ? x.s : (x.s === 'fait' ? 'fait' : 'avenir') }));
+  rendreFiltreQui();
+  const avecStatut = liste.filter(x => pourMoi(x.e.id)).map(x => ({ ...x, st: actif ? x.s : (x.s === 'fait' ? 'fait' : 'avenir') }));
+  if (!avecStatut.length) h += `<p class="encadre">${etat.filtreQui === 'sans' ? 'Toutes les étapes de ce jour ont un prénom.' : 'Aucune étape de ce jour pour cette personne. Touchez « 👥 Qui fait quoi » pour lui en donner.'}</p>`;
   // Étapes faites en tête de journée (avant la position actuelle) : regroupées en une ligne
   let n = 0;
   while (n < avecStatut.length && avecStatut[n].st === 'fait' && !(actif && avecStatut[n].apresMaintenant)) n++;
@@ -1494,6 +1512,7 @@ function htmlEtape(e, st) {
   if (LIBELLES[st] && st !== 'fait') h += `<span class="badge ${st}">${LIBELLES[st]}</span>`;
   if (e.hOrig) h += '<span class="badge modifie">modifié</span>';
   if (e.ajout) h += '<span class="badge ajout">ajout</span>';
+  h += badgesQui(e.id);
   if (e.aVerifier) h += '<span class="badge verifier">à vérifier</span>';
   h += '</span></button>';
   if (fete) h += `<span class="fete" aria-hidden="true">${fete}</span>`;
@@ -1523,6 +1542,7 @@ function htmlEtape(e, st) {
     });
     h += '</div>';
   }
+  h += choixQui(e.id);
   if (!e.vins || recetteDe(e.id)) h += blocDetails(e);
   return h + '</div></div>';
 }
@@ -1585,7 +1605,9 @@ $('#chrono').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
-  if (a === 'cocher') {
+  if (a === 'qui-etape') {
+    basculerQui(btn.dataset.id, btn.dataset.p);
+  } else if (a === 'cocher') {
     const id = btn.dataset.id;
     basculerCoche(id);
   } else if (a === 'minuteur') {
@@ -1740,6 +1762,7 @@ function enregistrerAjout() {
     n = decaler(ancien.jour, suivantes, delta);
   } else etat.ajouts.push({ id: `${etat.jour}-a${Date.now()}`, jour: etat.jour, h, txt, minutes: b.minutes });
   const id = b.id || etat.ajouts[etat.ajouts.length - 1].id;
+  if (!b.id && etat.personnes[etat.filtreQui]) etat.qui[id] = [etat.filtreQui]; // ajout fait depuis « mes étapes »
   fermerFenetre();
   afficherOnglet('chrono');
   rendreChrono();
@@ -1752,7 +1775,7 @@ function supprimerAjout() {
   if (!confirm('Supprimer cet ajout ?')) return;
   etat.ajouts = etat.ajouts.filter(x => x.id !== id);
   etat.minuteurs = etat.minuteurs.filter(m => m.etapeId !== id);
-  delete etat.coches[id];
+  delete etat.coches[id]; delete etat.qui[id];
   fermerFenetre();
   rendreChrono();
   rendreMinuteurs();
@@ -1995,7 +2018,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Les notes, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
+    <p class="discret">Les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
   majInstallation();
@@ -2018,6 +2041,7 @@ $('#plus').addEventListener('click', ev => {
     for (const k of ['coches', 'finsViande', 'viandeVue', 'heuresModif', 'dureesModif']) Object.keys(etat[k]).filter(duJour).forEach(id => delete etat[k][id]);
     Object.keys(etat.verdicts).filter(id => id.startsWith('v' + j + '-')).forEach(id => delete etat.verdicts[id]);
     etat.minuteurs = etat.minuteurs.filter(m => !duJour(m.etapeId));
+    etat.ajouts.filter(x => x.jour === j).forEach(x => delete etat.qui[x.id]);
     etat.ajouts = etat.ajouts.filter(x => x.jour !== j);
     rendreTout();
     afficherOnglet('chrono');
@@ -2140,6 +2164,7 @@ function allerEtape(jour, id) {
   if (jour !== etat.jour) choisirJour(jour);
   afficherOnglet('chrono');
   if (!document.getElementById('etape-' + id)) faitsOuverts = true; // étape cachée dans « N étapes faites »
+  if (!pourMoi(id)) etat.filtreQui = ''; // étape cachée par le filtre des prénoms
   deplieMain = id;
   rendreChrono();
   eclairer(document.getElementById('etape-' + id));
@@ -2177,7 +2202,7 @@ function rendreTout() {
 /* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
    Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
    L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
-const PARTAGE = ['coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const PARTAGE = ['personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
 function aPlat() {
   const r = {};
@@ -2331,6 +2356,83 @@ function verifierFinDuJour() {
   if (etat.deco && etapes.length && etapes.every(e => etat.coches[e.id])) afficherMessage('🎉 Joyeux Noël ! Tout est fait 🎄');
 }
 
+/* ---------- Qui fait quoi : un ou plusieurs prénoms par étape ---------- */
+const NB_COULEURS_QUI = 8;
+const listePersonnes = () => Object.entries(etat.personnes).filter(([, p]) => p && p.nom).sort(([a], [b]) => a < b ? -1 : 1);
+const quiDe = id => (Array.isArray(etat.qui[id]) ? etat.qui[id] : []).filter(p => etat.personnes[p]);
+function pourMoi(id) {
+  const f = etat.filtreQui;
+  if (f === 'sans') return !quiDe(id).length;
+  return !etat.personnes[f] || quiDe(id).includes(f); // personne supprimée ou aucun filtre : tout
+}
+const badgesQui = id => quiDe(id).map(p => `<span class="badge qui qui-${etat.personnes[p].c % NB_COULEURS_QUI}">${esc(etat.personnes[p].nom)}</span>`).join('');
+function choixQui(id) {
+  const l = listePersonnes();
+  if (!l.length) return '';
+  const a = quiDe(id);
+  return `<div class="choix-qui" role="group" aria-label="Qui s'en occupe">${l.map(([p, x]) => `<button type="button" class="${a.includes(p) ? `qui-${x.c % NB_COULEURS_QUI}` : ''}" data-action="qui-etape" data-id="${esc(id)}" data-p="${esc(p)}" aria-pressed="${a.includes(p)}">${esc(x.nom)}</button>`).join('')}</div>`;
+}
+function basculerQui(id, p) {
+  const a = quiDe(id), n = a.includes(p) ? a.filter(x => x !== p) : [...a, p];
+  if (n.length) etat.qui[id] = n; else delete etat.qui[id];
+  rendreChrono();
+}
+function rendreFiltreQui() {
+  const l = listePersonnes(), z = $('#filtre-qui');
+  z.hidden = !l.length;
+  if (!l.length) { z.innerHTML = ''; return; }
+  const b = (v, txt, cl) => { const on = v ? etat.filtreQui === v : etat.filtreQui !== 'sans' && !etat.personnes[etat.filtreQui]; return `<button type="button" data-f="${esc(v)}" class="${on ? cl : ''}" aria-pressed="${on}">${txt}</button>`; };
+  const h = b('', 'Tout', 'plein') + l.map(([p, x]) => b(p, esc(x.nom), `qui-${x.c % NB_COULEURS_QUI}`)).join('') + b('sans', 'Sans prénom', 'plein');
+  if (z.innerHTML !== h) z.innerHTML = h;
+}
+$('#filtre-qui').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-f]');
+  if (b) { etat.filtreQui = b.dataset.f; deplieMain = null; rendreChrono(); }
+});
+function ouvrirQui() {
+  const l = listePersonnes();
+  let h = `<h2 id="fenetre-titre">Qui fait quoi</h2>
+    <form id="form-qui"><label class="champ"><span>Ajouter un prénom</span><input type="text" id="nom-qui" maxlength="16" autocomplete="off" enterkeyhint="done"></label><button type="submit" class="plein">Ajouter</button></form>`;
+  if (l.length) {
+    h += `<div class="noms-qui">${l.map(([p, x]) => `<button type="button" class="qui-${x.c % NB_COULEURS_QUI}" data-action="qui-suppr" data-p="${esc(p)}" aria-label="Retirer ${esc(x.nom)}">${esc(x.nom)} ✕</button>`).join('')}</div>`;
+    h += `<h3>${esc(D.jours[etat.jour].titre)}</h3><p class="discret">Touchez un prénom pour lui donner l'étape, encore une fois pour l'enlever.</p>`;
+    h += etapesDuJour(etat.jour).map(e => `<div class="ligne-qui"><p><strong>${esc(e.h)}</strong> ${esc(e.txt)}</p>${choixQui(e.id)}</div>`).join('');
+  } else h += '<p class="discret">Les prénoms restent sur ce téléphone, ou sur votre LXC si vous utilisez le partage.</p>';
+  h += '<div class="fermer-qui"><button type="button" class="plein large" data-action="qui-fermer">Terminé</button></div>';
+  $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre-contenu').className = 'contenu';
+  $('#fenetre').hidden = false;
+}
+$('#btn-qui').addEventListener('click', () => { ouvrirQui(); $('#fenetre').scrollTop = 0; });
+$('#fenetre').addEventListener('submit', ev => {
+  if (ev.target.id !== 'form-qui') return;
+  ev.preventDefault();
+  const nom = $('#nom-qui').value.trim().replace(/\s+/g, ' ');
+  if (!nom) return;
+  const l = listePersonnes();
+  if (l.some(([, x]) => sansAccent(x.nom) === sansAccent(nom))) { afficherMessage(`${nom} est déjà dans la liste`); return; }
+  const prises = l.map(([, x]) => x.c % NB_COULEURS_QUI);
+  const libre = [...Array(NB_COULEURS_QUI).keys()].find(c => !prises.includes(c));
+  etat.personnes['p' + Date.now()] = { nom, c: libre === undefined ? l.length : libre };
+  rendreChrono(); ouvrirQui(); $('#nom-qui').focus();
+});
+$('#fenetre').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-action^="qui-"]');
+  if (!b) return;
+  const { action, id, p } = b.dataset;
+  if (action === 'qui-fermer') { fermerFenetre(); return; }
+  if (action === 'qui-etape') {
+    basculerQui(id, p);
+    b.closest('.choix-qui').outerHTML = choixQui(id);
+  } else if (action === 'qui-suppr') {
+    if (!confirm(`Retirer ${etat.personnes[p].nom} ? Ses étapes n'auront plus son prénom.`)) return;
+    delete etat.personnes[p];
+    Object.keys(etat.qui).forEach(k => { const n = quiDe(k); if (n.length) etat.qui[k] = n; else delete etat.qui[k]; });
+    if (etat.filtreQui === p) etat.filtreQui = '';
+    rendreChrono(); ouvrirQui();
+  }
+});
+
 /* ---------- Mode cuisine : une seule étape, en très gros ----------
    Même données et mêmes actions que la chronologie. Le bandeau du haut (heure, minuteurs, viande) reste. */
 let cuisineOuverte = false;
@@ -2363,7 +2465,7 @@ function ecartTexte(t) {
 function rendreCuisine() {
   if (!cuisineOuverte) return;
   const actif = estJourJ(etat.jour) || etat.repetition;
-  const l = statuts(etat.jour);
+  const l = statuts(etat.jour).filter(y => pourMoi(y.e.id));
   const auto = etapeCuisine(l, actif);
   const x = l.find(y => y.e.id === cuisineId) || auto;
   if (x === auto) cuisineId = null; // revenu sur l'étape du moment : on suit de nouveau l'heure
@@ -2371,7 +2473,7 @@ function rendreCuisine() {
   let h = '<div class="cui-tete">';
   if (cuisineId) h += '<button type="button" data-action="cui-aller" data-id="">🕒 Revenir à maintenant</button>';
   else if (retards.length) h += `<button type="button" class="cui-retard" data-action="cui-aller" data-id="${esc(retards[0].e.id)}">⚠️ ${retards.length} en retard : voir</button>`;
-  else h += '<span>👩‍🍳 Mode cuisine</span>';
+  else h += `<span>👩‍🍳 ${etat.personnes[etat.filtreQui] ? `Étapes : ${esc(etat.personnes[etat.filtreQui].nom)}` : 'Mode cuisine'}</span>`;
   h += '<button type="button" class="cui-quitter" data-action="cui-quitter">✕ Quitter</button></div>';
   if (!x) h += '<div class="cui-carte"><div class="cui-texte">🎉 Tout est fait</div></div>';
   else {
@@ -2380,6 +2482,7 @@ function rendreCuisine() {
     h += `<div class="cui-carte ${st}"><div class="cui-haut"><span class="cui-heure">${esc(e.h)}</span><span class="cui-etat">${
       { fait: '✓ faite', encours: 'en cours', retard: 'en retard', suivante: 'à venir', avenir: 'à venir' }[st]}${actif && !fait ? `<br>${ecartTexte(x.t)}` : ''}</span></div>`;
     h += `<div class="cui-texte">${esc(e.txt).replace(/ ([;:+])/g, '\u00a0$1')}</div>`;
+    if (badgesQui(e.id)) h += `<div class="cui-info">${badgesQui(e.id)}</div>`;
     if (e.aVerifier) h += `<div class="cui-info"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
     if (e.vins) h += e.vins.map(id => { const b = D.bouteilles[id];
       return `<div class="cui-info">🍷 ${esc(b.nom)} · <strong>${esc(b.temp)}</strong>${etat.verdicts[id] === 'passee' ? ' · ❌ passée : secours' : ''}</div>`; }).join('');
