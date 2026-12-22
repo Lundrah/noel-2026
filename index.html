@@ -632,6 +632,7 @@
   .barre::before { content: ""; position: absolute; left: -12px; top: -12px; width: 46px; height: 33px; transform: rotate(-20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'%3E%3Cg transform='translate(27 20) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%232bab66' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg transform='translate(27 20) scale(-1 1) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%231c8a4e' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg stroke='%237d0f1c' stroke-width='.8' fill='%23e02a3a'%3E%3Ccircle cx='23' cy='22' r='4.500'/%3E%3Ccircle cx='31' cy='22' r='4.500'/%3E%3Ccircle cx='27' cy='28' r='4.500'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='21.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='29.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='25.700' cy='26.600' r='1.100'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 1; }
   :root.sans-deco .barre::before { display: none; }
   /* Vue du four */
+  .prog-four { font-weight: 700; margin-bottom: 4px; } .four-q em { color: var(--texte2); font-style: normal; }
   .f-doux { background: #ffe08a; color: #2a1200; } .f-moyen { background: #f5a04c; color: #2a1200; } .f-fort { background: #b3261e; color: #fff; }
   .f-eteint { background: #55607a; color: #fff; } .f-ouvert { background: #cfe3fb; color: #0e1a33; }
   .four-barre { position: relative; height: 44px; margin-top: 10px; border: 2px solid var(--bord); border-radius: 10px; background: var(--surface); overflow: hidden; }
@@ -725,7 +726,7 @@
 <main>
   <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><div class="outils-chrono"><button type="button" id="btn-cuisine">👩‍🍳 Mode cuisine</button><button type="button" id="btn-qui">👥 Qui fait quoi</button></div><div id="filtre-qui" role="group" aria-label="Étapes affichées" hidden></div><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
-  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><h3 id="titre-four">🔥 Le four</h3><div id="four"></div><h3>Températures et temps</h3><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
+  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><h3 id="titre-four">🔥 Le four</h3><div id="four"></div><h3>Températures et temps</h3><p class="discret">En gras : le réglage de votre four Bosch.</p><div id="cuissons"></div></section>
   <section id="onglet-recherche" data-onglet="recherche" hidden><h2>Chercher et ajouter</h2>
     <button type="button" class="plein large" id="btn-ajout">➕ Ajout de dernière minute</button>
     <div class="zone-recherche"><h3 id="titre-rech-appli">🔍 Dans l'appli</h3>
@@ -767,11 +768,11 @@
       "etapes": [
         {"id": "24-1015", "h": "10h15", "txt": "Pain surprise du congélateur au frigo (8 h)", "min": [["8 h", 480]]},
         {"id": "24-1016", "h": "10h15", "txt": "Pommes de terre du gratin précuites à l'eau", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin"},
-        {"id": "24-0900", "h": "11h00", "txt": "Gratin du 25 au four, 170 °C, 1h15 (puis frigo)", "min": [["1h15", 75]]},
+        {"id": "24-0900", "h": "11h00", "txt": "Gratin du 25 au four, 170 °C, 1h15 (puis frigo)", "min": [["1h15", 75]], "prog": "Convection naturelle"},
         {"id": "24-1115", "h": "11h15", "txt": "Cocktails : bases du Rubis et du Flocon pour le 24 et le 25, au frigo", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin", "aVerifier": "Quantités : la recette est pour 14 verres de chaque, et ces bases servent deux apéritifs"},
         {"id": "24-1130", "h": "12h00", "txt": "Gigot (sans le dorer) dans le plat en verre + légumes, 2 couches d'alu", "securite": "verre"},
         {"id": "24-1215", "h": "12h15", "txt": "Sortir le gratin (puis frigo) ; four ouvert pour qu'il refroidisse avant le plat en verre", "securite": "verre"},
-        {"id": "24-1200", "h": "12h30", "txt": "Gigot 140 °C, 7 h (arroser à 14h30, 16h30, 18h30)", "min": [["7 h", 420]], "securite": "verre"},
+        {"id": "24-1200", "h": "12h30", "txt": "Gigot 140 °C, 7 h (arroser à 14h30, 16h30, 18h30)", "min": [["7 h", 420]], "securite": "verre", "prog": "Convection naturelle", "conseil": "Pas de préchauffage : le plat est en verre."},
         {"id": "24-1330", "h": "13h30", "txt": "Verrines à la betterave pour le 25, au frigo", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin"},
         {"id": "24-1400", "h": "14h30", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h30 : « arroser à 14h30, 16h30, 18h30 »", "securite": "verre"},
         {"id": "24-1500", "h": "15h00", "txt": "Pommes de terre précuites 8 min, frigo ; toasts saumon", "min": [["8 min", 8]]},
@@ -781,16 +782,16 @@
         {"id": "24-1800", "h": "18h30", "txt": "Arroser le gigot", "derive": "Issu de la ligne 12h30 : « arroser à 14h30, 16h30, 18h30 »", "securite": "verre"},
         {"id": "24-1830", "h": "19h00", "txt": "Carafer le Pauillac Plantey", "vins": ["v24-pauillac"]},
         {"id": "24-1900", "h": "19h30", "txt": "Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h)", "min": [["3 h", 180]], "viande": {"action": "sort", "quoi": "gigot"}},
-        {"id": "24-1910", "h": "19h40", "txt": "Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min", "min": [["10 min", 10], ["12 min", 12]], "securite": "surgele"},
+        {"id": "24-1910", "h": "19h40", "txt": "Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min", "min": [["10 min", 10], ["12 min", 12]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Escargots : prêts quand le beurre grésille, à manger cuits à cœur uniquement."},
         {"id": "24-1955c", "h": "19h55", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif"},
         {"id": "24-1930", "h": "20h00", "txt": "Apéritif", "repere": true, "derive": "Repère de l'en-tête : « apéritif 20h00 »"},
-        {"id": "24-1935", "h": "20h05", "txt": "Vague 2, 200 °C : 30 mini-feuilletés 12–18 min", "min": [["12 min", 12], ["18 min", 18]], "securite": "surgele"},
-        {"id": "24-1942c", "h": "20h12", "txt": "croques chèvre-thym ajoutés à 20h12, 9–10 min", "min": [["9 min", 9], ["10 min", 10]], "derive": "Issu de la ligne 20h05", "securite": "surgele"},
+        {"id": "24-1935", "h": "20h05", "txt": "Vague 2, 180 °C : 30 mini-feuilletés 12–18 min", "min": [["12 min", 12], ["18 min", 18]], "securite": "surgele", "prog": "Air pulsé 4D"},
+        {"id": "24-1942c", "h": "20h12", "txt": "croques chèvre-thym ajoutés à 20h12, 11–12 min", "min": [["11 min", 11], ["12 min", 12]], "derive": "Issu de la ligne 20h05", "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Trop pâles : passer à 200 °C pour les 2 dernières minutes."},
         {"id": "24-1942", "h": "20h12", "txt": "Ouvrir et goûter Sauvignon et Riesling", "vins": ["v24-sauvignon", "v24-riesling"]},
         {"id": "24-1955", "h": "20h25", "txt": "Four éteint, gigot remis dedans", "viande": {"action": "rentre", "quoi": "gigot"}},
         {"id": "24-2030s", "h": "20h30", "txt": "Soupe : lancer le blender chauffant, 30–35 min (chauffe et mixage), puis maintien au chaud", "min": [["30 min", 30], ["35 min", 35]], "derive": "Ajouté à votre demande ; heure proposée, pour l'entrée de 21h15"},
-        {"id": "24-2030", "h": "21h00", "txt": "Four rallumé à 200 °C (gigot dedans)"},
-        {"id": "24-2040", "h": "21h10", "txt": "pommes de terre 35–40 min", "min": [["35 min", 35], ["40 min", 40]], "derive": "Issu de la ligne 21h00"},
+        {"id": "24-2030", "h": "21h00", "txt": "Four rallumé à 200 °C (gigot dedans)", "prog": "Air pulsé 4D"},
+        {"id": "24-2040", "h": "21h10", "txt": "pommes de terre 35–40 min", "min": [["35 min", 35], ["40 min", 40]], "derive": "Issu de la ligne 21h00", "prog": "Air pulsé 4D"},
         {"id": "24-2045", "h": "21h15", "txt": "Entrée", "repere": true, "derive": "Repère de l'en-tête : « entrée 21h15 »", "vins": ["v24-sauvignon", "v24-riesling"]},
         {"id": "24-2115", "h": "21h45", "txt": "Ouvrir et goûter le Pinot noir", "vins": ["v24-pinot"]},
         {"id": "24-2130", "h": "22h00", "txt": "Plat", "repere": true, "vins": ["v24-pauillac"]},
@@ -806,22 +807,22 @@
       "etapes": [
         {"id": "25-0900", "h": "9h00", "txt": "Velouté de potiron ; verrines avocat et toasts de foie gras au frigo"},
         {"id": "25-0915", "h": "9h15", "txt": "Sortir le canard du frigo, sonde au cœur"},
-        {"id": "25-1015", "h": "10h15", "txt": "Canard 90 °C, cuisson lente 1h30–1h45", "min": [["1h30", 90], ["1h45", 105]]},
+        {"id": "25-1015", "h": "10h15", "txt": "Canard 90 °C, cuisson lente 1h30–1h45", "min": [["1h30", 90], ["1h45", 105]], "prog": "Cuisson basse température"},
         {"id": "25-1130", "h": "11h30", "txt": "Sortir le gratin du frigo"},
-        {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C", "viande": {"action": "sort", "quoi": "canard"}},
-        {"id": "25-1205", "h": "12h05", "txt": "Sapin de Noël Pesto, four 180°, 25min complet avant service", "min": [["25 min", 25]], "derive": "Ajouté à votre demande, pour l'apéritif de 12h30"},
-        {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 180 °C : mini-quiches 15 min", "min": [["15 min", 15]], "securite": "surgele"},
-        {"id": "25-1210e", "h": "12h10", "txt": "Vague 1, 180 °C : 48 escargots de Bourgogne, 12–15 min (gros sel)", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele"},
+        {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 170 °C", "viande": {"action": "sort", "quoi": "canard"}, "aVerifier": "Canard : avec ces horaires, 2h25 hors du four au total, au-delà de la limite de 2 h. À revoir avant le 25"},
+        {"id": "25-1205", "h": "12h05", "txt": "Sapin de Noël Pesto, 170 °C, 25–28 min", "min": [["25 min", 25], ["28 min", 28]], "derive": "Ajouté à votre demande, pour l'apéritif de 12h30", "prog": "Air pulsé 4D"},
+        {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 170 °C : mini-quiches 15 min", "min": [["15 min", 15]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Regarder dès 12 min."},
+        {"id": "25-1210e", "h": "12h10", "txt": "Vague 1, 170 °C : 48 escargots de Bourgogne, 12–15 min (gros sel)", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Prêts quand le beurre grésille, à manger cuits à cœur uniquement."},
         {"id": "25-1225", "h": "12h25", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif"},
         {"id": "25-1230", "h": "12h30", "txt": "Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
-        {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte"},
+        {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte", "prog": "Air pulsé 4D"},
         {"id": "25-1250", "h": "12h50", "txt": "Four à 180 °C"},
         {"id": "25-1320", "h": "13h20", "txt": "Pain à l'ail à la poêle"},
-        {"id": "25-1330", "h": "13h30", "txt": "Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée", "min": [["20 min", 20], ["25 min", 25]], "repere": true, "viande": {"action": "rentre", "quoi": "canard"}, "vins": ["v25-layon", "v25-gaillac"]},
+        {"id": "25-1330", "h": "13h30", "txt": "Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée", "min": [["20 min", 20], ["25 min", 25]], "repere": true, "viande": {"action": "rentre", "quoi": "canard"}, "vins": ["v25-layon", "v25-gaillac"], "prog": "Air pulsé 4D", "conseil": "Canard rosé (57–60 °C) : pour une femme enceinte, un jeune enfant ou une personne fragile, cuire sa part à 74 °C à cœur."},
         {"id": "25-1345", "h": "13h45", "txt": "Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet", "vins": ["v25-florac", "v25-hautnouchet"]},
         {"id": "25-1355", "h": "13h55", "txt": "Sortir le canard, sous alu", "viande": {"action": "sort", "quoi": "canard"}},
         {"id": "25-1410", "h": "14h10", "txt": "poêlée de champignons", "derive": "Issu de la ligne 13h55"},
-        {"id": "25-1420", "h": "14h20", "txt": "Fagots surgelés + 4 c. à soupe d'eau, 180 °C, 20 min ; alu du gratin retiré", "min": [["20 min", 20]], "securite": "surgele"},
+        {"id": "25-1420", "h": "14h20", "txt": "Fagots surgelés + 4 c. à soupe d'eau par boîte, 180 °C, 20 min, à retourner à 10 min ; alu du gratin retiré", "min": [["10 min", 10], ["20 min", 20]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Gratin pas assez doré : 3 à 5 min en Gril air pulsé à 200 °C, en surveillant."},
         {"id": "25-1430", "h": "14h30", "txt": "Dorer la peau du canard à la poêle, 3–4 min", "min": [["3 min", 3], ["4 min", 4]]},
         {"id": "25-1445", "h": "14h45", "txt": "Plat", "repere": true, "vins": ["v25-florac", "v25-hautnouchet"]},
         {"id": "25-1515", "h": "15h15", "txt": "ouvrir Saint-Nicolas et Bourgueil", "derive": "Issu de la ligne 14h45", "vins": ["v25-stnicolas", "v25-bourgueil"]},
@@ -898,16 +899,16 @@
   ],
 
   "cuissons": [
-    {"produit": "Noix de Saint-Jacques", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min"},
-    {"produit": "Escargots à croquer", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min"},
-    {"produit": "Croques chèvre-thym", "jour": "24", "temp": "200 °C", "temps": "9–10 min"},
-    {"produit": "30 mini-feuilletés", "jour": "24", "temp": "200 °C", "temps": "12–18 min"},
-    {"produit": "Sapin de Noël Pesto", "jour": "25", "temp": "180°", "temps": "cuit à l'avance 20min et réchauffer 5min avant service, ou 25min complet avant service"},
-    {"produit": "Mini-quiches", "jour": "25", "temp": "180 °C (jamais plus de 200 °C)", "temps": "15 min"},
-    {"produit": "Escargots de Bourgogne", "jour": "25", "temp": "180 °C", "temps": "12–15 min"},
-    {"produit": "Mini-feuilletés saucisse", "jour": "25", "temp": "210 °C", "temps": "12–15 min"},
-    {"produit": "Mini-feuilletés canard-oignon", "jour": "25", "temp": "210 °C (à vérifier sur la boîte)", "temps": "12–15 min", "aVerifier": true},
-    {"produit": "Fagots de haricots verts", "jour": "25", "temp": "180 °C chaleur tournante", "temps": "20 min"},
+    {"produit": "Noix de Saint-Jacques", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min", "bosch": "Air pulsé 4D · 180 °C · 10–12 min"},
+    {"produit": "Escargots à croquer", "jour": "24", "temp": "180 °C chaleur tournante", "temps": "10–12 min", "bosch": "Air pulsé 4D · 180 °C · 10–12 min"},
+    {"produit": "Croques chèvre-thym", "jour": "24", "temp": "200 °C", "temps": "9–10 min", "bosch": "Air pulsé 4D · 180 °C · 11–12 min"},
+    {"produit": "30 mini-feuilletés", "jour": "24", "temp": "200 °C", "temps": "12–18 min", "bosch": "Air pulsé 4D · 180 °C · 12–18 min"},
+    {"produit": "Sapin de Noël Pesto", "jour": "25", "temp": "180°", "temps": "cuit à l'avance 20min et réchauffer 5min avant service, ou 25min complet avant service", "bosch": "Air pulsé 4D · 170 °C · 25–28 min"},
+    {"produit": "Mini-quiches", "jour": "25", "temp": "180 °C (jamais plus de 200 °C)", "temps": "15 min", "bosch": "Air pulsé 4D · 170 °C · environ 15 min"},
+    {"produit": "Escargots de Bourgogne", "jour": "25", "temp": "180 °C", "temps": "12–15 min", "bosch": "Air pulsé 4D · 170 °C · 12–15 min"},
+    {"produit": "Mini-feuilletés saucisse", "jour": "25", "temp": "210 °C", "temps": "12–15 min", "bosch": "Air pulsé 4D · 190 °C · 12–15 min"},
+    {"produit": "Mini-feuilletés canard-oignon", "jour": "25", "temp": "210 °C (à vérifier sur la boîte)", "temps": "12–15 min", "aVerifier": true, "bosch": "Air pulsé 4D · 190 °C · 12–15 min"},
+    {"produit": "Fagots de haricots verts", "jour": "25", "temp": "180 °C chaleur tournante", "temps": "20 min", "bosch": "Air pulsé 4D · 180 °C · 20 min, à retourner à 10 min"},
     {"produit": "Pain surprise", "jour": "24", "temp": "Sans cuisson", "temps": "8 h au frigo, sorti 30 min avant"},
     {"produit": "Vif d'or et Choixpeau", "jour": "24", "temp": "Sans cuisson", "temps": "3 h au frigo, décorations après"}
   ],
@@ -1555,6 +1556,8 @@ function htmlEtape(e, st) {
   if (e.hOrig) h += `<div class="derive">Heure du fichier : <s class="orig">${esc(e.hOrig)}</s></div>`;
   if (e.txtOrig) h += `<div class="derive">Titre du fichier : <span class="orig">${esc(e.txtOrig)}</span></div>`;
   if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
+  if (e.prog) h += `<div class="prog-four">🔥 ${esc(e.prog)}</div>`;
+  if (e.conseil) h += `<div class="derive">👀 ${esc(e.conseil)}</div>`;
   if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
   if (e.vins) {
     const complet = estEtapeVin(e);
@@ -2007,18 +2010,18 @@ const FOUR = {
     { de: '24-1215', a: '24-1200', genre: 'ouvert', txt: 'Porte ouverte : il refroidit avant le plat en verre' },
     { de: '24-1200', a: '24-1900', t: 140, txt: 'Gigot' },
     { de: '24-1910', t: 180, txt: 'Vague 1 : Saint-Jacques + escargots à croquer' },
-    { de: '24-1935', t: 200, txt: 'Vague 2 : 30 mini-feuilletés' },
-    { de: '24-1942c', t: 200, txt: 'Croques chèvre-thym' },
+    { de: '24-1935', t: 180, txt: 'Vague 2 : 30 mini-feuilletés' },
+    { de: '24-1942c', t: 180, txt: 'Croques chèvre-thym' },
     { de: '24-1955', a: '24-2030', genre: 'eteint', txt: 'Gigot, four éteint' },
     { de: '24-2030', a: '24-2130', t: 200, txt: 'Gigot' },
     { de: '24-2040', t: 200, txt: 'Pommes de terre' }
   ],
   '25': [
     { de: '25-1015', a: '25-1155', t: 90, txt: 'Canard, cuisson lente' },
-    { de: '25-1205', t: 180, txt: 'Sapin de Noël Pesto' },
-    { de: '25-1210', t: 180, txt: 'Vague 1 : mini-quiches' },
-    { de: '25-1210e', t: 180, txt: 'Vague 1 : escargots de Bourgogne' },
-    { de: '25-1235', t: 210, txt: 'Vague 2 : mini-feuilletés saucisse et canard-oignon' },
+    { de: '25-1205', t: 170, txt: 'Sapin de Noël Pesto' },
+    { de: '25-1210', t: 170, txt: 'Vague 1 : mini-quiches' },
+    { de: '25-1210e', t: 170, txt: 'Vague 1 : escargots de Bourgogne' },
+    { de: '25-1235', t: 190, txt: 'Vague 2 : mini-feuilletés saucisse et canard-oignon' },
     { de: '25-1330', a: '25-1355', t: 180, txt: 'Canard' },
     { de: '25-1330', a: '25-1445', t: 180, txt: 'Gratin' },
     { de: '25-1420', t: 180, txt: 'Fagots' }
@@ -2030,7 +2033,7 @@ function blocsFour(jour) {
   const par = Object.fromEntries(etapesDuJour(jour).map(e => [e.id, e]));
   return FOUR[jour].map(b => {
     const e = par[b.de], deb = minutesDe(e.h);
-    return { ...b, genre: b.genre || 'cuit', deb, fin: b.a ? minutesDe(par[b.a].h) : deb + Math.max(...e.min.map(x => x[1])) };
+    return { ...b, genre: b.genre || 'cuit', prog: b.genre ? '' : e.prog || '', deb, fin: b.a ? minutesDe(par[b.a].h) : deb + Math.max(...e.min.map(x => x[1])) };
   }).filter(b => b.fin > b.deb).sort((x, y) => x.deb - y.deb);
 }
 // Deux plats en même temps à des réglages différents : impossible avec un seul four
@@ -2040,7 +2043,7 @@ function conflitsFour(l) {
   return r;
 }
 const reglage = b => b.genre === 'cuit' ? `${b.t} °C` : b.genre === 'ouvert' ? 'ouvert' : 'éteint';
-const teinte = b => b.genre !== 'cuit' ? b.genre : b.t < 100 ? 'doux' : b.t < 200 ? 'moyen' : 'fort';
+const teinte = b => b.genre !== 'cuit' ? b.genre : b.t < 100 ? 'doux' : b.t < 190 ? 'moyen' : 'fort';
 function lignesFour(l) { // blocs + trous entre deux blocs
   const r = []; let fin = null;
   for (const b of l) {
@@ -2061,7 +2064,7 @@ function rendreFour() {
   const pas = d1 - d0 > 360 ? 120 : 60, reperes = [];
   for (let m = d0; m <= d1; m += pas) reperes.push(m);
   h += `<div class="four-heures" aria-hidden="true">${reperes.map(m => `<span style="left:${pc(m)}%">${Math.floor(m / 60) % 24}h</span>`).join('')}</div>`;
-  h += `<div class="four-liste">${lignesFour(l).map(b => `<div class="four-ligne${ici(b) ? ' ici' : ''}${b.genre === 'vide' ? ' vide' : ''}"><span class="four-h">${hMin(b.deb)} – ${hMin(b.fin)}</span><span class="four-t${b.genre === 'vide' ? '' : ` f-${teinte(b)}`}">${b.genre === 'vide' ? dureeTexte(b.fin - b.deb) : reglage(b)}</span><span class="four-q">${esc(b.txt)}${ici(b) ? ' <strong>· maintenant</strong>' : ''}</span></div>`).join('')}</div>`;
+  h += `<div class="four-liste">${lignesFour(l).map(b => `<div class="four-ligne${ici(b) ? ' ici' : ''}${b.genre === 'vide' ? ' vide' : ''}"><span class="four-h">${hMin(b.deb)} – ${hMin(b.fin)}</span><span class="four-t${b.genre === 'vide' ? '' : ` f-${teinte(b)}`}">${b.genre === 'vide' ? dureeTexte(b.fin - b.deb) : reglage(b)}</span><span class="four-q">${esc(b.txt)}${b.prog ? ` · <em>${esc(b.prog)}</em>` : ''}${ici(b) ? ' <strong>· maintenant</strong>' : ''}</span></div>`).join('')}</div>`;
   h += `<p class="discret">Libre avant ${hMin(l[0].deb)} et après ${hMin(Math.max(...l.map(b => b.fin)))}. Fins calculées avec le temps le plus long. Les ajouts de dernière minute n'y sont pas.</p>`;
   if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; }
 }
@@ -2071,7 +2074,7 @@ function rendreCuissons() {
   const tri = [...D.cuissons].sort((a, b) => (a.jour === j ? 0 : 1) - (b.jour === j ? 0 : 1));
   $('#cuissons').innerHTML = tri.map(c => `<div class="produit ${c.jour === j ? '' : 'autre-jour'}" id="cuisson-${D.cuissons.indexOf(c)}">
       <div class="p-nom">${esc(c.produit)} <span class="badge vin">le ${esc(c.jour)}</span>${c.aVerifier ? ' <span class="badge verifier">à vérifier</span>' : ''}</div>
-      <div class="p-val"><strong>${esc(c.temp)}</strong> · ${esc(c.temps)}</div></div>`).join('')
+      <div class="p-val">${c.bosch ? `🔥 <strong>${esc(c.bosch)}</strong><br><span class="discret">Emballage : ${esc(c.temp)} · ${esc(c.temps)}</span>` : `<strong>${esc(c.temp)}</strong> · ${esc(c.temps)}`}</div></div>`).join('')
     + `<p class="regle">${esc(D.principesCuisine[4])}</p>`;
 }
 
@@ -2583,6 +2586,8 @@ function rendreCuisine() {
       { fait: '✓ faite', encours: 'en cours', retard: 'en retard', suivante: 'à venir', avenir: 'à venir' }[st]}${actif && !fait ? `<br>${ecartTexte(x.t)}` : ''}</span></div>`;
     h += `<div class="cui-texte">${esc(e.txt).replace(/ ([;:+])/g, '\u00a0$1')}</div>`;
     if (badgesQui(e.id)) h += `<div class="cui-info">${badgesQui(e.id)}</div>`;
+    if (e.prog) h += `<div class="cui-info">🔥 ${esc(e.prog)}</div>`;
+    if (e.conseil) h += `<div class="cui-info">👀 ${esc(e.conseil)}</div>`;
     if (e.aVerifier) h += `<div class="cui-info"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
     if (e.vins) h += e.vins.map(id => { const b = D.bouteilles[id];
       return `<div class="cui-info">🍷 ${esc(b.nom)} · <strong>${esc(b.temp)}</strong>${etat.verdicts[id] === 'passee' ? ' · ❌ passée : secours' : ''}</div>`; }).join('');

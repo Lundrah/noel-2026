@@ -27,7 +27,7 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 19h30 | Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h) |
 | 19h40 | Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min |
 | 19h55 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
-| 20h05 | Vague 2, 200 °C : 30 mini-feuilletés 12–18 min ; croques chèvre-thym ajoutés à 20h12, 9–10 min |
+| 20h05 | Vague 2, 180 °C : 30 mini-feuilletés 12–18 min ; croques chèvre-thym ajoutés à 20h12, 11–12 min |
 | 20h12 | Ouvrir et goûter Sauvignon et Riesling |
 | 20h25 | Four éteint, gigot remis dedans |
 | 20h30 | Soupe : lancer le blender chauffant, 30–35 min (chauffe et mixage), puis maintien au chaud |
@@ -42,18 +42,18 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 9h15 | Sortir le canard du frigo, sonde au cœur |
 | 10h15 | Canard 90 °C, cuisson lente 1h30–1h45 |
 | 11h30 | Sortir le gratin du frigo |
-| 11h55 | Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C |
-| 12h10 | Vague 1, 180 °C : mini-quiches 15 min |
-| 12h10 | Vague 1, 180 °C : 48 escargots de Bourgogne, 12–15 min (gros sel) |
+| 11h55 | Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 170 °C |
+| 12h10 | Vague 1, 170 °C : mini-quiches 15 min |
+| 12h10 | Vague 1, 170 °C : 48 escargots de Bourgogne, 12–15 min (gros sel) |
 | 12h25 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
 | 12h30 | Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac |
-| 12h35 | Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
+| 12h35 | Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
 | 12h50 | Four à 180 °C |
 | 13h20 | Pain à l'ail à la poêle |
 | 13h30 | Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée |
 | 13h45 | Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet |
 | 13h55 | Sortir le canard, sous alu ; 14h10 poêlée de champignons |
-| 14h20 | Fagots surgelés + 4 c. à soupe d'eau, 180 °C, 20 min ; alu du gratin retiré |
+| 14h20 | Fagots surgelés + 4 c. à soupe d'eau par boîte, 180 °C, 20 min, à retourner à 10 min ; alu du gratin retiré |
 | 14h30 | Dorer la peau du canard à la poêle, 3–4 min |
 | 14h45 | Plat ; 15h15 ouvrir Saint-Nicolas et Bourgueil ; ~15h45 fromage puis bûche et bulles |
 

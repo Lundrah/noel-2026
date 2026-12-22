@@ -57,3 +57,10 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 
 - Ils étaient dans la vague 1 de 12h10, mais le titre était coupé à l'écran. La ligne est séparée en deux : mini-quiches, et 48 escargots de Bourgogne. Heure, température et durée inchangées, conformes au sachet (180 °C, 12 à 15 minutes).
 - Consignes du sachet recopiées dans les détails de l'étape.
+
+## 22 décembre 2026 – Réglages du four Bosch HRG636XS7
+
+- Fichier `recap-four-noel-2026.md` ajouté (copie du fichier fourni par l'utilisateur). Programmes, températures et durées reportés dans les étapes, la vue du four et la fiche Cuissons.
+- Changements : mini-feuilletés 200 → 180 °C ; croques 200 → 180 °C et 9–10 → 11–12 min ; sapin 180 → 170 °C et 25 → 25–28 min ; mini-quiches et escargots de Bourgogne 180 → 170 °C ; mini-feuilletés du 25 210 → 190 °C ; fagots à retourner à 10 min.
+- Les valeurs des emballages restent affichées dans la fiche Cuissons.
+- À revoir : canard, 2h25 hors du four au total (11h55 – 13h30 puis 13h55 – 14h45), au-delà de la limite de 2 h.
