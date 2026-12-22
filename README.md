@@ -80,3 +80,8 @@ Il suit l'heure ; les flèches servent à regarder les autres étapes, et « en 
 Bouton « 👥 Qui fait quoi » dans la Chrono : saisir les prénoms, puis toucher un prénom sous chaque étape (plusieurs possibles).
 Les boutons de prénoms en haut de la Chrono n'affichent que les étapes d'une personne ; le mode cuisine suit ce choix.
 Prénoms et répartition sont partagés par le serveur du LXC ; le filtre, lui, est propre à chaque téléphone. Aucun prénom n'est écrit dans le dépôt.
+
+## Vue du four
+
+En haut de l'onglet Cuissons : quand le four est pris, à quelle température, et les moments où il est vide.
+Elle est calculée depuis les étapes (table `FOUR` dans `index.html`), donc elle suit les heures et les minuteurs modifiés, et signale deux réglages différents au même moment.

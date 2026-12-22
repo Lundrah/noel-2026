@@ -631,6 +631,18 @@
   nav::before { display: block; content: ""; left: 0; right: 0; top: -16px; height: 18px; transform: none; animation: none !important; opacity: 1 !important; filter: none !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='18' viewBox='0 0 260 18'%3E%3Cpath d='M0 18V10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10V18z' fill='%23fff'/%3E%3Cpath d='M0 10C18 1 34 3 48 9S78 15 96 8S132 0 150 7S186 14 204 8S240 4 260 10' fill='none' stroke='%23b9cbe8' stroke-width='1.500'/%3E%3C/svg%3E") repeat-x 0 0 / 260px 18px; }
   .barre::before { content: ""; position: absolute; left: -12px; top: -12px; width: 46px; height: 33px; transform: rotate(-20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'%3E%3Cg transform='translate(27 20) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%232bab66' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg transform='translate(27 20) scale(-1 1) rotate(14)'%3E%3Cpath d='M0 0Q2 -6 6 -5Q7 -10 12 -9Q14 -13 21 -12Q22 -5 18 -3Q19 1 14 2Q12 6 7 4Q4 6 0 0z' fill='%231c8a4e' stroke='%230c3a22' stroke-width='.8'/%3E%3Cpath d='M1 0L18 -10' stroke='%230c3a22' stroke-width='.9'/%3E%3C/g%3E%3Cg stroke='%237d0f1c' stroke-width='.8' fill='%23e02a3a'%3E%3Ccircle cx='23' cy='22' r='4.500'/%3E%3Ccircle cx='31' cy='22' r='4.500'/%3E%3Ccircle cx='27' cy='28' r='4.500'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='21.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='29.700' cy='20.600' r='1.100'/%3E%3Ccircle cx='25.700' cy='26.600' r='1.100'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 1; }
   :root.sans-deco .barre::before { display: none; }
+  /* Vue du four */
+  .f-doux { background: #ffe08a; color: #2a1200; } .f-moyen { background: #f5a04c; color: #2a1200; } .f-fort { background: #b3261e; color: #fff; }
+  .f-eteint { background: #55607a; color: #fff; } .f-ouvert { background: #cfe3fb; color: #0e1a33; }
+  .four-barre { position: relative; height: 44px; margin-top: 10px; border: 2px solid var(--bord); border-radius: 10px; background: var(--surface); overflow: hidden; }
+  .four-barre i { position: absolute; top: 0; bottom: 0; box-shadow: inset 1px 0 0 rgba(0,0,0,.35); } .four-barre b { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--texte); outline: 2px solid var(--surface); }
+  .four-heures { position: relative; height: 1.7em; margin: 2px 12px 6px; font-size: .95rem; color: var(--texte2); } .four-heures span { position: absolute; transform: translateX(-50%); }
+  .four-ligne { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: var(--surface); border-radius: 10px; padding: 8px 10px; margin: 6px 0; border: 2px solid transparent; }
+  .four-ligne.vide { background: none; border: 2px dashed var(--bord); } .four-ligne.ici { border-color: var(--texte); }
+  .four-h { font: 700 1.45rem/1 var(--etroit); white-space: nowrap; } .four-t { font: 700 1.35rem/1 var(--etroit); text-align: center; border-radius: 6px; padding: 7px 4px; white-space: nowrap; } .four-q { grid-column: 1 / -1; line-height: 1.2; }
+  .four-t { min-width: 5rem; } .four-ligne.vide .four-t { text-align: right; padding: 2px 4px; }
+  .four-conflit { background: var(--retard-fond); border: 2px solid var(--retard); border-radius: 10px; padding: 10px 12px; font-weight: 600; }
+
   /* Qui fait quoi : blanc sur couleur, contraste supérieur à 4,5 */
   .qui-0 { --q: #1d5fbf; } .qui-1 { --q: #b3163f; } .qui-2 { --q: #0b6b3f; } .qui-3 { --q: #8a4a00; } .qui-4 { --q: #6b3fa0; } .qui-5 { --q: #00697a; } .qui-6 { --q: #a3195b; } .qui-7 { --q: #4a5568; }
   .badge.qui, button[class*="qui-"] { background: var(--q); color: #fff; border-color: #fff; }
@@ -713,7 +725,7 @@
 <main>
   <section id="onglet-chrono" data-onglet="chrono"><h2>Chronologie</h2><p class="sous-titre" id="sous-titre"></p><div class="outils-chrono"><button type="button" id="btn-cuisine">👩‍🍳 Mode cuisine</button><button type="button" id="btn-qui">👥 Qui fait quoi</button></div><div id="filtre-qui" role="group" aria-label="Étapes affichées" hidden></div><div id="chrono"></div></section>
   <section id="onglet-vins" data-onglet="vins" hidden><h2>Vins du jour</h2><div id="vins"></div></section>
-  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
+  <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><h3 id="titre-four">🔥 Le four</h3><div id="four"></div><h3>Températures et temps</h3><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-recherche" data-onglet="recherche" hidden><h2>Chercher et ajouter</h2>
     <button type="button" class="plein large" id="btn-ajout">➕ Ajout de dernière minute</button>
     <div class="zone-recherche"><h3 id="titre-rech-appli">🔍 Dans l'appli</h3>
@@ -1119,6 +1131,7 @@ function afficherOnglet(nom) {
   if (!$('#fenetre').hidden) fermerFenetre();
   etat.onglet = nom;
   if (nom === 'plus') rendrePlus();
+  if (nom === 'cuissons') rendreFour();
   document.documentElement.dataset.page = nom;
   majCouleurBarre();
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
@@ -1976,7 +1989,74 @@ $('#zone-viande').addEventListener('click', ev => {
 });
 
 /* ---------- Onglet Cuissons ---------- */
+/* ---------- Vue du four ----------
+   Calculée depuis les étapes, donc elle suit les heures et durées modifiées.
+   de / a : étapes qui commencent et finissent l'occupation ; sans « a », fin = début + le plus long minuteur de l'étape. */
+const FOUR = {
+  '24': [
+    { de: '24-0900', a: '24-1215', t: 170, txt: 'Gratin du 25' },
+    { de: '24-1215', a: '24-1200', genre: 'ouvert', txt: 'Porte ouverte : il refroidit avant le plat en verre' },
+    { de: '24-1200', a: '24-1900', t: 140, txt: 'Gigot' },
+    { de: '24-1910', t: 180, txt: 'Vague 1 : Saint-Jacques + escargots à croquer' },
+    { de: '24-1935', t: 200, txt: 'Vague 2 : 30 mini-feuilletés' },
+    { de: '24-1942c', t: 200, txt: 'Croques chèvre-thym' },
+    { de: '24-1955', a: '24-2030', genre: 'eteint', txt: 'Gigot, four éteint' },
+    { de: '24-2030', a: '24-2130', t: 200, txt: 'Gigot' },
+    { de: '24-2040', t: 200, txt: 'Pommes de terre' }
+  ],
+  '25': [
+    { de: '25-1015', a: '25-1155', t: 90, txt: 'Canard, cuisson lente' },
+    { de: '25-1205', t: 180, txt: 'Sapin de Noël Pesto' },
+    { de: '25-1210', t: 180, txt: 'Vague 1 : mini-quiches + escargots de Bourgogne' },
+    { de: '25-1235', t: 210, txt: 'Vague 2 : mini-feuilletés saucisse et canard-oignon' },
+    { de: '25-1330', a: '25-1355', t: 180, txt: 'Canard' },
+    { de: '25-1330', a: '25-1445', t: 180, txt: 'Gratin' },
+    { de: '25-1420', t: 180, txt: 'Fagots' }
+  ]
+};
+const hMin = m => `${Math.floor(m / 60) % 24}h${deux(m % 60)}`;
+const dureeTexte = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + deux(m % 60) : ''}`;
+function blocsFour(jour) {
+  const par = Object.fromEntries(etapesDuJour(jour).map(e => [e.id, e]));
+  return FOUR[jour].map(b => {
+    const e = par[b.de], deb = minutesDe(e.h);
+    return { ...b, genre: b.genre || 'cuit', deb, fin: b.a ? minutesDe(par[b.a].h) : deb + Math.max(...e.min.map(x => x[1])) };
+  }).filter(b => b.fin > b.deb).sort((x, y) => x.deb - y.deb);
+}
+// Deux plats en même temps à des réglages différents : impossible avec un seul four
+function conflitsFour(l) {
+  const r = [];
+  l.forEach((x, i) => l.slice(i + 1).forEach(y => { if (y.deb < x.fin && x.deb < y.fin && (x.t !== y.t || x.genre !== y.genre)) r.push([x, y]); }));
+  return r;
+}
+const reglage = b => b.genre === 'cuit' ? `${b.t} °C` : b.genre === 'ouvert' ? 'ouvert' : 'éteint';
+const teinte = b => b.genre !== 'cuit' ? b.genre : b.t < 100 ? 'doux' : b.t < 200 ? 'moyen' : 'fort';
+function lignesFour(l) { // blocs + trous entre deux blocs
+  const r = []; let fin = null;
+  for (const b of l) {
+    if (fin !== null && b.deb - fin >= 5) r.push({ genre: 'vide', deb: fin, fin: b.deb, txt: b.genre === 'cuit' ? `Vide : régler sur ${b.t} °C pour la suite` : 'Vide' });
+    r.push(b); fin = Math.max(fin === null ? 0 : fin, b.fin);
+  }
+  return r;
+}
+function rendreFour() {
+  const jour = etat.jour, l = blocsFour(jour), z = $('#four');
+  if (!l.length) { z.innerHTML = ''; return; }
+  const d0 = Math.floor(l[0].deb / 60) * 60, d1 = Math.ceil(Math.max(...l.map(b => b.fin)) / 60) * 60, pc = m => (m - d0) / (d1 - d0) * 100;
+  const actif = estJourJ(jour) || etat.repetition;
+  const n = new Date(maintenant()), brut = n.getHours() * 60 + n.getMinutes(), t = actif ? (brut < APRES_MINUIT ? brut + 1440 : brut) : null;
+  const ici = b => t !== null && t >= b.deb && t < b.fin;
+  let h = conflitsFour(l).map(([x, y]) => `<p class="four-conflit">⚠️ Deux réglages en même temps : ${esc(x.txt)} (${reglage(x)}, jusqu'à ${hMin(x.fin)}) et ${esc(y.txt)} (${reglage(y)}, dès ${hMin(y.deb)}).</p>`).join('');
+  h += `<div class="four-barre" aria-hidden="true">${l.map(b => `<i class="f-${teinte(b)}" style="left:${pc(b.deb)}%;width:${pc(b.fin) - pc(b.deb)}%"></i>`).join('')}${t !== null && t >= d0 && t <= d1 ? `<b style="left:${pc(t)}%"></b>` : ''}</div>`;
+  const pas = d1 - d0 > 360 ? 120 : 60, reperes = [];
+  for (let m = d0; m <= d1; m += pas) reperes.push(m);
+  h += `<div class="four-heures" aria-hidden="true">${reperes.map(m => `<span style="left:${pc(m)}%">${Math.floor(m / 60) % 24}h</span>`).join('')}</div>`;
+  h += `<div class="four-liste">${lignesFour(l).map(b => `<div class="four-ligne${ici(b) ? ' ici' : ''}${b.genre === 'vide' ? ' vide' : ''}"><span class="four-h">${hMin(b.deb)} – ${hMin(b.fin)}</span><span class="four-t${b.genre === 'vide' ? '' : ` f-${teinte(b)}`}">${b.genre === 'vide' ? dureeTexte(b.fin - b.deb) : reglage(b)}</span><span class="four-q">${esc(b.txt)}${ici(b) ? ' <strong>· maintenant</strong>' : ''}</span></div>`).join('')}</div>`;
+  h += `<p class="discret">Libre avant ${hMin(l[0].deb)} et après ${hMin(Math.max(...l.map(b => b.fin)))}. Fins calculées avec le temps le plus long. Les ajouts de dernière minute n'y sont pas.</p>`;
+  if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; }
+}
 function rendreCuissons() {
+  rendreFour();
   const j = etat.jour;
   const tri = [...D.cuissons].sort((a, b) => (a.jour === j ? 0 : 1) - (b.jour === j ? 0 : 1));
   $('#cuissons').innerHTML = tri.map(c => `<div class="produit ${c.jour === j ? '' : 'autre-jour'}" id="cuisson-${D.cuissons.indexOf(c)}">
@@ -1987,6 +2067,7 @@ function rendreCuissons() {
 
 /* ---------- Rubrique Sécurité (en tête de l'onglet Plus) ---------- */
 const ICONES_SECU = ['🕰️', '❄️', '🍖', '🥘', '🌡️'];
+const heuresSortie = (j, quoi) => etapesDuJour(j).filter(e => e.viande && e.viande.action === 'sort' && e.viande.quoi === quoi).map(e => e.h).join(' et ');
 function htmlSecurite() {
   const ouvertes = sortiesViande(etat.jour).filter(s => !s.fin);
   let h = '<h3 id="plus-securite" class="titre-secu">⚠️ Sécurité</h3>';
@@ -1994,7 +2075,7 @@ function htmlSecurite() {
   h += '<h4>Viande hors du four</h4>';
   h += ouvertes.length
     ? `<p>${ouvertes.map(s => `${s.quoi === 'gigot' ? 'Gigot' : 'Canard'} sorti à ${hm(s.debut)}`).join(' · ')} : compte à rebours affiché en haut de l'écran.</p>`
-    : `<p class="discret">Le compte à rebours de 2 h démarre quand vous cochez « Sortir le gigot » (24, 19h00) ou « Sortir le canard » (25, 11h55 et 13h55).</p>`;
+    : `<p class="discret">Le compte à rebours de 2 h démarre quand vous cochez « Sortir le gigot » (24, ${heuresSortie('24', 'gigot')}) ou « Sortir le canard » (25, ${heuresSortie('25', 'canard')}).</p>`;
   return h;
 }
 
@@ -2092,6 +2173,7 @@ function battement() {
   const sonne = etat.minuteurs.some(m => now >= m.fin)
     || sortiesViande(etat.jour).some(s => !s.fin && now >= s.debut + DEUX_HEURES && !etat.viandeVue[s.id]);
   if (sonne && tic % 2 === 0) vibrer();
+  if (tic % 20 === 0 && etat.onglet === 'cuissons') rendreFour();
   if (tic % 60 === 0) appliquerDeco();
   if (tic % 45 === 0) passagePereNoel();
 }
