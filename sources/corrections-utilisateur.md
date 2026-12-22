@@ -46,3 +46,7 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 > « Pour le 24 il y a aussi une soupe qu'on a oublié de mettre pendant la cuisson du gigot, pour info la soupe a son propre blender chauffant intégré donc pas besoin de casserole ou four […] il faut juste qu'on épluche les légumes donc c'est pas long »
 
 - Ajout le 24 à 17h45 (heure proposée, pendant la cuisson du gigot) : éplucher les légumes, puis tout au blender chauffant. Ni four ni casserole.
+
+> « La soupe peut être prête plus tard si il y a la place pour avoir le temps d'éplucher, ensuite c'est 30-35min de blender (chauffe et mixage) et il y a le maintien au chaud »
+
+- Soupe en deux étapes : éplucher à 17h45, blender à 20h30 (30–35 min, minuteurs 30 et 35 min), puis maintien au chaud jusqu'à l'entrée de 21h15.
