@@ -29,3 +29,14 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 - Chronologie du 24 : repère « fromage » à ~22h15 (Pinot noir), repère « desserts et bulles (minuit) » à 0h00 (bulles).
 - Les heures avant 5h00 comptent pour la nuit qui suit : 0h00 se range après 22h15, et le 24 reste le jour actif jusqu'à 5h00 le 25.
 - 25 décembre : pas de changement (« ~15h45 fromage puis bûche et bulles », heure déjà approximative).
+
+## 22 décembre 2026 – Organisation des deux journées
+
+> « le gigot je ne vais pas le faire dorer / on va faire des endives avec des petites sauces à l'intérieur pendant la cuisson du gigot vers 17h / il y a des verrines à la betterave à préparer le 24 POUR avancer le 25 / Tu ne m'as pas prévu les cocktail à préparer / Je penses qu'on peut commencer le gratin à 11h sachant qu'on va faire précuire les pommes de terre à l'eau avant »
+> Précisions : endives « rien de chaud c'est que du froid » ; « Verrines à la betterave à préparer pendant la cuisson du gigot. Sachant qu'il y a des verrines avocat à faire le 25 matin »
+
+- Gratin du 25 au four de 11h00 à 12h15 (au lieu de 9h00). Un seul four : choix de l'utilisateur de décaler le gigot à 12h30 (au lieu de 12h00).
+- Toutes les étapes du 24 liées au gigot et au repas reculent de 30 min : apéritif 20h00, entrée 21h15, plat 22h00, fromage ~22h45. Dessert toujours à 0h00. Inchangés : pain surprise 10h15, pommes de terre précuites et toasts 15h00.
+- Gigot non doré : la ligne « Dorer le gigot à la poêle » disparaît.
+- Ajouts du 24 : pommes de terre du gratin 10h15, bases des cocktails 11h15, four ouvert 12h15, verrines à la betterave 13h30, endives 17h00, eaux gazeuses 19h55. Heures proposées, sauf 11h00 et 17h00, données par l'utilisateur.
+- 25 décembre : « verrines » devient « verrines avocat » à 9h00 ; eaux gazeuses des cocktails à 12h25.

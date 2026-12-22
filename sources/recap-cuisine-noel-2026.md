@@ -9,33 +9,40 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 - Plat en verre (gigot) : jamais froid dans un four chaud, jamais sur le feu, liquide chaud seulement, posé sur bois ou torchon sec.
 - Temps indicatifs : l'emballage fait foi. Thermomètre à sonde indispensable le 25.
 
-## 24 décembre – apéritif 19h30, entrée 20h45, plat 21h30 (7 convives)
+## 24 décembre – apéritif 20h00, entrée 21h15, plat 22h00 (7 convives)
 | Heure | À faire |
 |---|---|
-| 9h00 | Gratin du 25 au four, 170 °C, 1h15 (puis frigo) |
 | 10h15 | Pain surprise du congélateur au frigo (8 h) |
-| 11h30 | Dorer le gigot à la poêle, plat en verre + légumes, 2 couches d'alu |
-| 12h00 | Gigot 140 °C, 7 h (arroser à 14h, 16h, 18h) |
+| 10h15 | Pommes de terre du gratin précuites à l'eau |
+| 11h00 | Gratin du 25 au four, 170 °C, 1h15 (puis frigo) |
+| 11h15 | Cocktails : bases du Rubis et du Flocon pour le 24 et le 25, au frigo |
+| 12h00 | Gigot (sans le dorer) dans le plat en verre + légumes, 2 couches d'alu |
+| 12h15 | Sortir le gratin (puis frigo) ; four ouvert pour qu'il refroidisse avant le plat en verre |
+| 12h30 | Gigot 140 °C, 7 h (arroser à 14h30, 16h30, 18h30) |
+| 13h30 | Verrines à la betterave pour le 25, au frigo |
 | 15h00 | Pommes de terre précuites 8 min, frigo ; toasts saumon |
-| 18h30 | Carafer le Pauillac Plantey |
-| 19h00 | Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h) |
-| 19h10 | Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min |
-| 19h35 | Vague 2, 200 °C : 30 mini-feuilletés 12–18 min ; croques chèvre-thym ajoutés à 19h42, 9–10 min |
-| 19h42 | Ouvrir et goûter Sauvignon et Riesling |
-| 19h55 | Four éteint, gigot remis dedans |
-| 20h30 | Four rallumé à 200 °C (gigot dedans) ; 20h40 pommes de terre 35–40 min |
-| 21h15 | Ouvrir et goûter le Pinot noir |
-| 21h30 | Plat ; ~22h15 fromage ; 0h00 desserts et bulles (minuit) |
+| 17h00 | Endives avec petites sauces à l'intérieur (froid) |
+| 19h00 | Carafer le Pauillac Plantey |
+| 19h30 | Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h) |
+| 19h40 | Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min |
+| 19h55 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
+| 20h05 | Vague 2, 200 °C : 30 mini-feuilletés 12–18 min ; croques chèvre-thym ajoutés à 20h12, 9–10 min |
+| 20h12 | Ouvrir et goûter Sauvignon et Riesling |
+| 20h25 | Four éteint, gigot remis dedans |
+| 21h00 | Four rallumé à 200 °C (gigot dedans) ; 21h10 pommes de terre 35–40 min |
+| 21h45 | Ouvrir et goûter le Pinot noir |
+| 22h00 | Plat ; ~22h45 fromage ; 0h00 desserts et bulles (minuit) |
 
 ## 25 décembre – apéritif 12h30, entrée 13h30, plat 14h45 (16 convives)
 | Heure | À faire |
 |---|---|
-| 9h00 | Velouté de potiron ; verrines et toasts de foie gras au frigo |
+| 9h00 | Velouté de potiron ; verrines avocat et toasts de foie gras au frigo |
 | 9h15 | Sortir le canard du frigo, sonde au cœur |
 | 10h15 | Canard 90 °C, cuisson lente 1h30–1h45 |
 | 11h30 | Sortir le gratin du frigo |
 | 11h55 | Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 180 °C |
 | 12h10 | Vague 1, 180 °C : mini-quiches 15 min + escargots de Bourgogne 12–15 min (gros sel) |
+| 12h25 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
 | 12h30 | Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac |
 | 12h35 | Vague 2, 210 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
 | 12h50 | Four à 180 °C |
