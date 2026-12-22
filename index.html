@@ -222,6 +222,13 @@
   .bouteille .temp { font-size: 1.25rem; font-weight: 800; }
   .bouteille .secours { margin-top: 4px; }
   .btn-gouter { width: 100%; margin-top: 8px; }
+  .secours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .btn-secours { min-height: 48px; padding: 6px 14px; font-size: 1rem; border-style: dashed; text-align: left; margin-top: 8px; }
+  .secours-ligne .btn-secours { margin-top: 0; border-style: solid; }
+  button.choix-vin { display: block; width: 100%; text-align: left; margin: 0 0 8px; color: var(--texte); font-size: 1.1rem; }
+  button.choix-vin small { display: block; font-weight: 400; font-size: .92rem; color: var(--texte2); margin-top: 2px; }
+  #secours-libre { font: inherit; font-size: 1.2rem; min-height: 56px; width: 100%; box-sizing: border-box; padding: 6px 12px;
+    border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
   .etape { position: relative; }
   .etape .ligne-haut { padding-right: 56px; min-height: 50px; }
   .btn-modif { position: absolute; top: 10px; right: 10px; min-height: 48px; min-width: 48px; padding: 4px; font-size: 1.2rem; border-width: 2px; }
@@ -829,13 +836,14 @@ const etat = {
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
   dureesModif: {},     // id d'étape -> { index du minuteur : minutes modifiées }
   ajouts: [],          // ajouts de dernière minute : { id, jour, h, txt, minutes }
+  secoursAjoutes: {},  // id de bouteille sans secours dans le fichier -> { nom, temp } choisi à la main (non effacé par Réinitialiser)
   notes: {},           // id d'étape -> note libre tapée sur le téléphone (non effacée par Réinitialiser)
 };
 const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
+const A_SAUVER = ['theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -989,6 +997,12 @@ const COULEUR_VIN = {
 const COULEUR_CAVE = ['rouge', 'rouge', 'rouge', 'rouge', 'rouge'];
 const classeVin = c => c ? ` vin-${c}` : '';
 
+/* ---------- Secours : celui du fichier, sinon celui ajouté à la main ---------- */
+const sansSecours = id => D.bouteilles[id].secours === '—'; // rien dans le fichier
+const secoursAjoute = id => sansSecours(id) ? etat.secoursAjoutes[id] : null;
+const secoursDe = id => { const a = secoursAjoute(id); return a ? a.nom : sansSecours(id) ? '' : D.bouteilles[id].secours; };
+const htmlSecoursAjoute = (a, pour) => `<strong>Secours${pour ? ` (${esc(pour)})` : ''} :</strong> ${esc(a.nom)}${a.temp ? ` · ${esc(a.temp)}` : ''} <span class="badge vin">ajouté</span>`;
+
 /* ---------- Bloc vin dans une étape ---------- */
 function blocBouteille(id, complet) {
   const b = D.bouteilles[id];
@@ -997,6 +1011,7 @@ function blocBouteille(id, complet) {
   if (complet) {
     h += `<div class="discret">${esc(b.avant)}</div>`;
     if (b.secours !== '—') h += `<div class="secours"><strong>Secours :</strong> ${esc(b.secours)}</div>`;
+    else if (secoursAjoute(id)) h += `<div class="secours">${htmlSecoursAjoute(secoursAjoute(id))}</div>`;
     if (b.secoursTempNote) h += `<div><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</div>`;
     if (b.depannage) h += `<div><strong>Dépannage (en cave) :</strong> ${esc(b.depannage)}</div>`;
   }
@@ -1024,8 +1039,14 @@ function rendreVins() {
       <tr><th scope="row">Vin</th><td>${esc(s.vin)}</td></tr>
       <tr><th scope="row">Temp.</th><td class="temp">${esc(s.temp)}</td></tr>
       <tr><th scope="row">Avant de servir</th><td>${esc(s.avant)}</td></tr>
-      <tr><th scope="row">Secours</th><td>${esc(s.secours)}</td></tr>
+      ${s.secours === '—' ? '' : `<tr><th scope="row">Secours</th><td>${esc(s.secours)}</td></tr>`}
     </tbody></table>`;
+    for (const id of s.bouteilles.filter(sansSecours)) {
+      const a = secoursAjoute(id), nom = D.bouteilles[id].nom, precis = s.bouteilles.length > 1;
+      h += a
+        ? `<div class="secours-ligne"><span>${htmlSecoursAjoute(a, precis ? nom : '')}</span><button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}" aria-label="Changer le secours : ${esc(nom)}">✏️</button></div>`
+        : `<button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}">＋ secours${precis ? ` : ${esc(nom)}` : ''}</button>`;
+    }
     for (const id of s.bouteilles) {
       const b = D.bouteilles[id];
       if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
@@ -1060,10 +1081,13 @@ function ouvrirFenetre(id, vue = 'question') {
       ${b.note ? `<p>${esc(b.note)}</p>` : ''}<p class="encadre"><strong>${esc(auService.titre)} :</strong> ${esc(auService.texte)}</p>`;
   } else {
     h += `<p class="badge passee">❌ Passée, j'ouvre le secours</p><p class="encadre">${esc(D.bouteillePassee)}</p>
-      ${b.secours === '—' ? '' : `<p>Secours :</p><div class="grand-secours">${esc(b.secours)}</div>`}`;
+      ${secoursDe(id) ? `<p>Secours :</p><div class="grand-secours">${esc(secoursDe(id))}</div>` : ''}`;
+    const aj = secoursAjoute(id);
+    if (aj) h += aj.temp ? `<div class="grande-temp">${esc(aj.temp)}</div>` : '<p><span class="badge verifier">à vérifier</span> Température du secours non indiquée dans le fichier</p>';
     if (b.secoursTemp) h += `<div class="grande-temp">${esc(b.secoursTemp)}</div>`;
     if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
     if (b.depannage) h += `<p><strong>Dépannage (en cave) :</strong></p><div class="grand-secours">${esc(b.depannage)}</div>`;
+    if (sansSecours(id) && !aj) h += `<button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}">＋ choisir un secours</button>`;
   }
   h += `<div class="choix">${vue !== 'question' ? '<button type="button" data-action="revoir">↩︎ Revoir les mauvais signes</button>' : ''}
     <button type="button" class="plein" data-action="fermer">Fermer</button></div>`;
@@ -1072,6 +1096,53 @@ function ouvrirFenetre(id, vue = 'question') {
   $('#fenetre').hidden = false;
   $('#fenetre').scrollTop = 0;
   $('#fenetre button').focus();
+}
+/* ---------- Fenêtre « Choisir un secours » : vins des fichiers de la même couleur, puis texte libre ---------- */
+let choixSecours = [];
+function candidatsSecours(id) {
+  const jour = id.slice(1, 3), couleur = COULEUR_VIN[id], l = [];
+  const ajouter = (groupe, nom, info, temp) => { if (!l.some(x => x.nom === nom)) l.push({ groupe, nom, info, temp }); };
+  D.enCave.forEach((t, i) => {
+    if (COULEUR_CAVE[i] !== couleur) return;
+    const [nom, ...reste] = t.split(' : ');
+    ajouter('En cave, non prévus', nom, reste.join(' : '), null);
+  });
+  for (const [v, b] of Object.entries(D.bouteilles)) { // « A, puis B (au service, 8–10 °C) » : deux vins
+    const m = COULEUR_VIN[v] === couleur && b.secours.match(/^(.+), puis (.+) \((au service), (.+)\)$/);
+    if (m) [m[1], m[2]].forEach(nom => ajouter('Déjà prévus en secours', nom, `secours de l'entrée du ${v.slice(1, 3)} · ${m[3]}`, m[4]));
+  }
+  for (const [v, b] of Object.entries(D.bouteilles)) {
+    if (COULEUR_VIN[v] === couleur && v.slice(1, 3) !== jour) ajouter("Prévus l'autre jour", b.nom, `à servir le ${v.slice(1, 3)}`, b.temp);
+  }
+  return l;
+}
+function ouvrirSecours(id) {
+  fenetreVin = id;
+  choixSecours = candidatsSecours(id);
+  const actuel = secoursAjoute(id);
+  let h = `<h2 id="fenetre-titre">Choisir un secours</h2><p>Pour : <strong>${esc(D.bouteilles[id].nom)}</strong></p>`;
+  if (actuel) h += `<p class="encadre">${htmlSecoursAjoute(actuel)}</p>`;
+  let groupe = '';
+  choixSecours.forEach((c, i) => {
+    if (c.groupe !== groupe) { groupe = c.groupe; h += `<h3>${esc(groupe)}</h3>`; }
+    const info = [c.info, c.temp].filter(Boolean).join(' · ');
+    h += `<button type="button" class="choix-vin${classeVin(COULEUR_VIN[id])}" data-action="secours-choix" data-i="${i}">${esc(c.nom)}${info ? `<small>${esc(info)}</small>` : ''}</button>`;
+  });
+  h += `<h3>Autre vin</h3><input type="text" id="secours-libre" maxlength="120" autocomplete="off" aria-label="Autre vin" placeholder="Nom du vin">
+    <div class="choix"><button type="button" class="plein" data-action="secours-libre">Ajouter ce vin</button>
+    ${actuel ? '<button type="button" class="danger" data-action="secours-retirer">🗑️ Retirer le secours</button>' : ''}
+    <button type="button" data-action="fermer">Annuler</button></div>`;
+  $('#fenetre-contenu').innerHTML = h;
+  $('#fenetre-contenu').className = 'contenu';
+  $('#fenetre').hidden = false;
+  $('#fenetre').scrollTop = 0;
+}
+function enregistrerSecours(v) {
+  const id = fenetreVin;
+  if (v) etat.secoursAjoutes[id] = v; else delete etat.secoursAjoutes[id];
+  rendreTout();
+  // Bouteille déjà jugée passée : montrer tout de suite le secours choisi
+  if (v && etat.verdicts[id] === 'passee') ouvrirFenetre(id, 'passee'); else fermerFenetre();
 }
 function fermerFenetre() {
   $('#fenetre').hidden = true;
@@ -1095,12 +1166,17 @@ $('#fenetre').addEventListener('click', ev => {
   else if (a === 'ajout-enreg') enregistrerAjout();
   else if (a === 'ajout-suppr') supprimerAjout();
   else if (a === 'ajout-annuler') fermerFenetre();
+  else if (a === 'secours-choix') { const c = choixSecours[Number(btn.dataset.i)]; enregistrerSecours({ nom: c.nom, temp: c.temp }); }
+  else if (a === 'secours-libre') { const nom = $('#secours-libre').value.trim(); if (nom) enregistrerSecours({ nom, temp: null }); else $('#secours-libre').focus(); }
+  else if (a === 'secours-retirer') enregistrerSecours(null);
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
 // Bouton « Cette bouteille est-elle bonne ? », où qu'il soit dans la page
 document.addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action="gouter"]');
   if (btn) ouvrirFenetre(btn.dataset.vin);
+  const plus = ev.target.closest('button[data-action="secours"]');
+  if (plus) ouvrirSecours(plus.dataset.vin);
 });
 // Étapes où l'on ouvre / goûte / carafe : bloc complet ; repères de service : rappel du vin à servir
 const estEtapeVin = e => /ouvrir|goûter|carafer/i.test(e.txt);
@@ -1663,7 +1739,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Les notes et la checklist sont conservées. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
+    <p class="discret">Les notes, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
 }
@@ -1731,7 +1807,6 @@ function battement() {
 }
 
 /* ---------- Recherche dans toute l'appli (rien n'est envoyé sur internet, sauf le bouton Marmiton) ---------- */
-const secoursDe = id => D.bouteilles[id].secours; // complété à l'étape suivante (secours ajoutés)
 const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function textesDe(x) { // tous les textes d'une recette (titres, tableaux, listes)
   if (x == null) return [];
@@ -1750,8 +1825,8 @@ function indexRecherche() {
         plus: [rec.length ? '📖 recette' : '', etat.notes[e.id] ? '📝 note' : '', vins.length ? '🍷 ' + vins.join(', ') : ''] });
     }
     D.services[j].forEach((s, i) => l.push({ groupe: 'Vins', icone: '🍷', titre: `${s.service} : ${s.vin}`, jour: j,
-      champs: [s.service, s.vin, s.temp, s.avant, s.secours, ...s.bouteilles.map(id => D.bouteilles[id].nom), ...s.bouteilles.map(id => secoursDe(id))],
-      plus: [s.temp, secoursDe(s.bouteilles[0]) !== '—' ? 'secours : ' + secoursDe(s.bouteilles[0]) : ''],
+      champs: [s.service, s.vin, s.temp, s.avant, ...s.bouteilles.map(id => D.bouteilles[id].nom), ...s.bouteilles.map(id => secoursDe(id))],
+      plus: [s.temp, s.bouteilles.some(secoursDe) ? 'secours : ' + [...new Set(s.bouteilles.map(secoursDe).filter(Boolean))].join(' ; ') : ''],
       aller: () => allerA('vins', j, 'vins-' + j + '-' + i) }));
   }
   D.cuissons.forEach((c, i) => l.push({ groupe: 'Cuissons', icone: '🔥', titre: c.produit, jour: c.jour,
@@ -1847,7 +1922,7 @@ function rendreTout() {
 /* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
    Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
    L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
-const PARTAGE = ['coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes'];
+const PARTAGE = ['coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
 const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
 function aPlat() {
   const r = {};
