@@ -61,3 +61,11 @@ Autres possibilités :
 - `"astuce"` (texte) et `"tableau"` (même format que ci-dessus) ;
 - une liste de recettes `[ {…}, {…} ]` pour en afficher plusieurs sur une étape ;
 - un renvoi : `"25-1230": "cocktails"` affiche la recette rangée sous `"cocktails"` (les cocktails sont sur l'apéritif du 24 et du 25).
+
+## Installer sur le téléphone et ouvrir sans réseau
+
+Depuis https://lundrah.github.io/noel-2026/ : menu du navigateur, puis « Installer » ou « Ajouter à l'écran d'accueil ».
+
+- `manifest.webmanifest` : nom, couleurs et icône de l'appli installée (images dans `icones/`).
+- `sw.js` : garde une copie de la page. Avec du réseau, l'appli prend toujours la dernière version ; sans réseau, ou s'il met plus de 3 secondes, elle ouvre la copie.
+- Sans effet sur le serveur du LXC, qui est en `http://`. L'appli elle-même tient toujours dans le seul fichier `index.html`.

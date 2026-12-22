@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <title>Noël 2026 – cuisine et vins</title>
 <style>
   /* ---------- Couleurs : clair par défaut, sombre si le téléphone l'est ou si choisi ---------- */
@@ -1935,6 +1938,7 @@ function rendrePlus() {
       ${Object.entries(DECORS).map(([k, x]) => `<button type="button" data-action="deco-moment" data-m="${k}" aria-pressed="${etat.decoMoment === k}">${x.icone} ${x.nom}<br><small>${x.heures}</small></button>`).join('')}</div>
       <div class="choix-deco"><button type="button" data-action="deco-hasard">🎲 Autre décor</button><button type="button" data-action="pere-noel">🎅 Faire passer le Père Noël</button></div>`;
   }
+  h += `<h3 id="plus-installer">Installer l'appli</h3><div id="etat-install"></div>`;
   h += `<h3>Écran toujours allumé</h3><p id="etat-ecran" class="etat-ecran"></p>`;
   h += `<h3>Sauvegarde</h3><p class="discret">${stockageOk
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
@@ -1943,6 +1947,7 @@ function rendrePlus() {
     <p class="discret">Les notes, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les heures et durées modifiées et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
+  majInstallation();
 }
 $('#plus').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
@@ -2272,6 +2277,35 @@ function passagePereNoel(force = false) {
 function verifierFinDuJour() {
   const etapes = etapesDuJour(etat.jour);
   if (etat.deco && etapes.length && etapes.every(e => etat.coches[e.id])) afficherMessage('🎉 Joyeux Noël ! Tout est fait 🎄');
+}
+
+/* ---------- Installation sur l'écran d'accueil et copie hors ligne (adresse https seulement, voir sw.js) ---------- */
+let invitation = null;     // proposition d'installation donnée par le navigateur (Chrome, Samsung Internet…)
+let horsLignePret = false; // une copie de la page est gardée sur ce téléphone
+const estInstallee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function majInstallation() {
+  const el = $('#etat-install');
+  if (!el) return;
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) {
+    el.innerHTML = `<p>Pour l'installer, ouvrez <strong>lundrah.github.io/noel-2026</strong> sur le téléphone : à cette adresse-ci, le navigateur ne le permet pas.${sync.actif ? ' Le partage entre téléphones, lui, ne marche qu\'ici.' : ''}</p>`;
+    return;
+  }
+  let h = `<p class="etat-ecran ${horsLignePret ? 'ok' : 'non'}">${horsLignePret ? '✅ Prête sans réseau' : '⏳ Copie hors ligne pas encore prête'}</p>`;
+  if (estInstallee()) h += '<p class="etat-ecran ok">✅ Installée</p>';
+  else if (invitation) h += '<button type="button" class="plein large" data-action="installer">📲 Installer sur ce téléphone</button>';
+  else h += '<p>Dans le menu du navigateur (⋮ ou Partager), touchez « Installer » ou « Ajouter à l\'écran d\'accueil ».</p>';
+  el.innerHTML = h;
+}
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); invitation = ev; majInstallation(); });
+window.addEventListener('appinstalled', () => { invitation = null; majInstallation(); afficherMessage('📲 Appli installée sur l\'écran d\'accueil'); });
+document.addEventListener('click', async ev => {
+  if (!ev.target.closest('button[data-action="installer"]') || !invitation) return;
+  const i = invitation; invitation = null;
+  i.prompt(); await i.userChoice; majInstallation();
+});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {}); // absent sur le serveur du LXC : sans effet
+  navigator.serviceWorker.ready.then(() => { horsLignePret = true; majInstallation(); });
 }
 
 /* ---------- Démarrage ---------- */
