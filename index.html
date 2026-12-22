@@ -164,7 +164,11 @@
     border: 3px solid var(--accent); border-radius: 14px; padding: 12px; margin: 10px 0;
     background: var(--suivante-fond);
   }
-  .info-jour p { margin: 0 0 10px; }
+  .info-jour p { margin: 10px 0; }
+  .info-jour:not(.ouvert) { padding: 0; }
+  button.info-repli { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+    min-height: 48px; border: 0; background: transparent; color: var(--texte); font-size: 1rem; text-align: left; padding: 6px 12px; }
+  .info-jour.ouvert button.info-repli { padding: 0; min-height: 40px; }
   .etape {
     display: flex; gap: 12px; align-items: flex-start;
     border: 3px solid var(--bord); border-radius: 14px; padding: 12px; margin: 10px 0; background: var(--fond);
@@ -1084,12 +1088,13 @@ function rendreChrono() {
   const liste = statuts(jour);
   let h = '';
 
+  const repli = (titre, corps) => `<div class="info-jour${infoOuvert ? ' ouvert' : ''}"><button type="button" class="info-repli" data-action="info-jour" aria-expanded="${infoOuvert}">${titre}<span aria-hidden="true">${infoOuvert ? '▾' : '▸'}</span></button>${infoOuvert ? corps : ''}</div>`;
   if (!estJourJ(jour) && !etat.repetition) {
-    h += `<div class="info-jour"><p>Nous ne sommes pas le ${esc(D.jours[jour].titre)} : les repères « maintenant » et « en retard » s'activeront le jour J.</p>
-      <button type="button" class="plein" data-action="repetition">Mode répétition</button></div>`;
+    h += repli(`📅 Pas encore le jour J · 🎭 Répétition`, `<p>Nous ne sommes pas le ${esc(D.jours[jour].titre)} : les repères « maintenant » et « en retard » s'activeront le jour J.</p>
+      <button type="button" class="plein" data-action="repetition">Mode répétition</button>`);
   } else if (etat.repetition) {
-    h += `<div class="info-jour"><p><strong>Mode répétition</strong> : l'appli fait comme si on était le ${esc(D.jours[jour].titre)}, à l'heure actuelle.</p>
-      <button type="button" data-action="repetition">Quitter la répétition</button></div>`;
+    h += repli(`🎭 Répétition en cours`, `<p><strong>Mode répétition</strong> : l'appli fait comme si on était le ${esc(D.jours[jour].titre)}, à l'heure actuelle.</p>
+      <button type="button" data-action="repetition">Quitter la répétition</button>`);
   }
 
   const actif = estJourJ(jour) || etat.repetition;
@@ -1119,6 +1124,7 @@ function rendreChrono() {
 
 /* ---------- Une étape de la chronologie : ligne compacte, ou carte dépliée ----------
    Dépliée : l'étape en cours, et celle que l'on a touchée (une seule à la fois). */
+let infoOuvert = false; // encadré « répétition » replié par défaut, non enregistré
 let deplieMain = null;     // id de l'étape dépliée à la main (non enregistré)
 let faitsOuverts = false;  // groupe « N étapes faites » déplié (non enregistré)
 function htmlEtape(e, st) {
@@ -1231,6 +1237,8 @@ $('#chrono').addEventListener('click', ev => {
     rendreViande();
   } else if (a === 'minuteur') {
     lancerMinuteur(btn.dataset.id, Number(btn.dataset.i));
+  } else if (a === 'info-jour') {
+    infoOuvert = !infoOuvert; rendreChrono();
   } else if (a === 'repetition') {
     etat.repetition = !etat.repetition;
     rendreChrono();
