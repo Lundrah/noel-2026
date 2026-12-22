@@ -518,6 +518,16 @@
   .badge.modifie { border: 1.5px dashed currentColor; background: var(--surface); }
   .badge.ajout { background: var(--accent); }
 
+  /* Coque fixe : seul <main> défile. La page elle-même ne défile jamais, donc la barre d'adresse
+     du téléphone ne bouge plus et les bandeaux du haut et du bas restent en place. */
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: 0; }
+  header { position: relative; flex: none; }
+  main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 0 max(14px, calc((100% - 760px) / 2)) 34px; }
+  nav { position: relative; flex: none; }
+  nav button:active { transform: none; }
+
   /* Bandeau : la plaque */
   header, :root.sans-deco header { background: var(--plaque); color: #fff; border: 0; padding: 11px 13px; }
   header::before { content: ""; position: absolute; inset: 5px; border: 2px solid rgba(255,255,255,.85); border-radius: 11px; pointer-events: none; }
@@ -1027,7 +1037,7 @@ function afficherOnglet(nom) {
   $$('main > section').forEach(s => { s.hidden = s.dataset.onglet !== nom; });
   $$('nav button[data-cible]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cible === nom)));
   appliquerDeco(true);
-  window.scrollTo(0, 0);
+  $('main').scrollTop = 0;
 }
 
 /* Couleur de la barre du navigateur (Android) = fond de la page affichée */
