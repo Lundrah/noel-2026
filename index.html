@@ -97,10 +97,10 @@
   /* ---------- Base : gros texte, lisible à un mètre ---------- */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; font-size: 93.75%; } /* 1rem = 15 px */
   body {
     margin: 0; background: var(--fond); color: var(--texte);
-    font: 21px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 20px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     padding-bottom: 96px; /* place pour la barre d'onglets */
   }
   h2 { font-size: 1.45rem; margin: 1.2rem 0 .6rem; padding-bottom: 6px; border-bottom: 4px solid var(--deco); }
@@ -170,7 +170,12 @@
   .loupe-plus b { position: absolute; left: .26em; top: .02em; font-size: .62em; font-weight: 900; color: var(--texte); line-height: 1; }
   nav button[aria-selected="true"] .loupe-plus b { color: var(--accent-texte); }
   button.large { width: 100%; margin: 4px 0 14px; font-size: 1.15rem; }
-  #champ-recherche { font: inherit; font-size: 1.3rem; min-height: 56px; width: 100%; padding: 6px 12px; box-sizing: border-box;
+  .zone-recherche { border: 2px solid var(--bord); border-radius: 14px; padding: 12px; margin: 0 0 14px; background: var(--fond); }
+  .zone-recherche > h3 { margin: 0 0 8px; }
+  .zone-recherche .discret { margin: 8px 0 0; }
+  .rech-ligne { display: flex; gap: 8px; }
+  .rech-ligne input { flex: 1; min-width: 0; }
+  .zone-recherche input { font: inherit; font-size: 1.3rem; min-height: 56px; width: 100%; padding: 6px 12px; box-sizing: border-box;
     border: 3px solid var(--accent); border-radius: 12px; background: var(--fond); color: var(--texte); }
   #resultats h3 { margin: 16px 0 6px; font-size: 1.05rem; color: var(--texte2); }
   button.resultat { display: block; width: 100%; text-align: left; margin: 0 0 8px; min-height: 56px; padding: 8px 12px;
@@ -178,8 +183,6 @@
   button.resultat .r-titre { display: block; font-size: 1.05rem; }
   button.resultat .r-extrait { display: block; font-weight: 400; font-size: .92rem; color: var(--texte2); margin-top: 2px; }
   button.resultat mark { background: var(--suivante-fond); color: var(--texte); border-radius: 3px; padding: 0 2px; }
-  a.bouton-web { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 14px 0 6px; padding: 8px 14px;
-    border: 3px solid var(--accent); border-radius: 12px; color: var(--accent); font-weight: 700; text-decoration: none; text-align: center; }
   .eclair { animation: eclair 2.4s ease-out; }
   @keyframes eclair { 0%, 40% { outline: 5px solid var(--deco); outline-offset: 2px; } 100% { outline: 5px solid transparent; outline-offset: 2px; } }
   .info-jour:not(.ouvert) { padding: 0; }
@@ -222,6 +225,9 @@
   .bouteille .temp { font-size: 1.25rem; font-weight: 800; }
   .bouteille .secours { margin-top: 4px; }
   .btn-gouter { width: 100%; margin-top: 8px; }
+  .btn-note { min-height: 48px; padding: 6px 14px; font-size: 1rem; border-width: 2px; }
+  .note-secours { margin-top: 8px; }
+  .note-secours p { margin: 4px 0; }
   .secours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
   .btn-secours { min-height: 48px; padding: 6px 14px; font-size: 1rem; border-style: dashed; text-align: left; margin-top: 8px; }
   .secours-ligne .btn-secours { margin-top: 0; border-style: solid; }
@@ -509,9 +515,14 @@
   <section id="onglet-cuissons" data-onglet="cuissons" hidden><h2>Cuissons</h2><p class="discret">D'après les emballages.</p><div id="cuissons"></div></section>
   <section id="onglet-recherche" data-onglet="recherche" hidden><h2>Chercher et ajouter</h2>
     <button type="button" class="plein large" id="btn-ajout">➕ Ajout de dernière minute</button>
-    <label class="champ"><span>🔍 Chercher une étape, un vin, une cuisson, une recette…</span>
-      <input type="search" id="champ-recherche" autocomplete="off" enterkeyhint="search" placeholder="Ex. : canard, Pauillac, 180, bûche"></label>
-    <div id="resultats" aria-live="polite"></div></section>
+    <div class="zone-recherche"><h3 id="titre-rech-appli">🔍 Dans l'appli</h3>
+      <input type="search" id="champ-recherche" aria-labelledby="titre-rech-appli" autocomplete="off" enterkeyhint="search" placeholder="canard, Pauillac, 180…">
+      <div id="resultats" aria-live="polite"></div></div>
+    <form class="zone-recherche" id="recherche-web" action="https://www.marmiton.org/recettes/recherche.aspx" method="get" target="_blank" rel="noopener noreferrer">
+      <h3 id="titre-rech-web">🌐 Recettes sur Marmiton</h3>
+      <div class="rech-ligne"><input type="search" name="aqt" aria-labelledby="titre-rech-web" autocomplete="off" enterkeyhint="search" placeholder="bûche chocolat…" required>
+        <button type="submit" class="plein">Chercher</button></div>
+      <p class="discret">Ouvre internet : seul le mot cherché est envoyé.</p></form></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
 
@@ -1003,6 +1014,43 @@ const secoursAjoute = id => sansSecours(id) ? etat.secoursAjoutes[id] : null;
 const secoursDe = id => { const a = secoursAjoute(id); return a ? a.nom : sansSecours(id) ? '' : D.bouteilles[id].secours; };
 const htmlSecoursAjoute = (a, pour) => `<strong>Secours${pour ? ` (${esc(pour)})` : ''} :</strong> ${esc(a.nom)}${a.temp ? ` · ${esc(a.temp)}` : ''} <span class="badge vin">ajouté</span>`;
 
+/* ---------- Note d'un secours : quand le servir (heure du service dans la Chrono, consigne du fichier) + note libre ----------
+   Les bouteilles d'un même service qui partagent le secours du fichier partagent aussi la note. */
+const notesSecoursOuvertes = new Set(); // non enregistré
+function bouteilleNote(id) {
+  if (sansSecours(id)) return id;
+  const s = D.services[id.slice(1, 3)].find(x => x.bouteilles.includes(id));
+  return s ? s.bouteilles.find(v => !sansSecours(v)) : id;
+}
+const cleNote = id => 'sec-' + bouteilleNote(id);
+function noteSecours(id) {
+  if (!secoursDe(id)) return '';
+  const cle = cleNote(id), j = id.slice(1, 3), note = etat.notes[cle], ouvert = notesSecoursOuvertes.has(cle);
+  let h = `<button type="button" class="btn-note" data-action="note-secours" data-vin="${esc(id)}" aria-expanded="${ouvert}">📝 Note${note ? ' ✓' : ''} <span aria-hidden="true">${ouvert ? '▾' : '▸'}</span></button>`;
+  if (!ouvert) return `<div class="note-secours">${h}</div>`;
+  const service = D.services[j].find(x => x.bouteilles.includes(id));
+  const vins = sansSecours(id) ? [id] : service.bouteilles.filter(v => !sansSecours(v));
+  const moment = etapesDuJour(j).find(e => e.repere && (e.vins || []).includes(id));
+  const auService = /\(au service/.test(D.bouteilles[id].secours) || (secoursAjoute(id) || {}).auService;
+  h += `<div class="details"><p><strong>Quand le servir :</strong> ${esc(service.service)} du ${esc(j)}${moment ? `, ${esc(moment.h)}` : ''}, si ${vins.length > 1 ? 'l\'une de ces bouteilles est passée' : 'cette bouteille est passée'} : ${vins.map(v => esc(D.bouteilles[v].nom)).join(' ; ')}.</p>
+    <p><strong>Quand l'ouvrir :</strong> ${auService ? 'au service' : '<span class="badge verifier">à vérifier</span> non indiqué dans le fichier'}</p>
+    <label class="champ"><span>Ma note</span><textarea data-note-secours="${esc(cle)}" rows="2" maxlength="500" placeholder="Ex. : le mettre au frais à 18h">${esc(note || '')}</textarea></label></div>`;
+  return `<div class="note-secours">${h}</div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-action="note-secours"]');
+  if (!b) return;
+  const id = b.dataset.vin, cle = cleNote(id);
+  if (notesSecoursOuvertes.has(cle)) notesSecoursOuvertes.delete(cle); else notesSecoursOuvertes.add(cle);
+  b.closest('.note-secours').outerHTML = noteSecours(id);
+});
+document.addEventListener('input', ev => {
+  const t = ev.target.closest('textarea[data-note-secours]');
+  if (!t) return;
+  if (t.value.trim()) etat.notes[t.dataset.noteSecours] = t.value; else delete etat.notes[t.dataset.noteSecours];
+  sauver();
+});
+
 /* ---------- Bloc vin dans une étape ---------- */
 function blocBouteille(id, complet) {
   const b = D.bouteilles[id];
@@ -1013,6 +1061,7 @@ function blocBouteille(id, complet) {
     if (b.secours !== '—') h += `<div class="secours"><strong>Secours :</strong> ${esc(b.secours)}</div>`;
     else if (secoursAjoute(id)) h += `<div class="secours">${htmlSecoursAjoute(secoursAjoute(id))}</div>`;
     if (b.secoursTempNote) h += `<div><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</div>`;
+    h += noteSecours(id);
     if (b.depannage) h += `<div><strong>Dépannage (en cave) :</strong> ${esc(b.depannage)}</div>`;
   }
   h += badgeVerdict(id) + boutonGouter(id);
@@ -1041,10 +1090,12 @@ function rendreVins() {
       <tr><th scope="row">Avant de servir</th><td>${esc(s.avant)}</td></tr>
       ${s.secours === '—' ? '' : `<tr><th scope="row">Secours</th><td>${esc(s.secours)}</td></tr>`}
     </tbody></table>`;
+    const avecFichier = s.bouteilles.find(id => !sansSecours(id));
+    if (avecFichier) h += noteSecours(avecFichier);
     for (const id of s.bouteilles.filter(sansSecours)) {
       const a = secoursAjoute(id), nom = D.bouteilles[id].nom, precis = s.bouteilles.length > 1;
       h += a
-        ? `<div class="secours-ligne"><span>${htmlSecoursAjoute(a, precis ? nom : '')}</span><button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}" aria-label="Changer le secours : ${esc(nom)}">✏️</button></div>`
+        ? `<div class="secours-ligne"><span>${htmlSecoursAjoute(a, precis ? nom : '')}</span><button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}" aria-label="Changer le secours : ${esc(nom)}">✏️</button></div>${noteSecours(id)}`
         : `<button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}">＋ secours${precis ? ` : ${esc(nom)}` : ''}</button>`;
     }
     for (const id of s.bouteilles) {
@@ -1086,6 +1137,7 @@ function ouvrirFenetre(id, vue = 'question') {
     if (aj) h += aj.temp ? `<div class="grande-temp">${esc(aj.temp)}</div>` : '<p><span class="badge verifier">à vérifier</span> Température du secours non indiquée dans le fichier</p>';
     if (b.secoursTemp) h += `<div class="grande-temp">${esc(b.secoursTemp)}</div>`;
     if (b.secoursTempNote) h += `<p><span class="badge verifier">à vérifier</span> ${esc(b.secoursTempNote)}</p>`;
+    h += noteSecours(id);
     if (b.depannage) h += `<p><strong>Dépannage (en cave) :</strong></p><div class="grand-secours">${esc(b.depannage)}</div>`;
     if (sansSecours(id) && !aj) h += `<button type="button" class="btn-secours" data-action="secours" data-vin="${esc(id)}">＋ choisir un secours</button>`;
   }
@@ -1101,7 +1153,7 @@ function ouvrirFenetre(id, vue = 'question') {
 let choixSecours = [];
 function candidatsSecours(id) {
   const jour = id.slice(1, 3), couleur = COULEUR_VIN[id], l = [];
-  const ajouter = (groupe, nom, info, temp) => { if (!l.some(x => x.nom === nom)) l.push({ groupe, nom, info, temp }); };
+  const ajouter = (groupe, nom, info, temp, auService = false) => { if (!l.some(x => x.nom === nom)) l.push({ groupe, nom, info, temp, auService }); };
   D.enCave.forEach((t, i) => {
     if (COULEUR_CAVE[i] !== couleur) return;
     const [nom, ...reste] = t.split(' : ');
@@ -1109,7 +1161,7 @@ function candidatsSecours(id) {
   });
   for (const [v, b] of Object.entries(D.bouteilles)) { // « A, puis B (au service, 8–10 °C) » : deux vins
     const m = COULEUR_VIN[v] === couleur && b.secours.match(/^(.+), puis (.+) \((au service), (.+)\)$/);
-    if (m) [m[1], m[2]].forEach(nom => ajouter('Déjà prévus en secours', nom, `secours de l'entrée du ${v.slice(1, 3)} · ${m[3]}`, m[4]));
+    if (m) [m[1], m[2]].forEach(nom => ajouter('Déjà prévus en secours', nom, `secours de l'entrée du ${v.slice(1, 3)} · ${m[3]}`, m[4], true));
   }
   for (const [v, b] of Object.entries(D.bouteilles)) {
     if (COULEUR_VIN[v] === couleur && v.slice(1, 3) !== jour) ajouter("Prévus l'autre jour", b.nom, `à servir le ${v.slice(1, 3)}`, b.temp);
@@ -1166,7 +1218,7 @@ $('#fenetre').addEventListener('click', ev => {
   else if (a === 'ajout-enreg') enregistrerAjout();
   else if (a === 'ajout-suppr') supprimerAjout();
   else if (a === 'ajout-annuler') fermerFenetre();
-  else if (a === 'secours-choix') { const c = choixSecours[Number(btn.dataset.i)]; enregistrerSecours({ nom: c.nom, temp: c.temp }); }
+  else if (a === 'secours-choix') { const c = choixSecours[Number(btn.dataset.i)]; enregistrerSecours({ nom: c.nom, temp: c.temp, ...(c.auService ? { auService: true } : {}) }); }
   else if (a === 'secours-libre') { const nom = $('#secours-libre').value.trim(); if (nom) enregistrerSecours({ nom, temp: null }); else $('#secours-libre').focus(); }
   else if (a === 'secours-retirer') enregistrerSecours(null);
 });
@@ -1318,7 +1370,7 @@ $('#chrono').addEventListener('input', ev => {
   minuterieNote = setTimeout(sauver, 400);
 });
 $('#chrono').addEventListener('focusout', ev => { if (ev.target.matches('textarea[data-note]')) { sauver(); rendreChrono(); } });
-const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea'));
+const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea, #vins textarea'));
 
 function allerAMaintenant() {
   const m = $('#maintenant');
@@ -1806,7 +1858,7 @@ function battement() {
   if (tic % 45 === 0) passagePereNoel();
 }
 
-/* ---------- Recherche dans toute l'appli (rien n'est envoyé sur internet, sauf le bouton Marmiton) ---------- */
+/* ---------- Recherche dans toute l'appli (rien n'est envoyé sur internet ; la zone Marmiton est un simple formulaire à part) ---------- */
 const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function textesDe(x) { // tous les textes d'une recette (titres, tableaux, listes)
   if (x == null) return [];
@@ -1825,7 +1877,7 @@ function indexRecherche() {
         plus: [rec.length ? '📖 recette' : '', etat.notes[e.id] ? '📝 note' : '', vins.length ? '🍷 ' + vins.join(', ') : ''] });
     }
     D.services[j].forEach((s, i) => l.push({ groupe: 'Vins', icone: '🍷', titre: `${s.service} : ${s.vin}`, jour: j,
-      champs: [s.service, s.vin, s.temp, s.avant, ...s.bouteilles.map(id => D.bouteilles[id].nom), ...s.bouteilles.map(id => secoursDe(id))],
+      champs: [s.service, s.vin, s.temp, s.avant, ...s.bouteilles.map(id => D.bouteilles[id].nom), ...s.bouteilles.map(id => secoursDe(id)), ...s.bouteilles.map(id => etat.notes[cleNote(id)] || '')],
       plus: [s.temp, s.bouteilles.some(secoursDe) ? 'secours : ' + [...new Set(s.bouteilles.map(secoursDe).filter(Boolean))].join(' ; ') : ''],
       aller: () => allerA('vins', j, 'vins-' + j + '-' + i) }));
   }
@@ -1853,7 +1905,7 @@ function rendreRecherche() {
   const mots = sansAccent(brut).split(/\s+/).filter(m => m.length >= 2);
   if (!mots.length) {
     resultatsCourants = [];
-    $('#resultats').innerHTML = '<p class="discret">Tapez au moins 2 lettres. La recherche porte sur les 2 jours.</p>';
+    $('#resultats').innerHTML = '';
     return;
   }
   resultatsCourants = indexRecherche().filter(r => { const t = sansAccent(r.champs.join(' ')); return mots.every(m => t.includes(m)); });
@@ -1866,9 +1918,6 @@ function rendreRecherche() {
     h += `<button type="button" class="resultat" data-r="${i}"><span class="r-titre">${r.icone} ${surligner(r.titre, mots)}</span>${extrait ? `<span class="r-extrait">${esc(extrait)}</span>` : ''}</button>`;
   });
   if (resultatsCourants.length > 60) h += `<p class="discret">${resultatsCourants.length - 60} autres résultats : précisez la recherche.</p>`;
-  const url = 'https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(brut);
-  h += `<a class="bouton-web" href="${esc(url)}" target="_blank" rel="noopener noreferrer">🌐 Chercher « ${esc(brut)} » sur Marmiton</a>
-    <p class="discret">Ce bouton ouvre internet : seul le mot cherché est envoyé à Marmiton.</p>`;
   $('#resultats').innerHTML = h;
 }
 function eclairer(el) {
