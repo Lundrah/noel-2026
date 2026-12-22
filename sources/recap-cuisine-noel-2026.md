@@ -3,7 +3,7 @@
 Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RXNcX4QnLypZBFC7GzDE5r) · Affiches frigo : [Affiches cuisine – 24 et 25 décembre](https://claude.ai/artifact/Mv9atpeLEBi5RfFCejXAQK) · Vins : `recap-vins-noel-2026.md`
 
 ## Principes
-- Les plats longs finissent tôt : gigot sorti avant l'apéro, gratin du 25 cuit le 24 au matin, canard du 25 précuit à basse température avant l'apéro.
+- Les plats longs finissent tôt : gigot sorti avant l'apéro, gratin du 25 cuit le 24 au matin, canard du 25 cuit en une seule fois à partir de 13h30.
 - Mini-fours : toujours encore surgelés, jamais décongelés. Deux vagues d'apéro, la plus basse température d'abord, puis on monte.
 - Viande cuite : jamais plus de 2 h hors du four.
 - Plat en verre (gigot) : jamais froid dans un four chaud, jamais sur le feu, liquide chaud seulement, posé sur bois ou torchon sec.
@@ -15,7 +15,7 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 10h15 | Pain surprise du congélateur au frigo (8 h) |
 | 10h15 | Pommes de terre du gratin précuites à l'eau |
 | 11h00 | Gratin du 25 au four, 170 °C, 1h15 (puis frigo) |
-| 11h15 | Cocktails : bases du Rubis et du Flocon pour le 24 et le 25, au frigo |
+| 11h15 | Cocktails : bases du Rubis et du Flocon, une recette pour le 24 et le 25, au frigo |
 | 12h00 | Gigot (sans le dorer) dans le plat en verre + légumes, 2 couches d'alu |
 | 12h15 | Sortir le gratin (puis frigo) ; four ouvert pour qu'il refroidisse avant le plat en verre |
 | 12h30 | Gigot 140 °C, 7 h (arroser à 14h30, 16h30, 18h30) |
@@ -39,20 +39,20 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | Heure | À faire |
 |---|---|
 | 9h00 | Velouté de potiron ; verrines avocat et toasts de foie gras au frigo |
-| 9h15 | Sortir le canard du frigo, sonde au cœur |
-| 10h15 | Canard 90 °C, cuisson lente 1h30–1h45 |
 | 11h30 | Sortir le gratin du frigo |
-| 11h55 | Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 170 °C |
+| 11h55 | Four à 170 °C |
 | 12h10 | Vague 1, 170 °C : mini-quiches 15 min |
 | 12h10 | Vague 1, 170 °C : 48 escargots de Bourgogne, 12–15 min (gros sel) |
 | 12h25 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
 | 12h30 | Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac |
+| 12h30 | Sortir le canard du frigo, sonde au cœur |
 | 12h35 | Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
 | 12h50 | Four à 180 °C |
 | 13h20 | Pain à l'ail à la poêle |
-| 13h30 | Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée |
+| 13h30 | Canard cru, jusqu'à 57–60 °C à cœur + gratin sous alu, 180 °C ; entrée |
 | 13h45 | Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet |
-| 13h55 | Sortir le canard, sous alu ; 14h10 poêlée de champignons |
+| 14h10 | poêlée de champignons |
+| ~14h15 | Sortir le canard dès 57–60 °C à cœur, sous alu |
 | 14h20 | Fagots surgelés + 4 c. à soupe d'eau par boîte, 180 °C, 20 min, à retourner à 10 min ; alu du gratin retiré |
 | 14h30 | Dorer la peau du canard à la poêle, 3–4 min |
 | 14h45 | Plat ; 15h15 ouvrir Saint-Nicolas et Bourgueil ; ~15h45 fromage puis bûche et bulles |

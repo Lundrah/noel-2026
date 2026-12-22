@@ -454,7 +454,7 @@
   .frise .tete .heure { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; color: var(--texte); white-space: nowrap; min-width: 3.1em; }
   .frise .tete .titre {
     font-size: 1rem; font-weight: 600; color: var(--texte); overflow-wrap: anywhere; line-height: 1.3;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    display: block; /* titre toujours en entier : un plat coupé passe inaperçu */
   }
   .frise .etape.deplie .tete .titre, .frise .etape.encours .tete .titre { -webkit-line-clamp: unset; display: block; }
   .frise .tete .badges { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
@@ -769,7 +769,7 @@
         {"id": "24-1015", "h": "10h15", "txt": "Pain surprise du congélateur au frigo (8 h)", "min": [["8 h", 480]]},
         {"id": "24-1016", "h": "10h15", "txt": "Pommes de terre du gratin précuites à l'eau", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin"},
         {"id": "24-0900", "h": "11h00", "txt": "Gratin du 25 au four, 170 °C, 1h15 (puis frigo)", "min": [["1h15", 75]], "prog": "Convection naturelle"},
-        {"id": "24-1115", "h": "11h15", "txt": "Cocktails : bases du Rubis et du Flocon pour le 24 et le 25, au frigo", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin", "aVerifier": "Quantités : la recette est pour 14 verres de chaque, et ces bases servent deux apéritifs"},
+        {"id": "24-1115", "h": "11h15", "txt": "Cocktails : bases du Rubis et du Flocon, une recette pour le 24 et le 25, au frigo", "derive": "Ajouté à votre demande ; heure proposée, à déplacer si besoin"},
         {"id": "24-1130", "h": "12h00", "txt": "Gigot (sans le dorer) dans le plat en verre + légumes, 2 couches d'alu", "securite": "verre"},
         {"id": "24-1215", "h": "12h15", "txt": "Sortir le gratin (puis frigo) ; four ouvert pour qu'il refroidisse avant le plat en verre", "securite": "verre"},
         {"id": "24-1200", "h": "12h30", "txt": "Gigot 140 °C, 7 h (arroser à 14h30, 16h30, 18h30)", "min": [["7 h", 420]], "securite": "verre", "prog": "Convection naturelle", "conseil": "Pas de préchauffage : le plat est en verre."},
@@ -783,7 +783,7 @@
         {"id": "24-1830", "h": "19h00", "txt": "Carafer le Pauillac Plantey", "vins": ["v24-pauillac"]},
         {"id": "24-1900", "h": "19h30", "txt": "Sortir le gigot (alu + torchon), four à 180 °C ; foie gras et pain surprise sortis ; Vif d'or et Choixpeau au frigo (3 h)", "min": [["3 h", 180]], "viande": {"action": "sort", "quoi": "gigot"}},
         {"id": "24-1910", "h": "19h40", "txt": "Vague 1, 180 °C : Saint-Jacques + escargots à croquer, 10–12 min", "min": [["10 min", 10], ["12 min", 12]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Escargots : prêts quand le beurre grésille, à manger cuits à cœur uniquement."},
-        {"id": "24-1955c", "h": "19h55", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif"},
+        {"id": "24-1955c", "h": "19h55", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif", "conseil": "Garder d'abord au frigo la part du 25, sans eau gazeuse."},
         {"id": "24-1930", "h": "20h00", "txt": "Apéritif", "repere": true, "derive": "Repère de l'en-tête : « apéritif 20h00 »"},
         {"id": "24-1935", "h": "20h05", "txt": "Vague 2, 180 °C : 30 mini-feuilletés 12–18 min", "min": [["12 min", 12], ["18 min", 18]], "securite": "surgele", "prog": "Air pulsé 4D"},
         {"id": "24-1942c", "h": "20h12", "txt": "croques chèvre-thym ajoutés à 20h12, 11–12 min", "min": [["11 min", 11], ["12 min", 12]], "derive": "Issu de la ligne 20h05", "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Trop pâles : passer à 200 °C pour les 2 dernières minutes."},
@@ -806,22 +806,21 @@
       "buveurs": "11 buveurs",
       "etapes": [
         {"id": "25-0900", "h": "9h00", "txt": "Velouté de potiron ; verrines avocat et toasts de foie gras au frigo"},
-        {"id": "25-0915", "h": "9h15", "txt": "Sortir le canard du frigo, sonde au cœur"},
-        {"id": "25-1015", "h": "10h15", "txt": "Canard 90 °C, cuisson lente 1h30–1h45", "min": [["1h30", 90], ["1h45", 105]], "prog": "Cuisson basse température"},
         {"id": "25-1130", "h": "11h30", "txt": "Sortir le gratin du frigo"},
-        {"id": "25-1155", "h": "11h55", "txt": "Sortir le canard (52–54 °C à cœur), alu + torchon ; four à 170 °C", "viande": {"action": "sort", "quoi": "canard"}, "aVerifier": "Canard : avec ces horaires, 2h25 hors du four au total, au-delà de la limite de 2 h. À revoir avant le 25"},
+        {"id": "25-1155", "h": "11h55", "txt": "Four à 170 °C", "prog": "Air pulsé 4D"},
         {"id": "25-1205", "h": "12h05", "txt": "Sapin de Noël Pesto, 170 °C, 25–28 min", "min": [["25 min", 25], ["28 min", 28]], "derive": "Ajouté à votre demande, pour l'apéritif de 12h30", "prog": "Air pulsé 4D"},
         {"id": "25-1210", "h": "12h10", "txt": "Vague 1, 170 °C : mini-quiches 15 min", "min": [["15 min", 15]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Regarder dès 12 min."},
         {"id": "25-1210e", "h": "12h10", "txt": "Vague 1, 170 °C : 48 escargots de Bourgogne, 12–15 min (gros sel)", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Prêts quand le beurre grésille, à manger cuits à cœur uniquement."},
         {"id": "25-1225", "h": "12h25", "txt": "Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations", "derive": "Ajouté à votre demande, 5 min avant l'apéritif"},
         {"id": "25-1230", "h": "12h30", "txt": "Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
+        {"id": "25-0915", "h": "12h30", "txt": "Sortir le canard du frigo, sonde au cœur", "derive": "1 h avant le four, comme dans votre fichier"},
         {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte", "prog": "Air pulsé 4D"},
         {"id": "25-1250", "h": "12h50", "txt": "Four à 180 °C"},
         {"id": "25-1320", "h": "13h20", "txt": "Pain à l'ail à la poêle"},
-        {"id": "25-1330", "h": "13h30", "txt": "Canard 20–25 min (57–60 °C) + gratin sous alu, 180 °C ; entrée", "min": [["20 min", 20], ["25 min", 25]], "repere": true, "viande": {"action": "rentre", "quoi": "canard"}, "vins": ["v25-layon", "v25-gaillac"], "prog": "Air pulsé 4D", "conseil": "Canard rosé (57–60 °C) : pour une femme enceinte, un jeune enfant ou une personne fragile, cuire sa part à 74 °C à cœur."},
+        {"id": "25-1330", "h": "13h30", "txt": "Canard cru, jusqu'à 57–60 °C à cœur + gratin sous alu, 180 °C ; entrée", "repere": true, "vins": ["v25-layon", "v25-gaillac"], "prog": "Air pulsé 4D", "conseil": "Canard rosé (57–60 °C) : pour une femme enceinte, un jeune enfant ou une personne fragile, cuire sa part à 74 °C à cœur."},
         {"id": "25-1345", "h": "13h45", "txt": "Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet", "vins": ["v25-florac", "v25-hautnouchet"]},
-        {"id": "25-1355", "h": "13h55", "txt": "Sortir le canard, sous alu", "viande": {"action": "sort", "quoi": "canard"}},
-        {"id": "25-1410", "h": "14h10", "txt": "poêlée de champignons", "derive": "Issu de la ligne 13h55"},
+        {"id": "25-1410", "h": "14h10", "txt": "poêlée de champignons", "derive": "Issu de l'ancienne ligne 13h55"},
+        {"id": "25-1355", "h": "~14h15", "txt": "Sortir le canard dès 57–60 °C à cœur, sous alu", "aVerifier": "Durée de cuisson à lire sur l'étiquette du rôti. C'est la sonde qui décide : regarder dès 14h00", "viande": {"action": "sort", "quoi": "canard"}},
         {"id": "25-1420", "h": "14h20", "txt": "Fagots surgelés + 4 c. à soupe d'eau par boîte, 180 °C, 20 min, à retourner à 10 min ; alu du gratin retiré", "min": [["10 min", 10], ["20 min", 20]], "securite": "surgele", "prog": "Air pulsé 4D", "conseil": "Gratin pas assez doré : 3 à 5 min en Gril air pulsé à 200 °C, en surveillant."},
         {"id": "25-1430", "h": "14h30", "txt": "Dorer la peau du canard à la poêle, 3–4 min", "min": [["3 min", 3], ["4 min", 4]]},
         {"id": "25-1445", "h": "14h45", "txt": "Plat", "repere": true, "vins": ["v25-florac", "v25-hautnouchet"]},
@@ -891,7 +890,7 @@
   ],
 
   "principesCuisine": [
-    "Les plats longs finissent tôt : gigot sorti avant l'apéro, gratin du 25 cuit le 24 au matin, canard du 25 précuit à basse température avant l'apéro.",
+    "Les plats longs finissent tôt : gigot sorti avant l'apéro, gratin du 25 cuit le 24 au matin, canard du 25 cuit en une seule fois à partir de 13h30.",
     "Mini-fours : toujours encore surgelés, jamais décongelés. Deux vagues d'apéro, la plus basse température d'abord, puis on monte.",
     "Viande cuite : jamais plus de 2 h hors du four.",
     "Plat en verre (gigot) : jamais froid dans un four chaud, jamais sur le feu, liquide chaud seulement, posé sur bois ou torchon sec.",
@@ -2017,12 +2016,11 @@ const FOUR = {
     { de: '24-2040', t: 200, txt: 'Pommes de terre' }
   ],
   '25': [
-    { de: '25-1015', a: '25-1155', t: 90, txt: 'Canard, cuisson lente' },
     { de: '25-1205', t: 170, txt: 'Sapin de Noël Pesto' },
     { de: '25-1210', t: 170, txt: 'Vague 1 : mini-quiches' },
     { de: '25-1210e', t: 170, txt: 'Vague 1 : escargots de Bourgogne' },
     { de: '25-1235', t: 190, txt: 'Vague 2 : mini-feuilletés saucisse et canard-oignon' },
-    { de: '25-1330', a: '25-1355', t: 180, txt: 'Canard' },
+    { de: '25-1330', a: '25-1355', t: 180, txt: 'Canard, fin selon la sonde' },
     { de: '25-1330', a: '25-1445', t: 180, txt: 'Gratin' },
     { de: '25-1420', t: 180, txt: 'Fagots' }
   ]

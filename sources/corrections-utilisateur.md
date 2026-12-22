@@ -64,3 +64,10 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 - Changements : mini-feuilletés 200 → 180 °C ; croques 200 → 180 °C et 9–10 → 11–12 min ; sapin 180 → 170 °C et 25 → 25–28 min ; mini-quiches et escargots de Bourgogne 180 → 170 °C ; mini-feuilletés du 25 210 → 190 °C ; fagots à retourner à 10 min.
 - Les valeurs des emballages restent affichées dans la fiche Cuissons.
 - À revoir : canard, 2h25 hors du four au total (11h55 – 13h30 puis 13h55 – 14h45), au-delà de la limite de 2 h.
+
+## 22 décembre 2026 – Canard en une seule cuisson, cocktails
+
+- Choix de l'utilisateur : une seule cuisson, pour ne plus dépasser 2 h hors du four. Le canard est un « Rôti de canard donc magret assemblée avec foie gras au milieu ».
+- Supprimés le 25 : 9h15 (sortie du frigo), 10h15 (cuisson lente à 90 °C), 11h55 (sortie du canard ; il reste « Four à 170 °C »).
+- Nouveaux : 12h30 sortie du frigo (1 h avant le four, comme avant) ; 13h30 canard cru à 180 °C avec le gratin, jusqu'à 57–60 °C à cœur ; ~14h15 sortie, heure estimée, badge « à vérifier » : la sonde décide.
+- Cocktails : une seule recette pour les deux apéritifs (choix de l'utilisateur).
