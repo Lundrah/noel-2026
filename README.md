@@ -75,6 +75,11 @@ Depuis https://lundrah.github.io/noel-2026/ : menu du navigateur, puis « Instal
 Bouton « 👩‍🍳 Mode cuisine » dans la Chrono : une seule étape en très gros, ses minuteurs, l'étape d'après et un grand bouton « ✓ Fait ».
 Il suit l'heure ; les flèches servent à regarder les autres étapes, et « en retard : voir » les reprend une par une.
 
+## Bilan du repas
+
+Dans l'onglet Plus, après le repas : 👍 / 👎, trop / juste / pas assez et une note pour chaque plat et chaque vin du jour.
+« Copier le bilan des deux jours » met le tout en texte dans le presse-papiers. « Réinitialiser le jour » conserve le bilan.
+
 ## Qui fait quoi
 
 Bouton « 👥 Qui fait quoi » dans la Chrono : saisir les prénoms, puis toucher un prénom sous chaque étape (plusieurs possibles).

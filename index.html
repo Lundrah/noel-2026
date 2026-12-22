@@ -653,6 +653,9 @@
   #filtre-qui button { flex: none; min-height: 48px; padding: 4px 14px; }
   .choix-qui, .noms-qui { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
   .choix-qui button, .noms-qui button { min-height: 48px; padding: 4px 14px; }
+  .carte.bilan { padding: 12px; }
+  .bilan .choix-qui button { flex: 1 1 auto; border-width: 2px; }
+  .bilan .choix-qui button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); }
   #form-qui { display: flex; gap: 8px; align-items: flex-end; } #form-qui .champ { flex: 1; min-width: 0; margin: 8px 0; } #form-qui button { min-height: 56px; margin: 8px 0; }
   #nom-qui { font: inherit; font-size: 1.4rem; min-height: 56px; width: 100%; padding: 4px 12px; background: var(--surface); color: var(--texte); border: 2px solid var(--bord); border-radius: 10px; }
   .ligne-qui { border-top: 1px solid var(--bord); padding: 10px 0 4px; } .ligne-qui p { margin: 0; }
@@ -1080,6 +1083,7 @@ const etat = {
   minuteurs: [],       // { id, etapeId, libelle, duree (min), fin (horodatage) }
   finsViande: {},      // id de l'étape « sortir » -> horodatage du bouton « Rentré / servi »
   viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
+  bilan: {},           // plat ou vin -> { a: 1 | -1, q: 'trop' | 'juste' | 'peu', n: note }
   checklist: {},       // id de la ligne -> true (commune aux deux jours)
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
   textesModif: {},     // id d'étape -> titre modifié sur le téléphone
@@ -1095,7 +1099,7 @@ const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['textesModif', 'personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const A_SAUVER = ['textesModif', 'personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -1624,7 +1628,7 @@ $('#chrono').addEventListener('input', ev => {
   minuterieNote = setTimeout(sauver, 400);
 });
 $('#chrono').addEventListener('focusout', ev => { if (ev.target.matches('textarea[data-note]')) { sauver(); rendreChrono(); } });
-const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea, #vins textarea'));
+const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea, #vins textarea, #plus textarea'));
 
 function allerAMaintenant() {
   const m = $('#maintenant');
@@ -2092,6 +2096,81 @@ function htmlSecurite() {
   return h;
 }
 
+/* ---------- Bilan du repas (dans Plus) ----------
+   Un avis par plat et par vin, à remplir après le repas. Les noms viennent des étapes. */
+const PLATS_BILAN = {
+  '24': ['Pain surprise', 'Foie gras', 'Toasts saumon', 'Endives avec petites sauces', 'Saint-Jacques', 'Escargots à croquer', 'Mini-feuilletés', 'Croques chèvre-thym', 'Cocktails Rubis et Flocon', 'Soupe', 'Gigot', 'Pommes de terre', 'Fromage', "Vif d'or et Choixpeau"],
+  '25': ['Sapin de Noël Pesto', 'Mini-quiches', 'Escargots de Bourgogne', 'Mini-feuilletés saucisse', 'Mini-feuilletés canard-oignon', 'Verrines avocat', 'Verrines à la betterave', 'Toasts de foie gras', "Pain à l'ail", 'Cocktails Rubis et Flocon', 'Velouté de potiron', 'Rôtis de canard', 'Gratin', 'Fagots de haricots verts', 'Poêlée de champignons', 'Fromage', 'Bûche'],
+};
+const QUANTITES = { trop: 'Trop', juste: 'Juste', peu: 'Pas assez' };
+let bilanOuvert = false; // non enregistré
+const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+function lignesBilan(j) {
+  return [
+    ...PLATS_BILAN[j].map(nom => ({ cle: `${j}-${slug(nom)}`, nom, type: 'Plats' })),
+    ...Object.keys(D.bouteilles).filter(id => id.startsWith(`v${j}-`)).map(id => ({ cle: id, nom: D.bouteilles[id].nom, type: 'Vins', passee: etat.verdicts[id] === 'passee' })),
+    { cle: `${j}-general`, nom: 'Remarque générale', type: 'Général' },
+  ];
+}
+function texteBilan(x) {
+  const b = etat.bilan[x.cle] || {};
+  return [b.a === 1 ? (x.type === 'Vins' ? '👍 à racheter' : '👍 à refaire') : b.a === -1 ? '👎 à changer' : '', b.q ? QUANTITES[b.q] : '', x.passee ? 'bouteille passée' : '', (b.n || '').trim()].filter(Boolean).join(' · ');
+}
+function ligneBilan(x) {
+  const b = etat.bilan[x.cle] || {};
+  const bouton = (champ, v, txt) => `<button type="button" data-action="bilan-choix" data-champ="${champ}" data-v="${v}" aria-pressed="${b[champ] === v}">${txt}</button>`;
+  return `<div class="carte bilan" data-cle="${esc(x.cle)}" role="group" aria-label="${esc(x.nom)}"><strong>${x.type === 'Vins' ? '🍷 ' : ''}${esc(x.nom)}</strong>${x.passee ? ' <span class="badge verifier">passée</span>' : ''}
+    ${x.type === 'Général' ? '' : `<div class="choix-qui">${bouton('a', 1, x.type === 'Vins' ? '👍 À racheter' : '👍 À refaire')}${bouton('a', -1, '👎 À changer')}</div>
+    <div class="choix-qui">${Object.entries(QUANTITES).map(([k, t]) => bouton('q', k, t)).join('')}</div>`}
+    <label class="champ"><span>Note</span><textarea data-bilan-note rows="${x.type === 'Général' ? 3 : 1}" maxlength="500">${esc(b.n || '')}</textarea></label></div>`;
+}
+function htmlBilan() {
+  const l = lignesBilan(etat.jour), faits = l.filter(x => etat.bilan[x.cle]).length;
+  let h = `<h3 id="plus-bilan">Bilan du repas</h3><button type="button" data-action="bilan-ouvrir" aria-expanded="${bilanOuvert}">📋 ${bilanOuvert ? 'Refermer le bilan' : `Bilan du ${esc(D.jours[etat.jour].titre)}`}${faits ? ` · ${faits} avis` : ''}</button>`;
+  if (!bilanOuvert) return h + '<p class="discret">À remplir après le repas : ce qui a plu, les quantités, les vins à racheter.</p>';
+  for (const type of ['Plats', 'Vins', 'Général']) h += (type === 'Général' ? '' : `<h4>${type}</h4>`) + l.filter(x => x.type === type).map(ligneBilan).join('');
+  return h + '<button type="button" class="plein" data-action="bilan-copier">📄 Copier le bilan des deux jours</button><p id="bilan-copie" class="discret" role="status"></p>';
+}
+function rangerBilan(cle, champ, v) {
+  const b = { ...(etat.bilan[cle] || {}) };
+  if (v === undefined || v === '') delete b[champ]; else b[champ] = v;
+  if (Object.keys(b).length) etat.bilan[cle] = b; else delete etat.bilan[cle];
+  sauver();
+}
+function bilanEnTexte() {
+  return ['24', '25'].map(j => {
+    const l = lignesBilan(j).filter(x => etat.bilan[x.cle]);
+    return `Bilan du ${D.jours[j].titre} ${ANNEE}\n` + (l.length ? l.map(x => `- ${x.nom} : ${texteBilan(x)}`).join('\n') : '- (rien de noté)');
+  }).join('\n\n');
+}
+async function copierTexte(t) {
+  // Le presse-papiers moderne n'existe qu'en https : sur le LXC (http), on passe par l'ancienne méthode
+  try { if (navigator.clipboard && isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) { /* on essaie l'autre */ }
+  const z = document.createElement('textarea');
+  z.value = t; z.setAttribute('readonly', ''); z.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.appendChild(z); z.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  z.remove();
+  return ok;
+}
+async function actionBilan(btn) {
+  const a = btn.dataset.action;
+  if (a === 'bilan-ouvrir') { bilanOuvert = !bilanOuvert; rendrePlus(); $('#plus-bilan').scrollIntoView(); return; }
+  if (a === 'bilan-copier') {
+    const ok = await copierTexte(bilanEnTexte());
+    $('#bilan-copie').textContent = ok ? '✅ Copié : collez-le dans un message ou une note.' : 'La copie est bloquée par ce navigateur.';
+    return;
+  }
+  const carte = btn.closest('.bilan'), { champ } = btn.dataset, v = champ === 'a' ? Number(btn.dataset.v) : btn.dataset.v;
+  const actuel = (etat.bilan[carte.dataset.cle] || {})[champ];
+  rangerBilan(carte.dataset.cle, champ, actuel === v ? undefined : v);
+  $$(`[data-champ="${champ}"]`, carte).forEach(x => x.setAttribute('aria-pressed', String(x === btn && actuel !== v)));
+}
+$('#plus').addEventListener('input', ev => {
+  if (ev.target.matches('[data-bilan-note]')) rangerBilan(ev.target.closest('.bilan').dataset.cle, 'n', ev.target.value.trim() ? ev.target.value : '');
+});
+
 /* ---------- Onglet Plus ---------- */
 function rendrePlus() {
   let h = htmlSecurite();
@@ -2106,6 +2185,7 @@ function rendrePlus() {
       h += `<div class="coche-ligne ${fait ? 'fait' : ''}"><button type="button" class="case" data-action="check" data-id="${c.id}" aria-pressed="${fait}" aria-label="Cocher : ${esc(c.txt)}">${fait ? '✓' : ''}</button><span class="t">${esc(c.txt)}</span></div>`;
     }
   }
+  h += htmlBilan();
   h += `<h3>Décorations</h3><button type="button" data-action="deco" aria-pressed="${etat.deco}">${etat.deco ? '❄️ Décorations et neige : oui' : '🚫 Décorations et neige : non'}</button>`;
   if (etat.deco) {
     const d = DECORS[momentDeco()];
@@ -2120,7 +2200,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les titres, heures et durées modifiés et les ajouts de ce jour.</p>`;
+    <p class="discret">Le bilan, les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les titres, heures et durées modifiés et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
   majInstallation();
@@ -2128,6 +2208,7 @@ function rendrePlus() {
 $('#plus').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
   if (!btn) return;
+  if (btn.dataset.action.startsWith('bilan')) { actionBilan(btn); return; }
   if (btn.dataset.action === 'deco') { etat.deco = !etat.deco; appliquerDeco(true); rendrePlus(); sauver(); return; }
   if (btn.dataset.action === 'deco-moment') { etat.decoMoment = btn.dataset.m; appliquerDeco(true); rendrePlus(); sauver(); return; }
   if (btn.dataset.action === 'deco-hasard') { appliquerDeco(true); return; }
@@ -2219,6 +2300,7 @@ function indexRecherche() {
   D.principesCuisine.forEach(t => l.push({ groupe: 'Plus', icone: '⚠️', titre: t, champs: [t], plus: [], aller: () => allerA('plus', null, 'plus-securite') }));
   D.enAvance.forEach(x => l.push({ groupe: 'Plus', icone: '⏩', titre: (x.titre ? x.titre + ' : ' : '') + x.texte, champs: [x.titre, x.texte, 'en avance'], plus: [], aller: () => allerA('plus', null, 'plus-avance') }));
   D.enCave.forEach(t => l.push({ groupe: 'Plus', icone: '🍾', titre: t, champs: [t, 'en cave'], plus: [], aller: () => allerA('plus', null, 'plus-cave') }));
+  for (const j of ['24', '25']) lignesBilan(j).forEach(x => { const b = etat.bilan[x.cle]; if (b) l.push({ groupe: 'Plus', icone: '📋', titre: `Bilan : ${x.nom}`, champs: [x.nom, b.n || '', 'bilan'], plus: [texteBilan(x)], aller: () => { bilanOuvert = true; if (etat.jour !== j) choisirJour(j); allerA('plus', null, 'plus-bilan'); } }); });
   D.checklist.forEach(c => l.push({ groupe: 'Plus', icone: '☑️', titre: c.txt, champs: [c.txt, c.groupe], plus: [], aller: () => allerA('plus', null, c.groupe === 'À vérifier' ? 'plus-verifier' : 'plus-acheter') }));
   return l;
 }
@@ -2305,7 +2387,7 @@ function rendreTout() {
 /* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
    Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
    L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
-const PARTAGE = ['textesModif', 'personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes'];
+const PARTAGE = ['textesModif', 'personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan'];
 const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
 function aPlat() {
   const r = {};
