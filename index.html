@@ -653,6 +653,8 @@
   #filtre-qui button { flex: none; min-height: 48px; padding: 4px 14px; }
   .choix-qui, .noms-qui { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
   .choix-qui button, .noms-qui button { min-height: 48px; padding: 4px 14px; }
+  #zone-rotis select { font: inherit; font-size: 1.3rem; min-height: 56px; width: 100%; padding: 6px 12px; color: var(--texte); background: var(--surface); border: 2px solid var(--bord); border-radius: 10px; }
+  #zone-rotis p { margin: 8px 0; } .roti-plan { font-size: 1.3rem; }
   .carte.bilan { padding: 12px; }
   .bilan .choix-qui button { flex: 1 1 auto; border-width: 2px; }
   .bilan .choix-qui button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); }
@@ -739,7 +741,8 @@
       <h3 id="titre-rech-web">🌐 Recettes sur Marmiton</h3>
       <div class="rech-ligne"><input type="search" name="aqt" aria-labelledby="titre-rech-web" autocomplete="off" enterkeyhint="search" placeholder="bûche chocolat…" required>
         <button type="submit" class="plein">Chercher</button></div>
-      <p class="discret">Ouvre internet : seul le mot cherché est envoyé.</p></form></section>
+      <p class="discret">Ouvre internet : seul le mot cherché est envoyé.</p></form>
+    <div class="zone-recherche" id="zone-rotis"></div></section>
   <section id="onglet-plus" data-onglet="plus" hidden><h2>Plus</h2><div id="plus"></div></section>
 </main>
 
@@ -820,7 +823,8 @@
         {"id": "25-1235", "h": "12h35", "txt": "Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min", "min": [["12 min", 12], ["15 min", 15]], "securite": "surgele", "aVerifier": "Température des mini-feuilletés canard-oignon sur la boîte", "prog": "Air pulsé 4D"},
         {"id": "25-1250", "h": "12h50", "txt": "Four à 180 °C"},
         {"id": "25-1320", "h": "13h20", "txt": "Pain à l'ail à la poêle"},
-        {"id": "25-1330", "h": "13h30", "txt": "Rôtis de canard crus, sonde du four à 58 °C + gratin sous alu, 180 °C ; entrée", "repere": true, "vins": ["v25-layon", "v25-gaillac"], "prog": "Air pulsé 4D", "conseil": "Avant d'enfourner, piquer la sonde dans le rôti le plus petit, dans la viande, juste à côté du foie gras, sans le traverser. La brancher à gauche dans la cavité, puis régler « Température à cœur » sur 58 °C. Pour une femme enceinte, un jeune enfant ou une personne fragile : cuire leur part à 74 °C à cœur."},
+        {"id": "25-1330", "h": "13h30", "txt": "Rôtis de canard crus, sonde du four à 58 °C + gratin sous alu, 180 °C", "prog": "Air pulsé 4D", "conseil": "Avant d'enfourner, piquer la sonde dans le rôti le plus petit, dans la viande, juste à côté du foie gras, sans le traverser. La brancher à gauche dans la cavité, puis régler « Température à cœur » sur 58 °C. Pour une femme enceinte, un jeune enfant ou une personne fragile : cuire leur part à 74 °C à cœur."},
+        {"id": "25-1330e", "h": "13h30", "txt": "Entrée", "repere": true, "vins": ["v25-layon", "v25-gaillac"]},
         {"id": "25-1345", "h": "13h45", "txt": "Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet", "vins": ["v25-florac", "v25-hautnouchet"]},
         {"id": "25-1410", "h": "14h10", "txt": "poêlée de champignons", "derive": "Issu de l'ancienne ligne 13h55"},
         {"id": "25-1355", "h": "~14h15", "txt": "Sortir les rôtis de canard prêts, sous alu ; relancer le four à 180 °C", "aVerifier": "Heure estimée selon le poids d'un rôti : 600–800 g, 30–35 min ; 1 kg, 40–45 min ; 1,3–1,5 kg, 50–60 min. C'est la sonde qui décide", "viande": {"action": "sort", "quoi": "canard"}, "conseil": "Au signal, le four s'arrête. Contrôler le centre et les autres rôtis : sous 57 °C, remettre 5 min et recontrôler. Retirer la sonde avec des gants, puis relancer aussitôt à 180 °C pour le gratin."},
@@ -1083,6 +1087,7 @@ const etat = {
   minuteurs: [],       // { id, etapeId, libelle, duree (min), fin (horodatage) }
   finsViande: {},      // id de l'étape « sortir » -> horodatage du bouton « Rentré / servi »
   viandeVue: {},       // id de l'étape « sortir » -> alarme des 2 h acquittée
+  rotis: {},           // leger, lourd -> poids en g du plus léger et du plus lourd des rôtis de canard
   bilan: {},           // plat ou vin -> { a: 1 | -1, q: 'trop' | 'juste' | 'peu', n: note }
   checklist: {},       // id de la ligne -> true (commune aux deux jours)
   heuresModif: {},     // id d'étape -> heure modifiée sur le téléphone (« 19h15 »)
@@ -1099,7 +1104,7 @@ const ouverts = new Set(); // étapes dépliées (non enregistré)
 
 /* ---------- Sauvegarde locale (localStorage), protégée par try/catch ---------- */
 const CLE = 'noel2026-v1';
-const A_SAUVER = ['textesModif', 'personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan'];
+const A_SAUVER = ['textesModif', 'personnes', 'qui', 'filtreQui', 'theme', 'deco', 'decoMoment', 'repetition', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan', 'rotis'];
 let stockageOk = true;
 function sauver() {
   try {
@@ -1210,8 +1215,35 @@ const hm = t => { const d = new Date(t); return `${d.getHours()}h${deux(d.getMin
    Les données du fichier ne sont jamais modifiées : on garde l'original (hOrig, 3e élément de min). */
 const versHeure = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})$/); return m ? `${Number(m[1])}h${m[2]}` : null; };
 const versInput = h => { const n = minutesDe(h) % 1440; return `${deux(Math.floor(n / 60))}:${deux(n % 60)}`; };
+/* Poids des rôtis de canard (25) : durées du récap four, par rôti, à 180 °C en Air pulsé 4D.
+   900 g, 1,1 et 1,2 kg ne sont pas dans le récap : valeurs intermédiaires (« estime »). */
+const DUREES_ROTI = {
+  600: [30, 35], 700: [30, 35], 800: [30, 35], 900: [35, 40, 'estime'], 1000: [40, 45],
+  1100: [45, 50, 'estime'], 1200: [45, 55, 'estime'], 1300: [50, 60], 1400: [50, 60], 1500: [50, 60],
+};
+const SORTIE_MAX = 14 * 60 + 15; // dernier rôti sorti : 15 min avant de dorer la peau, 30 min avant le plat
+const poidsTexte = g => g < 1000 ? `${g} g` : `${String(g / 1000).replace('.', ',')} kg`;
+const hTexte = m => `${Math.floor(m / 60)}h${deux(m % 60)}`;
+function planRotis(depart) {
+  const leger = DUREES_ROTI[etat.rotis.leger] && Number(etat.rotis.leger);
+  if (!leger) return null;
+  const lourd = DUREES_ROTI[etat.rotis.lourd] && etat.rotis.lourd > leger ? Number(etat.rotis.lourd) : null;
+  const four = depart || Math.min(13 * 60 + 30, SORTIE_MAX - DUREES_ROTI[lourd || leger][1]);
+  const ligne = g => { const d = DUREES_ROTI[g]; return { poids: poidsTexte(g), duree: `${d[0]}–${d[1]} min`, de: four + d[0], a: four + d[1], estime: !!d[2] }; };
+  return { four, leger: ligne(leger), lourd: lourd ? ligne(lourd) : null };
+}
+const phraseRoti = (nom, x) => `${nom} (${x.poids}) : ${x.duree}, sortie entre ${hTexte(x.de)} et ${hTexte(x.a)}`;
+function etapesBase(jour) {
+  const etapes = D.jours[jour].etapes, plan = jour === '25' ? planRotis() : null;
+  if (!plan) return etapes;
+  // four réglé au crayon : la sortie se calcule depuis cette heure
+  const reel = etat.heuresModif['25-1330'] ? planRotis(minutesDe(etat.heuresModif['25-1330'])) : plan;
+  return etapes.map(e => e.id === '25-1330' ? { ...e, h: hTexte(plan.four) }
+    : e.id === '25-1355' ? { ...e, h: `~${hTexte(reel.leger.de)}`, aVerifier: `Estimé selon le poids. ${phraseRoti('Le plus léger', reel.leger)}.${reel.lourd ? ` ${phraseRoti('Le plus lourd', reel.lourd)}.` : ''} C'est la sonde qui décide` }
+    : e);
+}
 function etapesDuJour(jour, trier = true) {
-  const liste = D.jours[jour].etapes.map((e, ordre) => {
+  const liste = etapesBase(jour).map((e, ordre) => {
     const hMod = etat.heuresModif[e.id];
     const dm = etat.dureesModif[e.id] || {};
     const min = e.min ? e.min.map(([lib, m], i) => (dm[i] && dm[i] !== m) ? [`${dm[i]} min`, dm[i], lib] : [lib, m, null]) : null;
@@ -1558,11 +1590,12 @@ function htmlEtape(e, st) {
   h += '</div>';
   if (!deplie) return h + '</div>';
   h += '<div class="corps-deplie">';
-  if (e.hOrig) h += `<div class="derive">Heure du fichier : <s class="orig">${esc(e.hOrig)}</s></div>`;
+  if (e.hOrig) h += `<div class="derive">Heure prévue : <s class="orig">${esc(e.hOrig)}</s></div>`;
   if (e.txtOrig) h += `<div class="derive">Titre du fichier : <span class="orig">${esc(e.txtOrig)}</span></div>`;
   if (e.aVerifier) h += `<div class="derive"><span class="badge verifier">à vérifier</span> ${esc(e.aVerifier)}</div>`;
   if (e.prog) h += `<div class="prog-four">🔥 ${esc(e.prog)}</div>`;
   if (e.conseil) h += `<div class="derive">👀 ${esc(e.conseil)}</div>`;
+  if (e.id === '25-1330' || e.id === '25-1355') h += `<button type="button" class="large" data-action="poids-rotis">⚖️ ${etat.rotis.leger ? `Poids : ${poidsTexte(etat.rotis.leger)}${etat.rotis.lourd ? ` à ${poidsTexte(etat.rotis.lourd)}` : ''}` : 'Régler selon le poids'}</button>`;
   if (e.derive) h += `<div class="derive">↳ ${esc(e.derive)}</div>`;
   if (e.vins) {
     const complet = estEtapeVin(e);
@@ -1628,7 +1661,7 @@ $('#chrono').addEventListener('input', ev => {
   minuterieNote = setTimeout(sauver, 400);
 });
 $('#chrono').addEventListener('focusout', ev => { if (ev.target.matches('textarea[data-note]')) { sauver(); rendreChrono(); } });
-const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea, #vins textarea, #plus textarea'));
+const enTrainDeTaper = () => !!(document.activeElement && document.activeElement.matches('#chrono textarea, #vins textarea, #plus textarea, #zone-rotis select'));
 
 function allerAMaintenant() {
   const m = $('#maintenant');
@@ -1639,7 +1672,9 @@ $('#chrono').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
-  if (a === 'qui-etape') {
+  if (a === 'poids-rotis') {
+    allerA('recherche', null, 'zone-rotis');
+  } else if (a === 'qui-etape') {
     basculerQui(btn.dataset.id, btn.dataset.p);
   } else if (a === 'cocher') {
     const id = btn.dataset.id;
@@ -1737,11 +1772,11 @@ function initRoues() {
 let brouillon = null;
 function ouvrirModif(id) {
   const e = trouverEtape(id);
-  const orig = D.jours[id.slice(0, 2)].etapes.find(x => x.id === id);
+  const orig = etapesBase(id.slice(0, 2)).find(x => x.id === id);
   if (!brouillon || brouillon.id !== id) brouillon = { id, h: versInput(e.h), txt: e.txt, durees: (e.min || []).map(x => x[1]) };
   let h = `<h2 id="fenetre-titre">Modifier l'étape</h2><p class="encadre"><strong>${esc(orig.h)}</strong> · ${esc(orig.txt)}</p>`;
   h += `<label class="champ"><span>Titre</span><textarea id="modif-txt" rows="3" maxlength="300">${esc(brouillon.txt)}</textarea></label>`;
-  h += `<label class="champ"><span>Heure (fichier : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>
+  h += `<label class="champ"><span>Heure (prévue : ${esc(orig.h)})</span><input type="time" id="modif-heure" value="${brouillon.h}" required></label>
     <p class="discret">Les étapes suivantes non cochées seront décalées d'autant.</p>`;
   (orig.min || []).forEach(([lib, m], i) => {
     h += `<div class="champ"><span>Minuteur ${i + 1} (fichier : ${esc(lib)})</span>${htmlRoues('d' + i, brouillon.durees[i])}</div>`;
@@ -1828,7 +1863,7 @@ function decaler(jour, suivantes, delta) {
     const t = Math.max(APRES_MINUIT, Math.min(1440 + APRES_MINUIT - 1, minutesDe(e.h) + delta));
     const base = `${Math.floor((t % 1440) / 60)}h${deux(t % 60)}`;
     if (e.ajout) { etat.ajouts.find(a => a.id === e.id).h = base; return; }
-    const orig = D.jours[jour].etapes.find(x => x.id === e.id).h;
+    const orig = etapesBase(jour).find(x => x.id === e.id).h;
     const h = (orig.startsWith('~') ? '~' : '') + base;
     if (minutesDe(h) === minutesDe(orig)) delete etat.heuresModif[e.id]; else etat.heuresModif[e.id] = h;
   });
@@ -1850,7 +1885,7 @@ function messageDecalage(n, delta) {
 function enregistrerModif(retablir) {
   const id = brouillon.id;
   const jour = id.slice(0, 2);
-  const orig = D.jours[jour].etapes.find(x => x.id === id);
+  const orig = etapesBase(jour).find(x => x.id === id);
   const avant = minutesDe(trouverEtape(id).h);
   const suivantes = suivantesDe(jour, id);
   delete etat.heuresModif[id]; delete etat.dureesModif[id]; delete etat.textesModif[id];
@@ -2037,7 +2072,8 @@ function blocsFour(jour) {
   const par = Object.fromEntries(etapesDuJour(jour).map(e => [e.id, e]));
   return FOUR[jour].map(b => {
     const e = par[b.de], deb = minutesDe(e.h);
-    return { ...b, genre: b.genre || 'cuit', prog: b.genre ? '' : e.prog || '', deb, fin: b.a ? minutesDe(par[b.a].h) : deb + Math.max(...e.min.map(x => x[1])) };
+    const lourd = b.a === '25-1355' && planRotis(deb) && planRotis(deb).lourd; // le bloc dure jusqu'au dernier rôti
+    return { ...b, genre: b.genre || 'cuit', prog: b.genre ? '' : e.prog || '', deb, fin: b.a ? Math.max(minutesDe(par[b.a].h), lourd ? lourd.a : 0) : deb + Math.max(...e.min.map(x => x[1])) };
   }).filter(b => b.fin > b.deb).sort((x, y) => x.deb - y.deb);
 }
 // Deux plats en même temps à des réglages différents : impossible avec un seul four
@@ -2200,7 +2236,7 @@ function rendrePlus() {
     ? 'Cases, bouteilles, minuteurs et checklist sont enregistrés sur ce téléphone uniquement.'
     : 'Le stockage local est bloqué (navigation privée ?) : rien ne sera gardé après un rechargement.'}</p>`;
   h += `<button type="button" class="danger" data-action="reinit">🗑️ Réinitialiser le ${esc(D.jours[etat.jour].titre)}</button>
-    <p class="discret">Le bilan, les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les titres, heures et durées modifiés et les ajouts de ce jour.</p>`;
+    <p class="discret">Le bilan, le poids des rôtis, les notes, les prénoms, la checklist et les secours ajoutés sont conservés. Efface les cases cochées, les bouteilles jugées, les minuteurs, les sorties de viande, les titres, heures et durées modifiés et les ajouts de ce jour.</p>`;
   $('#plus').innerHTML = h;
   majEtatEcran();
   majInstallation();
@@ -2301,6 +2337,7 @@ function indexRecherche() {
   D.enAvance.forEach(x => l.push({ groupe: 'Plus', icone: '⏩', titre: (x.titre ? x.titre + ' : ' : '') + x.texte, champs: [x.titre, x.texte, 'en avance'], plus: [], aller: () => allerA('plus', null, 'plus-avance') }));
   D.enCave.forEach(t => l.push({ groupe: 'Plus', icone: '🍾', titre: t, champs: [t, 'en cave'], plus: [], aller: () => allerA('plus', null, 'plus-cave') }));
   for (const j of ['24', '25']) lignesBilan(j).forEach(x => { const b = etat.bilan[x.cle]; if (b) l.push({ groupe: 'Plus', icone: '📋', titre: `Bilan : ${x.nom}`, champs: [x.nom, b.n || '', 'bilan'], plus: [texteBilan(x)], aller: () => { bilanOuvert = true; if (etat.jour !== j) choisirJour(j); allerA('plus', null, 'plus-bilan'); } }); });
+  l.push({ groupe: 'Plus', icone: '⚖️', titre: 'Poids des rôtis de canard', champs: ['poids rôti rôtis de canard magret'], plus: [], aller: () => allerA('recherche', null, 'zone-rotis') });
   D.checklist.forEach(c => l.push({ groupe: 'Plus', icone: '☑️', titre: c.txt, champs: [c.txt, c.groupe], plus: [], aller: () => allerA('plus', null, c.groupe === 'À vérifier' ? 'plus-verifier' : 'plus-acheter') }));
   return l;
 }
@@ -2315,6 +2352,31 @@ function surligner(txt, mots) {
   }
   return h;
 }
+function rendreRotis() {
+  const { leger, lourd } = etat.rotis, plan = planRotis();
+  const menu = (cle, titre, vide, poids, choisi) => `<label class="champ"><span>${titre}</span><select data-roti="${cle}"><option value="">${vide}</option>${poids.map(g => `<option value="${g}"${g === choisi ? ' selected' : ''}>${poidsTexte(g)}</option>`).join('')}</select></label>`;
+  const tous = Object.keys(DUREES_ROTI).map(Number);
+  let h = `<h3>⚖️ Rôtis de canard (25)</h3><p class="discret">Le poids d'un seul rôti, pas le total. Il règle l'heure du four et de la sortie.</p>`
+    + menu('leger', 'Le plus léger', 'Poids inconnu', tous, leger);
+  if (plan) {
+    h += menu('lourd', 'Le plus lourd', 'Même poids', tous.filter(g => g > leger), lourd);
+    const crayon = etat.heuresModif['25-1330'], p = crayon ? planRotis(minutesDe(crayon)) : plan;
+    h += `<p class="roti-plan">🔥 Au four à <strong>${hTexte(p.four)}</strong></p>`
+      + [['Le plus léger', p.leger], ['Le plus lourd', p.lourd]].filter(x => x[1]).map(([n, x]) => `<p>${phraseRoti(n, x)}${x.estime ? ' <span class="badge verifier">estimé</span>' : ''}</p>`).join('')
+      + (crayon ? '<p class="discret">✏️ Heure du four réglée au crayon : elle est gardée.</p>' : '')
+      + (p.leger.estime || (p.lourd && p.lourd.estime) ? '<p class="discret">« Estimé » : ce poids est entre deux lignes du récap four.</p>' : '');
+  }
+  h += '<p class="discret">En dessous de 600 g ou au-dessus de 1,5 kg : suivre l\'étiquette. La sonde décide toujours.</p>';
+  $('#zone-rotis').innerHTML = h;
+}
+$('#zone-rotis').addEventListener('change', ev => {
+  const s = ev.target.closest('select[data-roti]');
+  if (!s) return;
+  if (s.value) etat.rotis[s.dataset.roti] = Number(s.value); else delete etat.rotis[s.dataset.roti];
+  if (!etat.rotis.leger || etat.rotis.lourd <= etat.rotis.leger) delete etat.rotis.lourd;
+  s.blur();
+  rendreTout();
+});
 function rendreRecherche() {
   const brut = $('#champ-recherche').value.trim();
   const mots = sansAccent(brut).split(/\s+/).filter(m => m.length >= 2);
@@ -2379,6 +2441,7 @@ function rendreTout() {
   rendreViande();
   rendreCuissons();
   rendrePlus();
+  rendreRotis();
   if (etat.onglet === 'recherche') rendreRecherche();
   majHauteurs();
   sauver();
@@ -2387,7 +2450,7 @@ function rendreTout() {
 /* ---------- Partage entre téléphones (seulement si l'appli est servie par serveur/serveur.py) ----------
    Sur github.io ou en fichier local, /api/sync n'existe pas : l'appli reste « chacun pour soi ».
    L'état partagé est mis à plat en chemins « rubrique/identifiant » -> valeur JSON (texte), null = supprimé. */
-const PARTAGE = ['textesModif', 'personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan'];
+const PARTAGE = ['textesModif', 'personnes', 'qui', 'coches', 'verdicts', 'minuteurs', 'finsViande', 'viandeVue', 'checklist', 'heuresModif', 'dureesModif', 'ajouts', 'notes', 'secoursAjoutes', 'bilan', 'rotis'];
 const sync = { actif: false, version: 0, base: {}, enCours: false, derniere: 0, erreur: false, rendreApres: false };
 function aPlat() {
   const r = {};

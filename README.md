@@ -75,6 +75,10 @@ Depuis https://lundrah.github.io/noel-2026/ : menu du navigateur, puis « Instal
 Bouton « 👩‍🍳 Mode cuisine » dans la Chrono : une seule étape en très gros, ses minuteurs, l'étape d'après et un grand bouton « ✓ Fait ».
 Il suit l'heure ; les flèches servent à regarder les autres étapes, et « en retard : voir » les reprend une par une.
 
+## Poids des rôtis de canard
+
+Dans l'onglet Chercher : choisir le poids du plus léger (et du plus lourd s'il diffère). L'heure du four et celle de la sortie du 25 s'ajustent dans la Chrono et la vue du four.
+
 ## Bilan du repas
 
 Dans l'onglet Plus, après le repas : 👍 / 👎, trop / juste / pas assez et une note pour chaque plat et chaque vin du jour.

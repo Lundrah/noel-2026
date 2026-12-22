@@ -78,3 +78,9 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 - Reporté : durée réglée de 7h00 pour le gigot et contrôle de la chauffe après chaque arrosage ; hauteurs des plaques le 25 ; sapin 28–30 min, mini-quiches 15–18 min, escargots de Bourgogne 14–17 min ; sonde du four à 58 °C, à relancer à 180 °C après la sortie des rôtis.
 - Non suivi, au choix de l'utilisateur : le gratin du 24 reste à 11h00 (« avec un test en réel je sais qu'en 15 min le four va descendre en température ») ; les rôtis de canard restent à 13h30, peau dorée à 14h30.
 - Deux rôtis de canard ou plus, poids inconnu : la sortie à ~14h15 reste une estimation.
+
+## 22 décembre 2026 – Poids des rôtis de canard
+
+- Menu « Rôtis de canard » dans l'onglet Chercher, de 600 g à 1,5 kg par 100 g : poids du plus léger (demandé par l'utilisateur), et du plus lourd s'il est différent.
+- Durées du récap four v2 : 600–800 g, 30–35 min ; 1 kg, 40–45 min ; 1,3–1,5 kg, 50–60 min. Valeurs intermédiaires estimées, non issues du récap : 900 g, 35–40 min ; 1,1 kg, 45–50 min ; 1,2 kg, 45–55 min.
+- Four à 13h30, avancé jusqu'à 13h15 pour que le plus lourd soit sorti à 14h15. L'entrée devient une étape à part et reste à 13h30.

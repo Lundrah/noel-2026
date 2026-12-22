@@ -49,7 +49,8 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 12h35 | Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
 | 12h50 | Four à 180 °C |
 | 13h20 | Pain à l'ail à la poêle |
-| 13h30 | Rôtis de canard crus, sonde du four à 58 °C + gratin sous alu, 180 °C ; entrée |
+| 13h30 | Rôtis de canard crus, sonde du four à 58 °C + gratin sous alu, 180 °C |
+| 13h30 | Entrée |
 | 13h45 | Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet |
 | 14h10 | poêlée de champignons |
 | ~14h15 | Sortir les rôtis de canard prêts, sous alu ; relancer le four à 180 °C |
