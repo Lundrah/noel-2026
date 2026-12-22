@@ -71,3 +71,10 @@ Les fichiers de ce dossier sont des copies des fichiers d'origine. Les changemen
 - Supprimés le 25 : 9h15 (sortie du frigo), 10h15 (cuisson lente à 90 °C), 11h55 (sortie du canard ; il reste « Four à 170 °C »).
 - Nouveaux : 12h30 sortie du frigo (1 h avant le four, comme avant) ; 13h30 canard cru à 180 °C avec le gratin, jusqu'à 57–60 °C à cœur ; ~14h15 sortie, heure estimée, badge « à vérifier » : la sonde décide.
 - Cocktails : une seule recette pour les deux apéritifs (choix de l'utilisateur).
+
+## 22 décembre 2026 – Récap four, version 2
+
+- `recap-four-noel-2026.md` remplacé par la version 2 fournie par l'utilisateur.
+- Reporté : durée réglée de 7h00 pour le gigot et contrôle de la chauffe après chaque arrosage ; hauteurs des plaques le 25 ; sapin 28–30 min, mini-quiches 15–18 min, escargots de Bourgogne 14–17 min ; sonde du four à 58 °C, à relancer à 180 °C après la sortie des rôtis.
+- Non suivi, au choix de l'utilisateur : le gratin du 24 reste à 11h00 (« avec un test en réel je sais qu'en 15 min le four va descendre en température ») ; les rôtis de canard restent à 13h30, peau dorée à 14h30.
+- Deux rôtis de canard ou plus, poids inconnu : la sortie à ~14h15 reste une estimation.

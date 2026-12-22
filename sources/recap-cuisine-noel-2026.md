@@ -41,18 +41,18 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 | 9h00 | Velouté de potiron ; verrines avocat et toasts de foie gras au frigo |
 | 11h30 | Sortir le gratin du frigo |
 | 11h55 | Four à 170 °C |
-| 12h10 | Vague 1, 170 °C : mini-quiches 15 min |
-| 12h10 | Vague 1, 170 °C : 48 escargots de Bourgogne, 12–15 min (gros sel) |
+| 12h10 | Vague 1, 170 °C : mini-quiches 15–18 min |
+| 12h10 | Vague 1, 170 °C : 48 escargots de Bourgogne, 14–17 min (gros sel) |
 | 12h25 | Cocktails : ajouter les eaux gazeuses, puis glaçons et décorations |
 | 12h30 | Apéritif ; ouvrir et goûter Coteaux du Layon et Gaillac |
-| 12h30 | Sortir le canard du frigo, sonde au cœur |
+| 12h30 | Sortir les rôtis de canard du frigo |
 | 12h35 | Vague 2, 190 °C : mini-feuilletés saucisse et canard-oignon, 12–15 min |
 | 12h50 | Four à 180 °C |
 | 13h20 | Pain à l'ail à la poêle |
-| 13h30 | Canard cru, jusqu'à 57–60 °C à cœur + gratin sous alu, 180 °C ; entrée |
+| 13h30 | Rôtis de canard crus, sonde du four à 58 °C + gratin sous alu, 180 °C ; entrée |
 | 13h45 | Ouvrir, goûter, carafer les 2 Baron de Florac et le Haut-Nouchet |
 | 14h10 | poêlée de champignons |
-| ~14h15 | Sortir le canard dès 57–60 °C à cœur, sous alu |
+| ~14h15 | Sortir les rôtis de canard prêts, sous alu ; relancer le four à 180 °C |
 | 14h20 | Fagots surgelés + 4 c. à soupe d'eau par boîte, 180 °C, 20 min, à retourner à 10 min ; alu du gratin retiré |
 | 14h30 | Dorer la peau du canard à la poêle, 3–4 min |
 | 14h45 | Plat ; 15h15 ouvrir Saint-Nicolas et Bourgueil ; ~15h45 fromage puis bûche et bulles |
@@ -74,4 +74,6 @@ Plan détaillé : [Plan de cuisson – Noël 2026](https://claude.ai/artifact/RX
 
 ## À vérifier
 - Thermomètre à sonde pour le canard
+- Sonde du four retrouvée et essayée une fois
+- Poids de chaque rôti de canard sur l'étiquette
 - Température des mini-feuilletés canard-oignon sur la boîte
